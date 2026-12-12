@@ -59,21 +59,18 @@
   <style>
 :root {
   --bg: #09090b;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-hover: rgba(255, 255, 255, 0.085);
+  --surface: #111115;
+  --surface-hover: #18181d;
   --surface-solid: #0e0e12;
-  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.09);
   --glass-highlight: rgba(255, 255, 255, 0.14);
-  --glass-blur: blur(16px) saturate(140%);
-  --border: rgba(255, 255, 255, 0.10);
+  --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.24);
   --accent: #e62e2e;
   --accent-bright: #ff6666;
   --accent-hover: #ff9999;
   --accent-soft: rgba(255, 68, 68, 0.16);
   --accent-border: rgba(255, 68, 68, 0.55);
-  --gold: #ff4444;
-  --gold-bright: #ff4444;
   --text: #ffffff;
   --text-secondary: #d4d4d8;
   --text-muted: #a1a1aa;
@@ -82,24 +79,30 @@
   --max-width: 880px;
   --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
+  --step-0: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+  --step-1: clamp(1.1rem, 1.04rem + 0.3vw, 1.25rem);
+  --step-3: clamp(1.8rem, 1.5rem + 1.5vw, 2.6rem);
+  color-scheme: dark;
+  accent-color: var(--accent);
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #f5f6fa;
-  --surface: rgba(255, 255, 255, 0.76);
-  --surface-hover: rgba(255, 255, 255, 0.94);
+  --surface: #ffffff;
+  --surface-hover: #fafafb;
   --surface-solid: #ffffff;
   --glass-border: rgba(15, 23, 42, 0.10);
   --glass-highlight: rgba(255, 255, 255, 0.96);
   --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(185, 28, 28, 0.24);
+  --border-strong: rgba(15, 23, 42, 0.16);
   --accent: #c81e1e;
   --accent-bright: #b91c1c;
   --accent-hover: #991b1b;
   --accent-soft: rgba(220, 38, 38, 0.11);
   --accent-border: rgba(220, 38, 38, 0.45);
-  --gold: #b91c1c;
-  --gold-bright: #b91c1c;
   --text: #111318;
   --text-secondary: #2d313d;
   --text-muted: #555b6d;
@@ -123,31 +126,6 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-[data-theme="light"] .link-row-title,
-[data-theme="light"] .codex-list-link,
-[data-theme="light"] .directory-name {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 246, 250, 0.80) 100%);
-  border-color: rgba(185, 28, 28, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.06);
-}
-
-[data-theme="light"] .link-row-title:hover,
-[data-theme="light"] .codex-list-link:hover,
-[data-theme="light"] .directory-name:hover {
-  background: linear-gradient(180deg, rgba(254, 226, 226, 0.92) 0%, rgba(254, 202, 202, 0.72) 100%);
-  border-color: rgba(220, 38, 38, 0.48);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px rgba(220, 38, 38, 0.14);
-  color: #7f1d1d;
-}
-
-[data-theme="light"] .search-input,
-[data-theme="light"] .filter-select,
-[data-theme="light"] .page-btn,
-[data-theme="light"] .table-scroll-wrapper,
-[data-theme="light"] .codex-xp-collapsible {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 [data-theme="light"] .search-kbd {
@@ -190,7 +168,6 @@
   display: none;
 }
 
-[data-theme="dark"] .theme-icon-moon,
 :root:not([data-theme="light"]) .theme-icon-moon {
   display: none;
 }
@@ -241,16 +218,26 @@ a:hover {
 
 h1, h2, h3 {
   margin: 0 0 0.7rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.25;
   color: var(--text);
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 p {
   margin: 0 0 1rem;
   color: var(--text-secondary);
+}
+
+p, li, .link-row-desc, .codex-list-desc {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 .sr-only {
@@ -305,13 +292,13 @@ p {
   align-items: center;
   gap: 0.6rem;
   color: var(--accent-bright);
-  filter: drop-shadow(0 0 12px rgba(255, 68, 68, 0.28));
+  filter: drop-shadow(0 0 8px rgba(255, 68, 68, 0.18));
   transition: filter 0.18s ease, transform 0.15s ease;
 }
 
 .site-brand:hover {
   color: var(--accent-bright);
-  filter: drop-shadow(0 0 18px rgba(255, 68, 68, 0.5));
+  filter: drop-shadow(0 0 12px rgba(255, 68, 68, 0.32));
 }
 
 .site-brand-mark {
@@ -342,7 +329,7 @@ p {
 }
 
 .site-nav-link {
-  color: var(--accent-bright);
+  color: var(--text-secondary);
   font-size: 0.95rem;
   font-weight: 500;
   padding: 0.25rem 0;
@@ -350,7 +337,7 @@ p {
 }
 
 .site-nav-link:hover {
-  color: var(--accent-hover);
+  color: var(--text);
 }
 
 .site-nav-link.active {
@@ -399,14 +386,15 @@ p {
 }
 
 .page-header h1 {
-  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-size: var(--step-3);
+  letter-spacing: -0.035em;
   margin-bottom: 0.35rem;
 }
 
 .page-subtitle {
   margin: 0;
   color: var(--text-secondary);
-  font-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+  font-size: var(--step-0);
 }
 
 /* ── Home ────────────────────────────────────────────────────────────────── */
@@ -420,6 +408,7 @@ p {
   line-height: 1.72;
   color: var(--text-secondary);
   margin-bottom: 0;
+  max-width: 68ch;
 }
 
 .codex-search-wrap,
@@ -464,7 +453,7 @@ p {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--gold);
+  color: var(--text-muted);
   margin-right: 0.55rem;
 }
 
@@ -473,17 +462,17 @@ p {
   align-items: center;
   gap: 0.65rem;
   font-family: var(--font-sans);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--step--1);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--text);
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
   margin: 0 0 0.9rem;
 }
 
 .section-eyebrow::before {
   content: "";
-  width: 4px;
+  width: 3px;
   height: 1.05em;
   border-radius: 999px;
   background: var(--accent-bright);
@@ -491,10 +480,11 @@ p {
 }
 
 .home-group {
-  margin-top: 2rem;
+  margin-top: 2.75rem;
 }
 
-.link-list {
+.link-list,
+.codex-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -503,7 +493,8 @@ p {
   gap: 0.25rem;
 }
 
-.link-row {
+.link-row,
+.codex-list-item {
   display: grid;
   grid-template-columns: 168px 1fr;
   align-items: center;
@@ -523,24 +514,21 @@ p {
   min-height: 36px;
   padding: 0.42rem 0.9rem;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.035) 100%);
-  border: 1px solid rgba(255, 90, 90, 0.30);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.4);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   font-weight: 600;
   font-size: 0.9rem;
   line-height: 1.25;
-  color: var(--accent-bright);
+  color: var(--text);
   overflow-wrap: break-word;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .link-row-title:hover,
 .codex-list-link:hover,
 .directory-name:hover {
-  background: linear-gradient(180deg, rgba(255, 68, 68, 0.24) 0%, rgba(230, 46, 46, 0.12) 100%);
+  background: var(--accent-soft);
   border-color: var(--accent-border);
-  box-shadow: inset 0 1px 0 rgba(255, 190, 190, 0.25), 0 0 18px rgba(255, 68, 68, 0.25);
-  color: var(--accent-hover);
+  color: var(--accent-bright);
 }
 
 .link-row-title:active,
@@ -549,7 +537,8 @@ p {
   transform: translateY(1px);
 }
 
-.link-row-desc {
+.link-row-desc,
+.codex-list-desc {
   font-size: 0.94rem;
   line-height: 1.55;
   color: var(--text-secondary);
@@ -588,31 +577,6 @@ p {
   gap: 0.45rem 1.5rem;
 }
 
-.profile-stats .stat-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.45rem 1rem;
-}
-
-.profile-stats .stat-strip-six {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.45rem 0.6rem;
-}
-
-.stat-strip-six .stat-item {
-  gap: 0.28rem;
-  white-space: nowrap;
-}
-
-.stat-strip-six .stat-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-}
-
-.stat-strip-six .stat-value {
-  font-size: 0.88rem;
-}
-
 .stat-item {
   display: inline-flex;
   align-items: baseline;
@@ -642,13 +606,6 @@ p {
   line-height: 1.5;
 }
 
-.xp-inline {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
 .xp-text {
   font-family: var(--font-mono);
   font-size: 0.82rem;
@@ -667,7 +624,7 @@ p {
 
 .xp-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--gold-bright));
+  background: var(--accent);
   border-radius: 999px;
 }
 
@@ -684,10 +641,7 @@ p {
   width: 100%;
   min-height: 44px;
   background: var(--surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   color: var(--text);
   font-family: var(--font-sans);
@@ -717,10 +671,7 @@ p {
   width: 100%;
   min-height: 44px;
   background: var(--surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   color: var(--text);
   font-family: var(--font-sans);
@@ -815,10 +766,7 @@ p {
   min-height: 40px;
   padding: 0 0.75rem;
   background: var(--surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-family: var(--font-mono);
@@ -860,7 +808,8 @@ p {
 }
 
 .profile-header h1 {
-  font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+  font-size: var(--step-3);
+  letter-spacing: -0.035em;
   margin: 0;
 }
 
@@ -872,7 +821,7 @@ p {
   font-weight: 500;
   line-height: 1.2;
   padding: 0.3rem 0.7rem;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text-secondary);
@@ -890,11 +839,11 @@ p {
 }
 
 .prose-section {
-  margin-top: 2.25rem;
+  margin-top: 2.75rem;
 }
 
 .section-heading {
-  font-size: 1.1rem;
+  font-size: var(--step-1);
   margin-bottom: 1rem;
 }
 
@@ -913,13 +862,13 @@ p {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--accent-bright);
+  color: var(--text-muted);
   margin-left: 0.35rem;
 }
 
 .prose-entry p,
 .prose-body p {
-  font-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+  font-size: var(--step-0);
   line-height: 1.72;
 }
 
@@ -936,24 +885,6 @@ p {
 
 /* ── Codex ───────────────────────────────────────────────────────────────── */
 
-.codex-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.codex-list-item {
-  display: grid;
-  grid-template-columns: 168px 1fr;
-  align-items: center;
-  gap: 0.4rem 1.25rem;
-  padding: 0.65rem 0.85rem;
-  margin-inline: -0.85rem;
-}
-
 .codex-list-head {
   display: flex;
   flex-direction: column;
@@ -968,12 +899,6 @@ p {
   color: var(--text-muted);
 }
 
-.codex-list-desc {
-  font-size: 0.94rem;
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
 .codex-detail-header {
   display: flex;
   align-items: baseline;
@@ -984,7 +909,8 @@ p {
 }
 
 .codex-detail-header h1 {
-  font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+  font-size: var(--step-3);
+  letter-spacing: -0.035em;
   margin: 0;
 }
 
@@ -1007,10 +933,11 @@ p {
 }
 
 .codex-description {
-  font-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+  font-size: var(--step-0);
   line-height: 1.72;
   color: var(--text-secondary);
   overflow-wrap: break-word;
+  max-width: 68ch;
 }
 
 .codex-description ul,
@@ -1029,6 +956,19 @@ p {
 
 .codex-description p:last-child {
   margin-bottom: 0;
+}
+
+.prose-body {
+  max-width: 68ch;
+}
+
+.prose-body a,
+.codex-description a,
+.hero-lead a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-border);
 }
 
 .region-meta-strip {
@@ -1064,9 +1004,6 @@ p {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   background: var(--surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .avoidance-caps-table {
@@ -1107,10 +1044,7 @@ p {
 .codex-xp-collapsible {
   margin-top: 1rem;
   background: var(--surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   padding: 0.8rem 1rem;
 }
@@ -1123,6 +1057,10 @@ p {
   min-height: 36px;
   display: flex;
   align-items: center;
+}
+
+.codex-xp-collapsible > summary::marker {
+  color: var(--text-muted);
 }
 
 .region-level-chart {
@@ -1170,17 +1108,222 @@ p {
   color: var(--text-muted);
 }
 
-/* ── Responsive ──────────────────────────────────────────────────────────── */
+/* Profile stat block */
+.statblock {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
 
-@media (max-width: 768px) {
-  .profile-stats .stat-strip {
+.sb-band {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 1.1rem;
+}
+
+.sb-level {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 0.3rem;
+}
+
+.sb-level-num {
+  font-size: var(--step-3);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.sb-band-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  font-weight: 600;
+}
+
+.sb-region .sb-label {
+  margin-right: 0.35rem;
+}
+
+.sb-xp {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sb-xp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.sb-xp .xp-track {
+  max-width: none;
+  background: var(--surface-hover);
+}
+
+.sb-section {
+  border-top: 1px solid var(--border);
+}
+
+.sb-title {
+  margin: 0;
+  padding: 0.55rem 1.1rem 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.sb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border-top: 1px solid var(--border);
+  margin-top: 0.45rem;
+}
+
+.sb-grid-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.sb-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.6rem 1.1rem 0.75rem;
+  background: var(--surface);
+}
+
+.sb-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.sb-value {
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.sb-value a,
+.sb-band-meta a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.sb-value a:hover,
+.sb-band-meta a:hover {
+  color: var(--accent-bright);
+  text-decoration-color: var(--accent-border);
+}
+
+.sb-dim {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.sb-bar {
+  display: block;
+  height: 3px;
+  margin-top: 0.2rem;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  overflow: hidden;
+}
+
+.sb-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+@media (max-width: 640px) {
+  .sb-band,
+  .sb-cell {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .sb-title {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .sb-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .profile-stats .stat-strip-six {
+  .sb-grid-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+}
+
+/* Skip layout/paint for off-screen rows in long lists */
+.directory-row,
+.codex-list-item,
+.link-row,
+.prose-entry {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-row-title,
+  .codex-list-link,
+  .directory-name,
+  .page-btn,
+  .chip {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .link-row-title:hover,
+  .codex-list-link:hover,
+  .directory-name:hover {
+    transform: translateY(-1px);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.18s;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg);
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
   .directory-row {
     grid-template-columns: 140px 1fr;
     gap: 0.25rem 0.9rem;
@@ -1310,10 +1453,6 @@ p {
 }
 
 @media (max-width: 440px) {
-  .profile-stats .stat-strip-six {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .region-chart-row {
     grid-template-columns: 44px 1fr 52px 58px;
     gap: 0.4rem;
@@ -1360,38 +1499,50 @@ p {
       <p class="hero-lead">
         A text-based science-fantasy roleplaying game and universe documented since 1996. Browse canonical character profiles, live combat stats, bestiary creatures, and core rules in one compact archive.
       </p>
+      <div class="codex-search-wrap">
+        <input type="search" id="codexSearch" class="search-input" placeholder="Search codex, characters, creatures..." aria-label="Search Solaris archive" autocomplete="off" />
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </div>
     </section>
-    <section class="home-group">
-      <h2 class="section-eyebrow">Creation</h2>
-      <ul class="link-list">
-        <li class="link-row"><a href="#codex/races" class="link-row-title">Races</a><span class="link-row-desc">Canonical species of Solaris and their base attribute modifiers.</span></li>
-        <li class="link-row"><a href="#codex/classes" class="link-row-title">Classes</a><span class="link-row-desc">Combat archetypes defining stat growth, primary attacks, and avoidance caps.</span></li>
-        <li class="link-row"><a href="#codex/trades" class="link-row-title">Trades</a><span class="link-row-desc">Professions and background specializations across the realm.</span></li>
-        <li class="link-row"><a href="#codex/magic" class="link-row-title">Magic</a><span class="link-row-desc">Elemental, arcane, and cosmic disciplines with their stat affinities.</span></li>
-        <li class="link-row"><a href="#codex/creatures" class="link-row-title">Creatures</a><span class="link-row-desc">Bestiary types and creature combat classifications.</span></li>
-      </ul>
-    </section>
-    <section class="home-group">
-      <h2 class="section-eyebrow">Systems</h2>
-      <ul class="link-list">
-        <li class="link-row"><a href="#codex/abilities" class="link-row-title">Abilities</a><span class="link-row-desc">Ability unlock thresholds and character skill structure.</span></li>
-        <li class="link-row"><a href="#codex/equipment" class="link-row-title">Equipment</a><span class="link-row-desc">Gear slots, quality tiers, and stat multipliers.</span></li>
-        <li class="link-row"><a href="#codex/mechanics" class="link-row-title">Mechanics</a><span class="link-row-desc">Level curve, XP table, avoidance caps, and combat formulas.</span></li>
-        <li class="link-row"><a href="#codex/gameplay" class="link-row-title">Gameplay</a><span class="link-row-desc">Core RPG rules, progression, and narrative guidelines.</span></li>
-      </ul>
-    </section>
-    <section class="home-group">
-      <h2 class="section-eyebrow">World</h2>
-      <ul class="link-list">
-        <li class="link-row"><a href="#codex/regions" class="link-row-title">Regions</a><span class="link-row-desc">Major territories, cities, and level progression zones across Solaris.</span></li>
-        <li class="link-row"><a href="#codex/locations" class="link-row-title">Locations</a><span class="link-row-desc">Notable landmarks, settlements, and points of interest by region.</span></li>
-        <li class="link-row"><a href="#codex/deities" class="link-row-title">Deities</a><span class="link-row-desc">Pantheon of cosmic, elemental, and ancient divine entities.</span></li>
-        <li class="link-row"><a href="#codex/factions" class="link-row-title">Factions</a><span class="link-row-desc">Major powers, orders, and alliances shaping the universe.</span></li>
-        <li class="link-row"><a href="#codex/lore" class="link-row-title">Lore</a><span class="link-row-desc">Foundational history, storylines, and major events.</span></li>
-        <li class="link-row"><a href="#codex/technology" class="link-row-title">Technology</a><span class="link-row-desc">Ciedium science, starships, and advanced engineering of Solaris.</span></li>
-        <li class="link-row"><a href="#codex/nomaverse" class="link-row-title">Nomaverse</a><span class="link-row-desc">Wider multiverse realms and dimensions connected to Solaris.</span></li>
-      </ul>
-    </section>
+
+    <div id="codexIndexBody">
+      <section class="home-group">
+        <h2 class="section-eyebrow">Creation</h2>
+        <ul class="link-list">
+          <li class="link-row"><a href="#codex/races" class="link-row-title">Races</a><span class="link-row-desc">Canonical species of Solaris and their base attribute modifiers.</span></li>
+          <li class="link-row"><a href="#codex/classes" class="link-row-title">Classes</a><span class="link-row-desc">Combat archetypes defining stat growth, primary attacks, and avoidance caps.</span></li>
+          <li class="link-row"><a href="#codex/trades" class="link-row-title">Trades</a><span class="link-row-desc">Professions and background specializations across the realm.</span></li>
+          <li class="link-row"><a href="#codex/magic" class="link-row-title">Magic</a><span class="link-row-desc">Elemental, arcane, and cosmic disciplines with their stat affinities.</span></li>
+          <li class="link-row"><a href="#codex/creatures" class="link-row-title">Creatures</a><span class="link-row-desc">Bestiary types and creature combat classifications.</span></li>
+        </ul>
+      </section>
+      <section class="home-group">
+        <h2 class="section-eyebrow">Systems</h2>
+        <ul class="link-list">
+          <li class="link-row"><a href="#codex/abilities" class="link-row-title">Abilities</a><span class="link-row-desc">Ability unlock thresholds and character skill structure.</span></li>
+          <li class="link-row"><a href="#codex/equipment" class="link-row-title">Equipment</a><span class="link-row-desc">Gear slots, quality tiers, and stat multipliers.</span></li>
+          <li class="link-row"><a href="#codex/mechanics" class="link-row-title">Mechanics</a><span class="link-row-desc">Level curve, XP table, avoidance caps, and combat formulas.</span></li>
+          <li class="link-row"><a href="#codex/gameplay" class="link-row-title">Gameplay</a><span class="link-row-desc">Core RPG rules, progression, and narrative guidelines.</span></li>
+        </ul>
+      </section>
+      <section class="home-group">
+        <h2 class="section-eyebrow">World</h2>
+        <ul class="link-list">
+          <li class="link-row"><a href="#codex/regions" class="link-row-title">Regions</a><span class="link-row-desc">The 25 canonical realms, regional leaders, and governing factions.</span></li>
+          <li class="link-row"><a href="#codex/locations" class="link-row-title">Locations</a><span class="link-row-desc">Cities, outposts, and landmarks within each region.</span></li>
+          <li class="link-row"><a href="#codex/factions" class="link-row-title">Factions</a><span class="link-row-desc">Major powers, orders, and alliances shaping the universe.</span></li>
+          <li class="link-row"><a href="#codex/technology" class="link-row-title">Technology</a><span class="link-row-desc">Ciedium engineering, constructs, and scientific advancements.</span></li>
+        </ul>
+      </section>
+      <section class="home-group">
+        <h2 class="section-eyebrow">Cosmos</h2>
+        <ul class="link-list">
+          <li class="link-row"><a href="#codex/deities" class="link-row-title">Deities</a><span class="link-row-desc">The gods, wardens, and primordial beings of Solaris.</span></li>
+          <li class="link-row"><a href="#codex/lore" class="link-row-title">Lore</a><span class="link-row-desc">Chronological history and major storylines since 1996.</span></li>
+          <li class="link-row"><a href="#codex/nomaverse" class="link-row-title">Nomaverse</a><span class="link-row-desc">Dimensional cosmology across the planes of creation.</span></li>
+        </ul>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -7182,8 +7333,6 @@ p {
 </script>
   <script>
 (function (global) {
-  const SYSTEM_VERSION = "26.12.21";
-
   const LEVELS_PER_REGION = 4;
   const REGION_COUNT = 25;
   const XP_FOR_CAP = 100000;
@@ -7887,15 +8036,9 @@ p {
   }
 
   global.SolarisEngine = {
-    SYSTEM_VERSION,
     LEVELS_PER_REGION,
-    REGION_COUNT,
-    XP_FOR_CAP,
-    SOLARIS_LEVEL_CAP,
     fetchJSON,
-    hashString,
     calculateXPForLevel,
-    calculateLevelFromXP,
     loadCoreData,
     computeEntityProfile,
   };
@@ -8150,7 +8293,13 @@ p {
     if (!raw || raw === "home") {
       return { view: "codex", tab: null, entryId: null };
     }
-    const parts = raw.split("/").map((p) => decodeURIComponent(p));
+    const parts = raw.split("/").map((p) => {
+      try {
+        return decodeURIComponent(p);
+      } catch (_e) {
+        return p;
+      }
+    });
     const head = (parts[0] || "").toLowerCase();
 
     if (head === "directory") {
@@ -8190,8 +8339,11 @@ p {
 
   // ── Codex Index Helper ───────────────────────────────────────────────────
 
+  let codexGroupsHTMLCache = null;
+
   function renderCodexGroupsHTML() {
-    return CODEX_GROUPS.map(
+    if (codexGroupsHTMLCache !== null) return codexGroupsHTMLCache;
+    codexGroupsHTMLCache = CODEX_GROUPS.map(
       (group) => `
         <section class="home-group">
           <h2 class="section-eyebrow">${escapeHTML(group.label)}</h2>
@@ -8210,6 +8362,7 @@ p {
         </section>
       `
     ).join("");
+    return codexGroupsHTMLCache;
   }
 
   // ── Directory View ────────────────────────────────────────────────────────
@@ -8243,10 +8396,20 @@ p {
     });
   }
 
+  let directoryFilterCache = { all: null, core: null, key: null, result: null };
+
   function getDirectoryFilteredEntries(all, core) {
     const term = directoryState.search.toLowerCase().trim();
     const cat = directoryState.category;
     const reg = directoryState.region;
+    const key = `${term}|${cat}|${reg}|${directoryState.sort}`;
+    if (
+      directoryFilterCache.all === all &&
+      directoryFilterCache.core === core &&
+      directoryFilterCache.key === key
+    ) {
+      return directoryFilterCache.result;
+    }
 
     const filtered = all.filter(({ entity }) => {
       if (term && !(entity.name || "").toLowerCase().includes(term)) return false;
@@ -8260,7 +8423,9 @@ p {
       return true;
     });
 
-    return sortDirectoryEntries(filtered, directoryState.sort, core);
+    const result = sortDirectoryEntries(filtered, directoryState.sort, core);
+    directoryFilterCache = { all, core, key, result };
+    return result;
   }
 
   const DEFAULT_META_DESC = "Explore the Solaris RPG science-fantasy universe since 1996: canonical character profiles, combat stat engine, bestiary creatures, and full world codex.";
@@ -8273,16 +8438,18 @@ p {
     }
   }
 
+  const DIRECTORY_HEADER_HTML = `
+      <div class="page-header">
+        <h1>Directory</h1>
+        <p class="page-subtitle">Canonical heroes, storyline characters, and creatures of Solaris with computed level and combat stats.</p>
+      </div>`;
+
   async function renderDirectory(app, token) {
     setPageMeta(
       "Solaris - Directory",
       "Browse canonical Solaris RPG heroes, storyline characters, and bestiary creatures with live computed levels, HP, and combat stats."
     );
-    app.innerHTML = `
-      <div class="page-header">
-        <h1>Directory</h1>
-        <p class="page-subtitle">Canonical heroes, storyline characters, and creatures of Solaris with computed level and combat stats.</p>
-      </div>
+    app.innerHTML = `${DIRECTORY_HEADER_HTML}
       <div class="loading-message">Loading directory...</div>
     `;
 
@@ -8305,11 +8472,7 @@ p {
       )
       .join("");
 
-    app.innerHTML = `
-      <div class="page-header">
-        <h1>Directory</h1>
-        <p class="page-subtitle">Canonical heroes, storyline characters, and creatures of Solaris with computed level and combat stats.</p>
-      </div>
+    app.innerHTML = `${DIRECTORY_HEADER_HTML}
 
       <section class="directory-controls" aria-label="Directory Filters">
         <div class="dir-search-wrap">
@@ -8385,9 +8548,7 @@ p {
         .map(({ entity, computed }) => {
           const isCreature = entity.entityType === "creature";
           const displayName = isCreature ? entity.name : entity.name.split(" ")[0];
-          const href = isCreature
-            ? `#profile/creature/${encodeURIComponent(entity.filename)}`
-            : `#profile/${encodeURIComponent(entity.filename)}`;
+          const href = getProfileHref(entity);
 
           let roleTag = "";
           let isAccentRole = false;
@@ -8471,27 +8632,39 @@ p {
 
   // ── Profile View ──────────────────────────────────────────────────────────
 
-  function matchSlug(entry, searchKey) {
-    const e = entry.entity;
-    return (
-      normalizeKey(e.filename) === searchKey ||
-      normalizeKey(e.name) === searchKey ||
-      normalizeKey(e.nameKey) === searchKey
-    );
+  const slugLookupCache = new WeakMap();
+
+  // Equivalent to a linear scan returning the first record whose filename,
+  // name, or nameKey normalizes to searchKey (earliest record wins).
+  function findBySlug(list, searchKey) {
+    let map = slugLookupCache.get(list);
+    if (!map) {
+      map = new Map();
+      list.forEach((rec) => {
+        const e = rec.entity;
+        [e.filename, e.name, e.nameKey].forEach((v) => {
+          const k = normalizeKey(v);
+          if (!map.has(k)) map.set(k, rec);
+        });
+      });
+      slugLookupCache.set(list, map);
+    }
+    return map.get(searchKey);
   }
 
-  function renderProfileStatBlock(title, cells, stripClass = "") {
+  function renderStatSection(title, cells, cols = 4) {
     return `
-      <div class="stat-row">
-        <h2 class="stat-row-title">${escapeHTML(title)}</h2>
-        <div class="stat-strip${stripClass ? ` ${stripClass}` : ""}">
+      <div class="sb-section">
+        <h2 class="sb-title">${escapeHTML(title)}</h2>
+        <div class="sb-grid${cols === 6 ? " sb-grid-6" : ""}">
           ${cells
             .map(
               (c) => `
-                <span class="stat-item"${c.title ? ` title="${escapeHTML(c.title)}"` : ""}>
-                  <span class="stat-label">${escapeHTML(c.label)}</span>
-                  <span class="stat-value${c.valueClass ? ` ${c.valueClass}` : ""}">${c.href ? `<a href="${c.href}">${escapeHTML(c.value)}</a>` : escapeHTML(c.value)}</span>
-                </span>
+                <div class="sb-cell"${c.title ? ` title="${escapeHTML(c.title)}"` : ""}>
+                  <span class="sb-label">${escapeHTML(c.label)}</span>
+                  <span class="sb-value${c.valueClass ? ` ${c.valueClass}` : ""}">${c.href ? `<a href="${c.href}">${escapeHTML(c.value)}</a>` : escapeHTML(c.value)}</span>
+                  ${c.bar != null ? `<span class="sb-bar"><span style="width:${Math.min(100, Math.max(0, Number(c.bar) || 0)).toFixed(1)}%"></span></span>` : ""}
+                </div>
               `
             )
             .join("")}
@@ -8615,12 +8788,13 @@ p {
     const searchKey = normalizeKey(route.slug);
     let record = null;
     if (route.type === "creature") {
-      record = data.creatures.find((c) => matchSlug(c, searchKey)) || data.characters.find((c) => matchSlug(c, searchKey));
+      record = findBySlug(data.creatures, searchKey) || findBySlug(data.characters, searchKey);
     } else {
-      record = data.characters.find((c) => matchSlug(c, searchKey)) || data.creatures.find((c) => matchSlug(c, searchKey));
+      record = findBySlug(data.characters, searchKey) || findBySlug(data.creatures, searchKey);
     }
 
     if (!record) {
+      setPageMeta("Solaris - Profile Not Found", DEFAULT_META_DESC);
       app.innerHTML = `<div class="empty-state">Profile not found. Return to the <a href="#directory">Directory</a>.</div>`;
       return;
     }
@@ -8660,77 +8834,76 @@ p {
         ? `#codex/magic/magic-type-${encodeURIComponent(slugify(entity.magic))}`
         : "";
 
-    const overviewBlock = renderProfileStatBlock("Overview", [
+    const overviewBlock = renderStatSection("Overview", [
       { label: isCreature ? "Type" : "Race", value: raceDisplay, href: raceHref },
       { label: "Class", value: entity.class || "--", href: classHref },
       { label: isCreature ? "Rarity" : "Trade", value: entity.trade || "--", href: tradeHref },
       { label: "Magic", value: entity.magic || "--", href: magicHref },
     ]);
 
-    const detailsBlock = renderProfileStatBlock("Details", [
+    const detailsBlock = renderStatSection("Details", [
       { label: "Height", value: heightDisplay },
       { label: "Weight", value: weightDisplay },
       { label: "Power", value: computed.exp.toLocaleString() },
       { label: isCreature ? "Bounty" : "Gold", value: `${computed.gold.toLocaleString()}g` },
     ]);
 
-    let regionBlock = "";
+    let regionVal = "";
     if (entity.region) {
       const regionName = core.regionNames[entity.region] || entity.region;
       const hasRegionPage = core.regions && core.regions[entity.region] && core.regions[entity.region].description;
-      const regionVal = hasRegionPage
+      regionVal = hasRegionPage
         ? `<a href="#codex/regions/region-${encodeURIComponent(entity.region)}">${escapeHTML(regionName)}</a>`
         : escapeHTML(regionName);
-      regionBlock = `
-        <div class="stat-row">
-          <h2 class="stat-row-title">Region</h2>
-          <span class="stat-value">${regionVal}</span>
-        </div>
-      `;
     }
 
-    const attributesBlock = renderProfileStatBlock("Attributes", [
+    const attributesBlock = renderStatSection("Attributes", [
       { label: "AGI", value: computed.stats.AGI.toLocaleString() },
       { label: "INT", value: computed.stats.INT.toLocaleString() },
       { label: "STR", value: computed.stats.STR.toLocaleString() },
       { label: "VIT", value: computed.stats.VIT.toLocaleString() },
     ]);
 
-    const defensesBlock = renderProfileStatBlock("Defenses", [
-      { label: "Dodge", value: `${computed.avoidance.DOD}%` },
-      { label: "Resist", value: `${computed.avoidance.RES}%` },
-      { label: "Deflect", value: `${computed.avoidance.DEF}%` },
-      { label: "Armor", value: `${computed.avoidance.ARM}%` },
+    const defensesBlock = renderStatSection("Defenses", [
+      { label: "Dodge", value: `${computed.avoidance.DOD}%`, bar: computed.avoidance.DOD },
+      { label: "Resist", value: `${computed.avoidance.RES}%`, bar: computed.avoidance.RES },
+      { label: "Deflect", value: `${computed.avoidance.DEF}%`, bar: computed.avoidance.DEF },
+      { label: "Armor", value: `${computed.avoidance.ARM}%`, bar: computed.avoidance.ARM },
     ]);
 
-    const combatBlock = renderProfileStatBlock("Combat", [
+    const combatBlock = renderStatSection("Combat", [
       { label: "Ranged", value: computed.combat.RAP.toLocaleString() },
       { label: "Relic", value: computed.combat.MAP.toLocaleString() },
       { label: "Weapon", value: computed.combat.WAP.toLocaleString() },
       { label: "Health", value: computed.combat.HIT.toLocaleString() },
     ]);
 
-    let progressHTML = "";
-    if (computed.xpProgress && computed.xpProgress.type !== "none") {
-      progressHTML = `
-        <div class="stat-row">
-          <h2 class="stat-row-title">${escapeHTML(computed.xpProgress.label)}</h2>
-          <div class="xp-inline">
-            <span class="xp-text">${escapeHTML(computed.xpProgress.text)}</span>
-            <div class="xp-track">
-              <div class="xp-fill" style="width:${Math.min(100, Math.max(0, computed.xpProgress.percentage)).toFixed(2)}%"></div>
-            </div>
-          </div>
+    const hasXP = computed.xpProgress && computed.xpProgress.type !== "none";
+    const bandHTML = `
+      <div class="sb-band">
+        <div class="sb-level">
+          <span class="sb-label">Level</span>
+          <span class="sb-level-num">${escapeHTML(String(computed.level))}</span>
         </div>
-      `;
-    } else {
-      progressHTML = `
-        <div class="stat-row">
-          <h2 class="stat-row-title">Level</h2>
-          <span class="stat-value">${computed.level}</span>
+        <div class="sb-band-meta">
+          ${regionVal ? `<span class="sb-region"><span class="sb-label">Region</span> ${regionVal}</span>` : ""}
+          ${entity.villain === true ? `<span class="chip chip-sm chip-accent">Villain</span>` : ""}
         </div>
-      `;
-    }
+        ${
+          hasXP
+            ? `<div class="sb-xp">
+                <div class="sb-xp-head">
+                  <span class="sb-label">${escapeHTML(computed.xpProgress.label)}</span>
+                  <span class="xp-text">${escapeHTML(computed.xpProgress.text)}</span>
+                </div>
+                <div class="xp-track">
+                  <div class="xp-fill" style="width:${Math.min(100, Math.max(0, computed.xpProgress.percentage)).toFixed(2)}%"></div>
+                </div>
+              </div>`
+            : ""
+        }
+      </div>
+    `;
 
     const gradeEntries = [
       { label: "ACC", title: "Accessory", val: computed.grades.acc },
@@ -8740,14 +8913,15 @@ p {
       { label: "RLC", title: "Relic", val: computed.grades.rlc },
       { label: "SHD", title: "Shield", val: computed.grades.shd },
     ];
-    const gearBlock = renderProfileStatBlock(
+    const gearBlock = renderStatSection(
       "Gear Quality",
       gradeEntries.map((g) => ({
         label: g.label,
         title: g.title,
         value: g.val || "None",
+        valueClass: g.val ? "" : "sb-dim",
       })),
-      "stat-strip-six"
+      6
     );
 
     let equipmentHTML = "";
@@ -8832,15 +9006,14 @@ p {
         <h1>${escapeHTML(entity.name)}</h1>
       </header>
 
-      <section class="profile-stats" aria-label="Character Stats">
+      <section class="statblock" aria-label="${isCreature ? "Creature" : "Character"} Stats">
+        ${bandHTML}
         ${overviewBlock}
         ${detailsBlock}
-        ${regionBlock}
         ${attributesBlock}
         ${defensesBlock}
         ${combatBlock}
         ${gearBlock}
-        ${progressHTML}
       </section>
       ${equipmentHTML}
       ${abilitiesHTML}
@@ -8949,21 +9122,29 @@ p {
     return `<div class='table-scroll-wrapper'><table class='avoidance-caps-table'><tr><th>Quality</th><th>Multiplier</th></tr>${rows}</table></div>`;
   }
 
+  let guideTokenCache = null;
+
   function interpolateGuideTokens(text, bundle) {
-    const regionCount = Object.keys(bundle.core.regions || {}).length;
-    const levelCap = Math.floor(regionCount * SolarisEngine.LEVELS_PER_REGION);
-    const xpCap = SolarisEngine.calculateXPForLevel(levelCap).toLocaleString();
-    const range = `1\u2013${Math.floor(SolarisEngine.LEVELS_PER_REGION)}`;
-    const tokens = {
-      "{{LEVEL_CAP}}": levelCap,
-      "{{REGION_COUNT}}": regionCount,
-      "{{XP_CAP}}": xpCap,
-      "{{REGION_LEVEL_RANGE}}": range,
-      "{{XP_CHART}}": generateXPChartHTML(levelCap),
-      "{{AVOIDANCE_CAPS_TABLE}}": generateAvoidanceCapsTableHTML(bundle),
-      "{{QUALITY_TIERS_TABLE}}": generateQualityTiersTableHTML(bundle),
-    };
-    return Object.entries(tokens).reduce(
+    if (!text.includes("{{")) return text;
+    if (!guideTokenCache || guideTokenCache.bundle !== bundle) {
+      const regionCount = Object.keys(bundle.core.regions || {}).length;
+      const levelCap = Math.floor(regionCount * SolarisEngine.LEVELS_PER_REGION);
+      const xpCap = SolarisEngine.calculateXPForLevel(levelCap).toLocaleString();
+      const range = `1\u2013${Math.floor(SolarisEngine.LEVELS_PER_REGION)}`;
+      guideTokenCache = {
+        bundle,
+        entries: Object.entries({
+          "{{LEVEL_CAP}}": levelCap,
+          "{{REGION_COUNT}}": regionCount,
+          "{{XP_CAP}}": xpCap,
+          "{{REGION_LEVEL_RANGE}}": range,
+          "{{XP_CHART}}": generateXPChartHTML(levelCap),
+          "{{AVOIDANCE_CAPS_TABLE}}": generateAvoidanceCapsTableHTML(bundle),
+          "{{QUALITY_TIERS_TABLE}}": generateQualityTiersTableHTML(bundle),
+        }),
+      };
+    }
+    return guideTokenCache.entries.reduce(
       (str, [token, val]) => str.replaceAll(token, val),
       text
     );
@@ -9305,9 +9486,7 @@ p {
           const regName = regionNames[entity.region] || entity.region || "";
           const summaryParts = [entity.race, entity.class, `Lv ${computed.level}`].filter(Boolean);
           const summary = summaryParts.join(" \u00b7 ");
-          const href = isCreature
-            ? `#profile/creature/${encodeURIComponent(entity.filename)}`
-            : `#profile/${encodeURIComponent(entity.filename)}`;
+          const href = getProfileHref(entity);
           const category = isCreature ? "Creature" : "Character";
           items.push({
             title,
@@ -9485,49 +9664,33 @@ p {
     const entry = entries[index];
     const tabIndex = ORDERED_CODEX_TABS.findIndex((t) => t.id === tab);
 
-    let prevLink = null;
-    if (index > 0) {
-      const prevEntry = entries[index - 1];
-      prevLink = {
-        href: `#codex/${encodeURIComponent(tab)}/${encodeURIComponent(prevEntry.id)}`,
-        label: prevEntry.title,
-      };
-    } else if (tabIndex > 0) {
-      for (let i = tabIndex - 1; i >= 0; i--) {
-        const prevTab = ORDERED_CODEX_TABS[i];
-        const prevEntries = getCodexEntries(prevTab.id, bundle);
-        if (prevEntries.length > 0) {
-          const lastEntry = prevEntries[prevEntries.length - 1];
-          prevLink = {
-            href: `#codex/${encodeURIComponent(prevTab.id)}/${encodeURIComponent(lastEntry.id)}`,
-            label: `${prevTab.name}: ${lastEntry.title}`,
+    // dir: -1 = previous, +1 = next. Falls back to the nearest non-empty
+    // neighbouring tab (last entry when going back, first when going forward).
+    const findAdjacentLink = (dir) => {
+      const adj = entries[index + dir];
+      if (adj) {
+        return {
+          href: `#codex/${encodeURIComponent(tab)}/${encodeURIComponent(adj.id)}`,
+          label: adj.title,
+        };
+      }
+      if (tabIndex === -1) return null;
+      for (let i = tabIndex + dir; i >= 0 && i < ORDERED_CODEX_TABS.length; i += dir) {
+        const otherTab = ORDERED_CODEX_TABS[i];
+        const otherEntries = getCodexEntries(otherTab.id, bundle);
+        if (otherEntries.length > 0) {
+          const target = dir < 0 ? otherEntries[otherEntries.length - 1] : otherEntries[0];
+          return {
+            href: `#codex/${encodeURIComponent(otherTab.id)}/${encodeURIComponent(target.id)}`,
+            label: `${otherTab.name}: ${target.title}`,
           };
-          break;
         }
       }
-    }
+      return null;
+    };
 
-    let nextLink = null;
-    if (index < entries.length - 1) {
-      const nextEntry = entries[index + 1];
-      nextLink = {
-        href: `#codex/${encodeURIComponent(tab)}/${encodeURIComponent(nextEntry.id)}`,
-        label: nextEntry.title,
-      };
-    } else if (tabIndex !== -1 && tabIndex < ORDERED_CODEX_TABS.length - 1) {
-      for (let i = tabIndex + 1; i < ORDERED_CODEX_TABS.length; i++) {
-        const nextTab = ORDERED_CODEX_TABS[i];
-        const nextEntries = getCodexEntries(nextTab.id, bundle);
-        if (nextEntries.length > 0) {
-          const firstEntry = nextEntries[0];
-          nextLink = {
-            href: `#codex/${encodeURIComponent(nextTab.id)}/${encodeURIComponent(firstEntry.id)}`,
-            label: `${nextTab.name}: ${firstEntry.title}`,
-          };
-          break;
-        }
-      }
-    }
+    const prevLink = findAdjacentLink(-1);
+    const nextLink = findAdjacentLink(1);
 
     setPageMeta(`Solaris - ${entry.title}`, entry.summary || DEFAULT_META_DESC);
 
@@ -9780,7 +9943,15 @@ p {
       { passive: true }
     );
 
-    window.addEventListener("hashchange", handleRoute);
+    const routeWithTransition = () => {
+      if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        handleRoute();
+        return;
+      }
+      document.startViewTransition(() => handleRoute());
+    };
+
+    window.addEventListener("hashchange", routeWithTransition);
     handleRoute();
   });
 })();
