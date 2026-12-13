@@ -115,7 +115,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 960px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 28px 20px 44px;
       flex: 1;
@@ -232,7 +232,7 @@
     /* Game Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
       gap: 20px;
     }
 
@@ -259,8 +259,12 @@
       box-shadow: var(--shadow-card-hover);
     }
 
-    .card:focus-visible {
+    .card:focus-visible,
+    .card.gp-focus {
       box-shadow: 0 0 0 3px var(--card-accent-soft, rgba(56, 189, 248, 0.35)), var(--shadow-card-hover);
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: var(--card-accent, var(--border-strong));
     }
 
     .card-art {
@@ -640,6 +644,283 @@
             return { stat: '', resumable: false };
           }
         }
+      },
+      {
+        id: 'gridlock',
+        title: 'Gridlock',
+        href: 'gridlock.html',
+        category: 'Block Puzzle',
+        accent: '#00d4ff',
+        accentSoft: 'rgba(0, 212, 255, 0.30)',
+        description: 'Drag glossy block shapes onto an 8×8 board, chain multi-line row and column blasts, and aim for an All Clear.',
+        tags: ['8×8 Board', '2 Modes', 'Combos'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="glBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f2044" />
+                <stop offset="55%" stop-color="#0a4a6e" />
+                <stop offset="100%" stop-color="#0d6e6e" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#glBg)" />
+            <g transform="translate(112 20)">
+              <rect x="0" y="0" width="176" height="140" rx="14" fill="#14182d" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+              <g fill="#222a48">
+                <rect x="14" y="14" width="32" height="32" rx="6" />
+                <rect x="52" y="14" width="32" height="32" rx="6" />
+                <rect x="90" y="14" width="32" height="32" rx="6" />
+                <rect x="128" y="14" width="32" height="32" rx="6" />
+                <rect x="14" y="52" width="32" height="32" rx="6" />
+                <rect x="52" y="52" width="32" height="32" rx="6" />
+                <rect x="90" y="52" width="32" height="32" rx="6" />
+                <rect x="128" y="52" width="32" height="32" rx="6" />
+                <rect x="14" y="90" width="32" height="32" rx="6" />
+                <rect x="52" y="90" width="32" height="32" rx="6" />
+                <rect x="90" y="90" width="32" height="32" rx="6" />
+                <rect x="128" y="90" width="32" height="32" rx="6" />
+              </g>
+              <g stroke="rgba(0,0,0,0.28)" stroke-width="1.5">
+                <rect x="14" y="14" width="32" height="32" rx="6" fill="#00D4FF" />
+                <rect x="52" y="14" width="32" height="32" rx="6" fill="#00D4FF" />
+                <rect x="14" y="52" width="32" height="32" rx="6" fill="#00D4FF" />
+                <rect x="90" y="52" width="32" height="32" rx="6" fill="#FFD000" />
+                <rect x="128" y="52" width="32" height="32" rx="6" fill="#FFD000" />
+                <rect x="52" y="90" width="32" height="32" rx="6" fill="#FF6200" />
+                <rect x="90" y="90" width="32" height="32" rx="6" fill="#FF6200" />
+                <rect x="128" y="90" width="32" height="32" rx="6" fill="#00C853" />
+              </g>
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const b1 = parseInt(localStorage.getItem('arcade_gridlock_v1_best_CLASSIC') || '0', 10) || 0;
+            const b2 = parseInt(localStorage.getItem('arcade_gridlock_v1_best_ADVENTURE') || '0', 10) || 0;
+            const best = Math.max(b1, b2);
+            const hasSave = !!localStorage.getItem('arcade_gridlock_v1_run_state');
+            return { stat: best > 0 ? `Best ${best.toLocaleString()}` : '', resumable: hasSave };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'alchemy',
+        title: 'Alchemy',
+        href: 'alchemy.html',
+        category: 'Color Sort',
+        accent: '#34d399',
+        accentSoft: 'rgba(52, 211, 153, 0.30)',
+        description: 'Pour and sort vibrant jewel-tone potions across glass flasks with smooth pouring physics, smart hints, and unlimited relaxing levels.',
+        tags: ['Relaxed & Quest', 'Hints', 'Undo'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="alBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b2239" />
+                <stop offset="100%" stop-color="#0f3d3e" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#alBg)" />
+            <!-- Flask 1 -->
+            <g transform="translate(112 34)">
+              <rect x="0" y="0" width="38" height="114" rx="19" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" />
+              <path d="M4 76 h30 v18 a15 15 0 0 1 -30 0 z" fill="#f43f5e" />
+              <rect x="4" y="48" width="30" height="28" fill="#38bdf8" />
+              <rect x="4" y="24" width="30" height="24" fill="#fbbf24" />
+              <rect x="8" y="14" width="5" height="84" rx="2.5" fill="rgba(255,255,255,0.28)" />
+            </g>
+            <!-- Flask 2 -->
+            <g transform="translate(181 34)">
+              <rect x="0" y="0" width="38" height="114" rx="19" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" />
+              <path d="M4 76 h30 v18 a15 15 0 0 1 -30 0 z" fill="#a855f7" />
+              <rect x="4" y="48" width="30" height="28" fill="#a855f7" />
+              <rect x="4" y="24" width="30" height="24" fill="#34d399" />
+              <rect x="8" y="14" width="5" height="84" rx="2.5" fill="rgba(255,255,255,0.28)" />
+            </g>
+            <!-- Flask 3 (Complete & corked) -->
+            <g transform="translate(250 34)">
+              <rect x="9" y="-8" width="20" height="14" rx="4" fill="#c08457" />
+              <rect x="0" y="0" width="38" height="114" rx="19" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" />
+              <path d="M4 24 h30 v70 a15 15 0 0 1 -30 0 z" fill="#34d399" />
+              <rect x="8" y="14" width="5" height="84" rx="2.5" fill="rgba(255,255,255,0.32)" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const raw = localStorage.getItem('arcade_alchemy_v1_best_level');
+            let maxLvl = 0;
+            if (raw) {
+              const obj = JSON.parse(raw);
+              for (const k of Object.keys(obj || {})) {
+                if (obj[k] && obj[k].highestLevel > maxLvl) maxLvl = obj[k].highestLevel;
+              }
+            }
+            const hasSave = !!localStorage.getItem('arcade_alchemy_v1_run_state');
+            return { stat: maxLvl > 1 ? `Lv ${maxLvl}` : '', resumable: hasSave };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'ricochet',
+        title: 'Ricochet',
+        href: 'ricochet.html',
+        category: 'Bubble Shooter',
+        accent: '#f472b6',
+        accentSoft: 'rgba(244, 114, 182, 0.30)',
+        description: 'Aim bank shots off the walls, pop cascading bubble clusters, and unleash 5 power-ups including Rainbow, Nova Bomb, and Fireball.',
+        tags: ['Wall Bank', '5 Power-Ups', '2 Modes'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="riBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2a1045" />
+                <stop offset="60%" stop-color="#6b1d6d" />
+                <stop offset="100%" stop-color="#be185d" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#riBg)" />
+            <!-- Aim guide -->
+            <path d="M200 162 L322 92 L248 48" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" />
+            <!-- Top bubble cluster -->
+            <g>
+              <circle cx="136" cy="36" r="18" fill="#38bdf8" /><circle cx="130" cy="30" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="172" cy="36" r="18" fill="#f43f5e" /><circle cx="166" cy="30" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="208" cy="36" r="18" fill="#fbbf24" /><circle cx="202" cy="30" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="244" cy="36" r="18" fill="#34d399" /><circle cx="238" cy="30" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="280" cy="36" r="18" fill="#a855f7" /><circle cx="274" cy="30" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="154" cy="68" r="18" fill="#f43f5e" /><circle cx="148" cy="62" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="190" cy="68" r="18" fill="#38bdf8" /><circle cx="184" cy="62" r="5" fill="#fff" opacity="0.55" />
+              <circle cx="226" cy="68" r="18" fill="#34d399" /><circle cx="220" cy="62" r="5" fill="#fff" opacity="0.55" />
+            </g>
+            <!-- Launcher orb -->
+            <circle cx="200" cy="156" r="16" fill="#34d399" stroke="#ffffff" stroke-width="2.5" />
+            <circle cx="195" cy="150" r="4.5" fill="#fff" opacity="0.65" />
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const b1 = parseInt(localStorage.getItem('arcade_ricochet_v1_best_RELAXED') || '0', 10) || 0;
+            const b2 = parseInt(localStorage.getItem('arcade_ricochet_v1_best_CLASSIC') || '0', 10) || 0;
+            const best = Math.max(b1, b2);
+            const hasSave = !!localStorage.getItem('arcade_ricochet_v1_run_state');
+            return { stat: best > 0 ? `Best ${best.toLocaleString()}` : '', resumable: hasSave };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'trove',
+        title: 'Trove',
+        href: 'trove.html',
+        category: 'Match-3',
+        accent: '#a855f7',
+        accentSoft: 'rgba(168, 85, 247, 0.30)',
+        description: 'Swap faceted gemstones, fuse rainbow prisms and supernova combos, and explore Journey Map, Endless, and 90s Blitz modes.',
+        tags: ['Journey Map', 'Endless', '90s Blitz'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="trBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e1b4b" />
+                <stop offset="55%" stop-color="#4c1d95" />
+                <stop offset="100%" stop-color="#0f766e" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#trBg)" />
+            <!-- Faceted gems -->
+            <g transform="translate(106 48)">
+              <polygon points="28,0 56,22 28,56 0,22" fill="#ef4444" stroke="#fca5a5" stroke-width="2" />
+              <polygon points="28,0 42,22 28,56 14,22" fill="#ffffff" opacity="0.22" />
+            </g>
+            <g transform="translate(172 34)">
+              <polygon points="28,0 56,28 28,56 0,28" fill="#38bdf8" stroke="#bae6fd" stroke-width="2" />
+              <polygon points="28,8 46,28 28,48 10,28" fill="#ffffff" opacity="0.28" />
+            </g>
+            <g transform="translate(238 48)">
+              <polygon points="16,0 40,0 56,18 44,54 12,54 0,18" fill="#10b981" stroke="#a7f3d0" stroke-width="2" />
+              <polygon points="18,8 38,8 46,20 38,44 18,44 10,20" fill="#ffffff" opacity="0.24" />
+            </g>
+            <g transform="translate(172 102)">
+              <polygon points="28,0 54,18 44,50 12,50 2,18" fill="#fbbf24" stroke="#fef08a" stroke-width="2" />
+              <polygon points="28,8 44,20 38,42 18,42 12,20" fill="#ffffff" opacity="0.26" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const b1 = parseInt(localStorage.getItem('arcade_trove_v1_best_JOURNEY') || '0', 10) || 0;
+            const b2 = parseInt(localStorage.getItem('arcade_trove_v1_best_ENDLESS') || '0', 10) || 0;
+            const b3 = parseInt(localStorage.getItem('arcade_trove_v1_best_BLITZ') || '0', 10) || 0;
+            const best = Math.max(b1, b2, b3);
+            const hasSave = !!localStorage.getItem('arcade_trove_v1_run_state');
+            return { stat: best > 0 ? `Best ${best.toLocaleString()}` : '', resumable: hasSave };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'hopper',
+        title: 'Hopper',
+        href: 'hopper.html',
+        category: 'Arcade Platformer',
+        accent: '#2dd4bf',
+        accentSoft: 'rgba(45, 212, 191, 0.30)',
+        description: 'Trap critters in floating bubbles, chain aerial stomp combos, collect bonus fruit, and clear endless arcade stages.',
+        tags: ['Kid & Arcade', 'Gamepad', 'Chiptune'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="hpBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#065f46" />
+                <stop offset="55%" stop-color="#0d9488" />
+                <stop offset="100%" stop-color="#14b8a6" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#hpBg)" />
+            <!-- Platforms -->
+            <rect x="44" y="136" width="312" height="16" rx="8" fill="#134e4a" stroke="#5eead4" stroke-width="2" />
+            <rect x="84" y="84" width="110" height="13" rx="6" fill="#134e4a" stroke="#5eead4" stroke-width="2" />
+            <rect x="226" y="70" width="96" height="13" rx="6" fill="#134e4a" stroke="#5eead4" stroke-width="2" />
+            <!-- Cute Bubble Dragon -->
+            <g transform="translate(114 96)">
+              <rect x="0" y="6" width="34" height="32" rx="14" fill="#34d399" stroke="#064e3b" stroke-width="2" />
+              <circle cx="24" cy="18" r="3.5" fill="#064e3b" />
+              <circle cx="25" cy="17" r="1.2" fill="#ffffff" />
+              <path d="M-6 18 L2 14 L2 24 Z" fill="#fbbf24" />
+            </g>
+            <!-- Floating Bubbles -->
+            <g>
+              <circle cx="206" cy="108" r="18" fill="rgba(255,255,255,0.22)" stroke="#e0f2fe" stroke-width="2.2" />
+              <circle cx="200" cy="101" r="4.5" fill="#ffffff" opacity="0.7" />
+              <circle cx="256" cy="44" r="22" fill="rgba(255,255,255,0.24)" stroke="#e0f2fe" stroke-width="2.2" />
+              <circle cx="256" cy="46" r="10" fill="#fb7185" />
+              <circle cx="248" cy="36" r="5" fill="#ffffff" opacity="0.7" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const raw = localStorage.getItem('arcade_hopper_v1_best');
+            let best = 0;
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (typeof parsed === 'number') best = parsed;
+              else if (parsed && typeof parsed === 'object') {
+                for (const v of Object.values(parsed)) if (typeof v === 'number' && v > best) best = v;
+              }
+            }
+            return { stat: best > 0 ? `Best ${best.toLocaleString()}` : '', resumable: false };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
       }
     ];
 
@@ -734,6 +1015,111 @@
     // Refresh live stats when returning via back button
     window.addEventListener('pageshow', renderGames);
     renderGames();
+
+    // =========================================================================
+    // STANDARD GAMEPAD NAVIGATION (D-Pad / Left Stick + A to Launch + Y Theme)
+    // =========================================================================
+    let gpFocusIdx = -1;
+    const gpPrev = { left: false, right: false, up: false, down: false, a: false, y: false, start: false };
+    let gpRepDir = null, gpRepTimer = 0, gpRepStarted = false, gpLastMs = 0;
+
+    function setGpFocus(idx) {
+      const cards = grid.querySelectorAll('.card');
+      cards.forEach((c, i) => c.classList.toggle('gp-focus', i === idx));
+      gpFocusIdx = idx;
+      if (idx >= 0 && cards[idx]) {
+        cards[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    window.addEventListener('pointermove', () => {
+      if (gpFocusIdx !== -1) setGpFocus(-1);
+    }, { passive: true });
+
+    function stepGpFocus(dir) {
+      const cards = Array.from(grid.querySelectorAll('.card'));
+      if (!cards.length) return;
+      if (gpFocusIdx < 0 || gpFocusIdx >= cards.length) {
+        setGpFocus(0);
+        return;
+      }
+      // Determine current column count from card top positions
+      const firstTop = cards[0].getBoundingClientRect().top;
+      let cols = 1;
+      for (let i = 1; i < cards.length; i++) {
+        if (Math.abs(cards[i].getBoundingClientRect().top - firstTop) < 12) cols++;
+        else break;
+      }
+      let next = gpFocusIdx;
+      if (dir === 'LEFT') next = (gpFocusIdx - 1 + cards.length) % cards.length;
+      else if (dir === 'RIGHT') next = (gpFocusIdx + 1) % cards.length;
+      else if (dir === 'UP') next = gpFocusIdx - cols >= 0 ? gpFocusIdx - cols : gpFocusIdx;
+      else if (dir === 'DOWN') next = gpFocusIdx + cols < cards.length ? gpFocusIdx + cols : gpFocusIdx;
+      setGpFocus(next);
+    }
+
+    function pollArcadeGamepad(now) {
+      const dtMs = gpLastMs ? Math.min(50, now - gpLastMs) : 16;
+      gpLastMs = now;
+      if (navigator.getGamepads) {
+        const pads = navigator.getGamepads();
+        let gp = null;
+        for (let i = 0; i < pads.length; i++) {
+          if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
+        }
+        if (gp) {
+          const axX = gp.axes[0] || 0;
+          const axY = gp.axes[1] || 0;
+          const b = gp.buttons;
+          const pr = i => !!(b[i] && b[i].pressed);
+
+          const left = pr(14) || (gpPrev.left ? axX < -0.22 : axX < -0.28);
+          const right = pr(15) || (gpPrev.right ? axX > 0.22 : axX > 0.28);
+          const up = pr(12) || (gpPrev.up ? axY < -0.22 : axY < -0.28);
+          const down = pr(13) || (gpPrev.down ? axY > 0.22 : axY > 0.28);
+          const a = pr(0);
+          const y = pr(3);
+          const start = pr(9);
+
+          if (left && !gpPrev.left) { stepGpFocus('LEFT'); gpRepDir = 'LEFT'; gpRepTimer = 0; gpRepStarted = false; }
+          else if (right && !gpPrev.right) { stepGpFocus('RIGHT'); gpRepDir = 'RIGHT'; gpRepTimer = 0; gpRepStarted = false; }
+          else if (up && !gpPrev.up) { stepGpFocus('UP'); gpRepDir = 'UP'; gpRepTimer = 0; gpRepStarted = false; }
+          else if (down && !gpPrev.down) { stepGpFocus('DOWN'); gpRepDir = 'DOWN'; gpRepTimer = 0; gpRepStarted = false; }
+
+          if ((gpRepDir === 'LEFT' && !left) || (gpRepDir === 'RIGHT' && !right) ||
+              (gpRepDir === 'UP' && !up) || (gpRepDir === 'DOWN' && !down)) {
+            gpRepDir = left ? 'LEFT' : right ? 'RIGHT' : up ? 'UP' : down ? 'DOWN' : null;
+            gpRepTimer = 0; gpRepStarted = false;
+          }
+          if (gpRepDir) {
+            gpRepTimer += dtMs;
+            const thr = gpRepStarted ? 110 : 220;
+            if (gpRepTimer >= thr) {
+              gpRepTimer -= thr;
+              gpRepStarted = true;
+              stepGpFocus(gpRepDir);
+            }
+          }
+
+          if ((a && !gpPrev.a) || (start && !gpPrev.start)) {
+            const idx = gpFocusIdx >= 0 && gpFocusIdx < GAMES.length ? gpFocusIdx : 0;
+            if (GAMES[idx]) window.location.href = GAMES[idx].href;
+          }
+          if (y && !gpPrev.y) {
+            const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            applyTheme(next);
+          }
+
+          gpPrev.left = left; gpPrev.right = right; gpPrev.up = up; gpPrev.down = down;
+          gpPrev.a = a; gpPrev.y = y; gpPrev.start = start;
+        } else {
+          gpRepDir = null;
+          gpPrev.left = gpPrev.right = gpPrev.up = gpPrev.down = gpPrev.a = gpPrev.y = gpPrev.start = false;
+        }
+      }
+      requestAnimationFrame(pollArcadeGamepad);
+    }
+    requestAnimationFrame(pollArcadeGamepad);
   })();
   </script>
 </body>

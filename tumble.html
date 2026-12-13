@@ -3636,7 +3636,7 @@
     });
 
     // Gamepad polling (standard mapping with 0.28 engage / 0.22 release deadzone)
-    const gpPrev = { left: false, right: false, down: false, cw: false, ccw: false, drop: false, hold: false, pause: false };
+    const gpPrev = { left: false, right: false, up: false, down: false, a: false, b: false, cw: false, ccw: false, drop: false, hold: false, pause: false };
     let gpRepeatDir = null, gpRepeatTimer = 0, gpRepeatStarted = false;
 
     function pollGamepad(dtMs) {
@@ -3648,6 +3648,7 @@
       }
       if (!gp) {
         gpRepeatDir = null;
+        for (const k of Object.keys(gpPrev)) gpPrev[k] = false;
         return;
       }
       const axX = gp.axes[0] || 0;
@@ -3657,49 +3658,91 @@
 
       const left = pressed(14) || (gpPrev.left ? axX < -0.22 : axX < -0.28);
       const right = pressed(15) || (gpPrev.right ? axX > 0.22 : axX > 0.28);
+      const up = pressed(12) || (gpPrev.up ? axY < -0.22 : axY < -0.28);
       const down = pressed(13) || (gpPrev.down ? axY > 0.22 : axY > 0.28);
+      const aBtn = pressed(0);
+      const bBtn = pressed(1);
       const drop = pressed(12) || pressed(5); // D-pad Up or RB
-      const cw = pressed(0) || pressed(1);    // A / B
+      const cw = aBtn || bBtn;                // A / B
       const ccw = pressed(2);                 // X
       const hold = pressed(3) || pressed(4);  // Y / LB
       const pause = pressed(9);               // Start
 
-      if (pause && !gpPrev.pause) {
-        sound.unlock();
-        if (engine.phase === 'TITLE') engine.resumeSavedRun();
-        else if (engine.phase === 'PLAYING' || engine.phase === 'PAUSED') engine.togglePause();
-        else if (engine.phase === 'GAME_OVER' && !engine.gameOverExploding) engine.startNewGame(engine.mode);
-      }
-
-      if (engine.phase === 'PLAYING') {
-        if (left && !gpPrev.left) { engine.moveHorizontal(-1); gpRepeatDir = 'LEFT'; gpRepeatTimer = 0; gpRepeatStarted = false; }
-        else if (right && !gpPrev.right) { engine.moveHorizontal(1); gpRepeatDir = 'RIGHT'; gpRepeatTimer = 0; gpRepeatStarted = false; }
-        else if (down && !gpPrev.down) { engine.softDropStep(); gpRepeatDir = 'DOWN'; gpRepeatTimer = 0; gpRepeatStarted = false; }
-
-        if ((gpRepeatDir === 'LEFT' && !left) || (gpRepeatDir === 'RIGHT' && !right) || (gpRepeatDir === 'DOWN' && !down)) {
-          gpRepeatDir = left ? 'LEFT' : right ? 'RIGHT' : down ? 'DOWN' : null;
-          gpRepeatTimer = 0; gpRepeatStarted = false;
+      if (engine.phase === 'TITLE') {
+        if (up && !gpPrev.up) {
+          sound.unlock();
+          const idx = GAME_MODES.findIndex(m => m.id === engine.mode.id);
+          engine.mode = GAME_MODES[(idx - 1 + GAME_MODES.length) % GAME_MODES.length];
+          sound.playButton();
+        } else if (down && !gpPrev.down) {
+          sound.unlock();
+          const idx = GAME_MODES.findIndex(m => m.id === engine.mode.id);
+          engine.mode = GAME_MODES[(idx + 1) % GAME_MODES.length];
+          sound.playButton();
+        } else if ((aBtn && !gpPrev.a) || (pause && !gpPrev.pause)) {
+          sound.unlock();
+          sound.playButton();
+          engine.resumeSavedRun();
         }
-        if (gpRepeatDir) {
-          gpRepeatTimer += dtMs;
-          const thr = gpRepeatStarted ? 50 : 155;
-          if (gpRepeatTimer >= thr) {
-            gpRepeatTimer -= thr;
-            gpRepeatStarted = true;
-            if (gpRepeatDir === 'LEFT') engine.moveHorizontal(-1);
-            else if (gpRepeatDir === 'RIGHT') engine.moveHorizontal(1);
-            else if (gpRepeatDir === 'DOWN') engine.softDropStep();
+      } else if (engine.phase === 'PAUSED') {
+        if ((pause && !gpPrev.pause) || (aBtn && !gpPrev.a)) {
+          sound.unlock();
+          engine.togglePause();
+        } else if (bBtn && !gpPrev.b) {
+          sound.unlock();
+          sound.playButton();
+          engine.showTitle();
+        } else if (hold && !gpPrev.hold) {
+          sound.unlock();
+          sound.playButton();
+          engine.startNewGame(engine.mode);
+        }
+      } else if (engine.phase === 'GAME_OVER') {
+        if (!engine.gameOverExploding) {
+          if ((pause && !gpPrev.pause) || (aBtn && !gpPrev.a)) {
+            sound.unlock();
+            sound.playButton();
+            engine.startNewGame(engine.mode);
+          } else if (bBtn && !gpPrev.b) {
+            sound.unlock();
+            sound.playButton();
+            engine.showTitle();
           }
         }
-        if (cw && !gpPrev.cw) engine.rotateClockwise();
-        if (ccw && !gpPrev.ccw) engine.rotateCounterClockwise();
-        if (drop && !gpPrev.drop) engine.hardDrop();
-        if (hold && !gpPrev.hold) engine.holdPiece();
+      } else if (engine.phase === 'PLAYING') {
+        if (pause && !gpPrev.pause) {
+          sound.unlock();
+          engine.togglePause();
+        } else {
+          if (left && !gpPrev.left) { engine.moveHorizontal(-1); gpRepeatDir = 'LEFT'; gpRepeatTimer = 0; gpRepeatStarted = false; }
+          else if (right && !gpPrev.right) { engine.moveHorizontal(1); gpRepeatDir = 'RIGHT'; gpRepeatTimer = 0; gpRepeatStarted = false; }
+          else if (down && !gpPrev.down) { engine.softDropStep(); gpRepeatDir = 'DOWN'; gpRepeatTimer = 0; gpRepeatStarted = false; }
+
+          if ((gpRepeatDir === 'LEFT' && !left) || (gpRepeatDir === 'RIGHT' && !right) || (gpRepeatDir === 'DOWN' && !down)) {
+            gpRepeatDir = left ? 'LEFT' : right ? 'RIGHT' : down ? 'DOWN' : null;
+            gpRepeatTimer = 0; gpRepeatStarted = false;
+          }
+          if (gpRepeatDir) {
+            gpRepeatTimer += dtMs;
+            const thr = gpRepeatStarted ? 50 : 155;
+            if (gpRepeatTimer >= thr) {
+              gpRepeatTimer -= thr;
+              gpRepeatStarted = true;
+              if (gpRepeatDir === 'LEFT') engine.moveHorizontal(-1);
+              else if (gpRepeatDir === 'RIGHT') engine.moveHorizontal(1);
+              else if (gpRepeatDir === 'DOWN') engine.softDropStep();
+            }
+          }
+          if (cw && !gpPrev.cw) engine.rotateClockwise();
+          if (ccw && !gpPrev.ccw) engine.rotateCounterClockwise();
+          if (drop && !gpPrev.drop) engine.hardDrop();
+          if (hold && !gpPrev.hold) engine.holdPiece();
+        }
       }
 
-      gpPrev.left = left; gpPrev.right = right; gpPrev.down = down;
-      gpPrev.drop = drop; gpPrev.cw = cw; gpPrev.ccw = ccw;
-      gpPrev.hold = hold; gpPrev.pause = pause;
+      gpPrev.left = left; gpPrev.right = right; gpPrev.up = up; gpPrev.down = down;
+      gpPrev.a = aBtn; gpPrev.b = bBtn; gpPrev.drop = drop; gpPrev.cw = cw;
+      gpPrev.ccw = ccw; gpPrev.hold = hold; gpPrev.pause = pause;
     }
 
     // =========================================================================

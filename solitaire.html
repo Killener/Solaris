@@ -1125,6 +1125,28 @@ button:focus-visible {
   margin-top: 12px;
 }
 
+/* Gamepad Focus Ring (visible only while gamepad is active) */
+.pile-slot.gp-focus,
+.card.gp-focus {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px rgba(216, 174, 94, 0.35),
+    0 0 20px var(--accent-glow),
+    var(--card-shadow);
+}
+
+.pile-slot.waste-slot.gp-focus {
+  border-color: rgba(216, 174, 94, 0.45);
+  background: rgba(216, 174, 94, 0.08);
+}
+
+.modal-card .gp-focus {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(216, 174, 94, 0.28);
+}
+
 </style>
 </head>
 <body>
@@ -4276,6 +4298,420 @@ class ModalManager {
   }
 }
 
+  // --- js\ui\gamepad.js ---
+/**
+ * Standard HTML5 Gamepad API controller with analog hysteresis, smooth repeat,
+ * visual focus ring, and full board + modal navigation.
+ */
+class GamepadController {
+  constructor(app) {
+    this.app = app;
+    this.active = false;
+    this.rafId = null;
+
+    // Board focus cursor: row 0 = [stock, waste, f0, f1, f2, f3], row 1 = [t0..t6]
+    this.row = 1;
+    this.col = 0;
+    this.modalIdx = 0;
+    this.lastModalOpen = false;
+    this.focusedEl = null;
+
+    // Analog stick hysteresis & directional repeat state
+    this.DEADZONE_ENGAGE = 0.28;
+    this.DEADZONE_RELEASE = 0.22;
+    this.REPEAT_INITIAL_MS = 170;
+    this.REPEAT_INTERVAL_MS = 90;
+
+    this.stickDir = { x: 0, y: 0 };
+    this.heldDir = null;
+    this.nextRepeatAt = 0;
+    this.prevButtons = Object.create(null);
+
+    this.poll = this.poll.bind(this);
+    this.onConnected = this.onConnected.bind(this);
+    this.onDisconnected = this.onDisconnected.bind(this);
+    this.onPointerDown = this.onPointerDown.bind(this);
+
+    window.addEventListener('gamepadconnected', this.onConnected);
+    window.addEventListener('gamepaddisconnected', this.onDisconnected);
+    window.addEventListener('pointerdown', this.onPointerDown, { passive: true });
+
+    if (this.getActiveGamepad()) {
+      this.startPolling();
+    }
+  }
+
+  getActiveGamepad() {
+    if (!navigator.getGamepads) return null;
+    const pads = navigator.getGamepads();
+    if (!pads) return null;
+    for (let i = 0; i < pads.length; i++) {
+      if (pads[i] && pads[i].connected) return pads[i];
+    }
+    return null;
+  }
+
+  onConnected() {
+    this.resetInputState();
+    this.startPolling();
+  }
+
+  onDisconnected() {
+    this.resetInputState();
+    if (!this.getActiveGamepad()) {
+      this.stopPolling();
+      this.setActive(false);
+    }
+  }
+
+  onPointerDown() {
+    if (this.active) {
+      this.setActive(false);
+    }
+  }
+
+  resetInputState() {
+    this.stickDir.x = 0;
+    this.stickDir.y = 0;
+    this.heldDir = null;
+    this.nextRepeatAt = 0;
+    this.prevButtons = Object.create(null);
+  }
+
+  startPolling() {
+    if (this.rafId !== null) return;
+    this.rafId = requestAnimationFrame(this.poll);
+  }
+
+  stopPolling() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  setActive(next) {
+    if (this.active === next) return;
+    this.active = next;
+    if (!next) {
+      this.clearFocusEl();
+    } else {
+      this.refreshFocus();
+    }
+  }
+
+  clearFocusEl() {
+    if (this.focusedEl) {
+      this.focusedEl.classList.remove('gp-focus');
+      this.focusedEl = null;
+    }
+  }
+
+  getModalButtons() {
+    if (!this.app.modals || !this.app.modals.isOpen()) return [];
+    return Array.from(
+      this.app.modals.content.querySelectorAll('button:not(:disabled)')
+    );
+  }
+
+  getBoardFocusElement() {
+    const r = this.app.renderer;
+    if (!r) return null;
+    if (this.row === 0) {
+      if (this.col === 0) {
+        return r.stockEl.querySelector('.card:last-of-type') || r.stockEl;
+      }
+      if (this.col === 1) {
+        return r.wasteEl.querySelector('.card:last-of-type') || r.wasteEl;
+      }
+      const fIdx = this.col - 2;
+      const slot = r.foundationEls[fIdx];
+      if (!slot) return null;
+      return slot.querySelector('.card:last-of-type') || slot;
+    }
+    const colEl = r.tableauEls[this.col];
+    if (!colEl) return null;
+    return colEl.querySelector('.card:last-of-type') || colEl.querySelector('.pile-slot') || colEl;
+  }
+
+  refreshFocus() {
+    this.clearFocusEl();
+    if (!this.active) return;
+
+    if (this.app.modals && this.app.modals.isOpen()) {
+      const btns = this.getModalButtons();
+      if (btns.length === 0) return;
+      this.modalIdx = Math.max(0, Math.min(this.modalIdx, btns.length - 1));
+      const target = btns[this.modalIdx];
+      target.classList.add('gp-focus');
+      this.focusedEl = target;
+      return;
+    }
+
+    const target = this.getBoardFocusElement();
+    if (target) {
+      target.classList.add('gp-focus');
+      this.focusedEl = target;
+    }
+  }
+
+  isBtnPressed(gp, idx) {
+    const b = gp.buttons && gp.buttons[idx];
+    return Boolean(b && (b.pressed || b.value > 0.5));
+  }
+
+  updateStickHysteresis(raw, current) {
+    if (current === 0) {
+      if (raw <= -this.DEADZONE_ENGAGE) return -1;
+      if (raw >= this.DEADZONE_ENGAGE) return 1;
+      return 0;
+    }
+    if (current === -1) {
+      if (raw > -this.DEADZONE_RELEASE) {
+        return raw >= this.DEADZONE_ENGAGE ? 1 : 0;
+      }
+      return -1;
+    }
+    if (raw < this.DEADZONE_RELEASE) {
+      return raw <= -this.DEADZONE_ENGAGE ? -1 : 0;
+    }
+    return 1;
+  }
+
+  poll(now) {
+    const gp = this.getActiveGamepad();
+    if (!gp) {
+      this.resetInputState();
+      this.stopPolling();
+      this.setActive(false);
+      return;
+    }
+
+    const modalOpen = Boolean(this.app.modals && this.app.modals.isOpen());
+    if (modalOpen !== this.lastModalOpen) {
+      this.lastModalOpen = modalOpen;
+      if (modalOpen) {
+        const btns = this.getModalButtons();
+        const primaryIdx = btns.findIndex((b) => b.classList.contains('btn-primary'));
+        this.modalIdx = primaryIdx >= 0 ? primaryIdx : 0;
+      }
+      if (this.active) this.refreshFocus();
+    }
+
+    // Read analog stick + D-pad
+    const rawX = gp.axes && gp.axes.length > 0 ? gp.axes[0] : 0;
+    const rawY = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
+    this.stickDir.x = this.updateStickHysteresis(rawX, this.stickDir.x);
+    this.stickDir.y = this.updateStickHysteresis(rawY, this.stickDir.y);
+
+    const dUp = this.isBtnPressed(gp, 12);
+    const dDown = this.isBtnPressed(gp, 13);
+    const dLeft = this.isBtnPressed(gp, 14);
+    const dRight = this.isBtnPressed(gp, 15);
+
+    let moveDir = null;
+    if (dUp) moveDir = 'up';
+    else if (dDown) moveDir = 'down';
+    else if (dLeft) moveDir = 'left';
+    else if (dRight) moveDir = 'right';
+    else if (this.stickDir.x !== 0 || this.stickDir.y !== 0) {
+      if (Math.abs(rawX) >= Math.abs(rawY)) {
+        moveDir = this.stickDir.x < 0 ? 'left' : 'right';
+      } else {
+        moveDir = this.stickDir.y < 0 ? 'up' : 'down';
+      }
+    }
+
+    if (!moveDir) {
+      this.heldDir = null;
+      this.nextRepeatAt = 0;
+    } else if (moveDir !== this.heldDir) {
+      this.heldDir = moveDir;
+      this.nextRepeatAt = now + this.REPEAT_INITIAL_MS;
+      this.handleDirection(moveDir);
+    } else if (now >= this.nextRepeatAt) {
+      this.nextRepeatAt = now + this.REPEAT_INTERVAL_MS;
+      this.handleDirection(moveDir);
+    }
+
+    // Edge-triggered action buttons: A(0), B(1), X(2), Y(3), LB(4), RB(5), Back(8), Start(9)
+    const trackedButtons = [0, 1, 2, 3, 4, 5, 8, 9];
+    for (let i = 0; i < trackedButtons.length; i++) {
+      const idx = trackedButtons[i];
+      const pressed = this.isBtnPressed(gp, idx);
+      const wasPressed = Boolean(this.prevButtons[idx]);
+      this.prevButtons[idx] = pressed;
+      if (pressed && !wasPressed) {
+        this.handleButton(idx);
+      }
+    }
+
+    this.rafId = requestAnimationFrame(this.poll);
+  }
+
+  handleDirection(dir) {
+    this.setActive(true);
+
+    if (this.app.modals && this.app.modals.isOpen()) {
+      const btns = this.getModalButtons();
+      if (btns.length === 0) return;
+      const step = dir === 'up' || dir === 'left' ? -1 : 1;
+      this.modalIdx = (this.modalIdx + step + btns.length) % btns.length;
+      this.refreshFocus();
+      if (this.focusedEl && this.focusedEl.scrollIntoView) {
+        this.focusedEl.scrollIntoView({ block: 'nearest' });
+      }
+      return;
+    }
+
+    if (dir === 'left') {
+      const len = this.row === 0 ? 6 : 7;
+      this.col = (this.col - 1 + len) % len;
+    } else if (dir === 'right') {
+      const len = this.row === 0 ? 6 : 7;
+      this.col = (this.col + 1) % len;
+    } else if (dir === 'up' || dir === 'down') {
+      if (this.row === 0) {
+        // Top row [0:stock, 1:waste, 2:f0, 3:f1, 4:f2, 5:f3] -> Tableau [0..6]
+        const topToTableau = [0, 1, 3, 4, 5, 6];
+        this.row = 1;
+        this.col = topToTableau[this.col] ?? 0;
+      } else {
+        // Tableau [0..6] -> Top row [0..5]
+        const tableauToTop = [0, 1, 1, 2, 3, 4, 5];
+        this.row = 0;
+        this.col = tableauToTop[this.col] ?? 0;
+      }
+    }
+
+    this.refreshFocus();
+  }
+
+  handleButton(idx) {
+    this.setActive(true);
+
+    // Dismiss victory cascade on A, B, or Start
+    if (this.app.cascade && this.app.cascade.running) {
+      if (idx === 0 || idx === 1 || idx === 9) {
+        this.app.cascade.stop();
+        this.app.modals.open('victory', { state: this.app.state });
+      }
+      return;
+    }
+
+    // Modal interaction
+    if (this.app.modals && this.app.modals.isOpen()) {
+      if (idx === 1 || idx === 9 || idx === 8) {
+        this.app.modals.close();
+        this.refreshFocus();
+      } else if (idx === 0) {
+        const btns = this.getModalButtons();
+        if (btns.length > 0) {
+          this.modalIdx = Math.max(0, Math.min(this.modalIdx, btns.length - 1));
+          btns[this.modalIdx].click();
+          this.refreshFocus();
+        }
+      }
+      return;
+    }
+
+    // Start (9): open New Game menu
+    if (idx === 9) {
+      this.app.modals.open('new-game', {
+        prefs: this.app.prefs,
+        currentSeed: this.app.state?.seed || 100000
+      });
+      return;
+    }
+
+    // Back / Select (8): open Settings menu
+    if (idx === 8) {
+      this.app.modals.open('settings', { prefs: this.app.prefs });
+      return;
+    }
+
+    if (this.app.autoCompleting || !this.app.state) return;
+
+    // A (0): activate focused pile / card
+    if (idx === 0) {
+      this.activateFocusedSlot();
+      return;
+    }
+
+    // B (1) or Y (3): Undo
+    if (idx === 1 || idx === 3) {
+      this.app.handleUndo();
+      return;
+    }
+
+    // X (2): Draw from Stock
+    if (idx === 2) {
+      this.app.handleDrawStock();
+      return;
+    }
+
+    // LB (4): Hint
+    if (idx === 4) {
+      this.app.handleHint();
+      return;
+    }
+
+    // RB (5): Auto-Complete if available, otherwise jump focus to Waste pile
+    if (idx === 5) {
+      if (canAutoComplete(this.app.state)) {
+        this.app.startAutoComplete();
+      } else {
+        this.row = 0;
+        this.col = 1;
+        this.refreshFocus();
+      }
+    }
+  }
+
+  activateFocusedSlot() {
+    const state = this.app.state;
+    if (!state || state.won) return;
+
+    if (this.row === 0) {
+      if (this.col === 0) {
+        this.app.handleDrawStock();
+        return;
+      }
+      if (this.col === 1) {
+        if (state.waste.length > 0) {
+          this.app.handleSmartTap({ zone: 'waste', pile: 0, index: state.waste.length - 1 });
+        }
+        return;
+      }
+      const fIdx = this.col - 2;
+      const fPile = state.foundations[fIdx];
+      if (fPile && fPile.length > 0) {
+        this.app.handleSmartTap({ zone: 'foundation', pile: fIdx, index: fPile.length - 1 });
+      }
+      return;
+    }
+
+    // Tableau column: try top card first, then fallback to movable face-up substack
+    const pile = state.tableau[this.col];
+    if (!pile || pile.length === 0) return;
+
+    const topSource = { zone: 'tableau', pile: this.col, index: pile.length - 1 };
+    if (getBestTapDestination(state, topSource)) {
+      this.app.handleSmartTap(topSource);
+      return;
+    }
+
+    for (let i = 0; i < pile.length - 1; i++) {
+      if (!pile[i].faceUp) continue;
+      const subSource = { zone: 'tableau', pile: this.col, index: i };
+      if (getBestTapDestination(state, subSource)) {
+        this.app.handleSmartTap(subSource);
+        return;
+      }
+    }
+  }
+}
+
   // --- js\main.js ---
 class SolitaireApp {
   constructor() {
@@ -4327,6 +4763,7 @@ class SolitaireApp {
 
     this.applyPrefs();
     this.bindControls();
+    this.gamepad = new GamepadController(this);
     this.startClock();
     this.bootGame();
     this.registerServiceWorker();
@@ -4759,6 +5196,10 @@ class SolitaireApp {
 
     const showAuto = !this.autoCompleting && canAutoComplete(this.state);
     this.autoBtn.classList.toggle('visible', showAuto);
+
+    if (this.gamepad) {
+      this.gamepad.refreshFocus();
+    }
   }
 
   startClock() {
