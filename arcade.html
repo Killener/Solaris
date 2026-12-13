@@ -921,6 +921,70 @@
             return { stat: '', resumable: false };
           }
         }
+      },
+      {
+        id: 'orbit',
+        title: 'Orbit',
+        href: 'orbit.html',
+        category: 'Arcade Pinball',
+        accent: '#38bdf8',
+        accentSoft: 'rgba(56, 189, 248, 0.32)',
+        description: 'Retro-futuristic pinball with Space Cadet–style missions, rank chevrons, 3-ball Hyperspace Multiball, and procedural retro-synth audio.',
+        tags: ['4 Modes', 'Multiball', 'Gamepad'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="orbBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b1538" />
+                <stop offset="55%" stop-color="#142357" />
+                <stop offset="100%" stop-color="#090d20" />
+              </linearGradient>
+              <radialGradient id="orbBall" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="45%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#475569" />
+              </radialGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#orbBg)" />
+            <!-- Orbital arch & rings -->
+            <path d="M56 176 L56 84 A144 68 0 0 1 344 84 L344 176" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.28" />
+            <path d="M56 176 L56 84 A144 68 0 0 1 344 84 L344 176" fill="none" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="200" cy="112" r="50" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5" />
+            <!-- Pop Bumpers -->
+            <circle cx="152" cy="64" r="18" fill="#38bdf8" stroke="#ffffff" stroke-width="2.2" />
+            <circle cx="152" cy="64" r="8" fill="#0b1538" />
+            <circle cx="248" cy="64" r="18" fill="#f472b6" stroke="#ffffff" stroke-width="2.2" />
+            <circle cx="248" cy="64" r="8" fill="#0b1538" />
+            <circle cx="200" cy="96" r="18" fill="#fbbf24" stroke="#ffffff" stroke-width="2.2" />
+            <circle cx="200" cy="96" r="8" fill="#0b1538" />
+            <!-- Flippers -->
+            <path d="M126 146 L180 162" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round" />
+            <path d="M126 146 L180 162" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M274 146 L220 162" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round" />
+            <path d="M274 146 L220 162" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+            <!-- Chrome Steel Ball with motion trail -->
+            <circle cx="232" cy="126" r="7" fill="#38bdf8" opacity="0.22" />
+            <circle cx="242" cy="118" r="9" fill="#38bdf8" opacity="0.32" />
+            <circle cx="254" cy="108" r="11" fill="url(#orbBall)" />
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['CLASSIC', 'RELAXED', 'BLITZ', 'DAILY'];
+            let best = 0;
+            for (const m of modes) {
+              const v = parseInt(localStorage.getItem('arcade_orbit_v1_best_' + m) || '0', 10) || 0;
+              if (v > best) best = v;
+            }
+            const hasSave = !!localStorage.getItem('arcade_orbit_v1_run_state');
+            return {
+              stat: best > 0 ? `Best ${best.toLocaleString()}` : '',
+              resumable: hasSave
+            };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
       }
     ];
 
