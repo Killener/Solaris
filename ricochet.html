@@ -1180,7 +1180,7 @@
           return;
         }
         this.phase = PHASE.PLAYING;
-        this.sound.setMusicTrack(this.boardsCleared + Math.floor(this.score / 1500));
+        this.sound.setMusicTrack(this.boardsCleared);
         this.sound.startMusic();
         this.persistRunState();
       }
@@ -1196,7 +1196,7 @@
       unpauseGame() {
         if (this.phase !== PHASE.PAUSED) return;
         this.phase = PHASE.PLAYING;
-        this.sound.setMusicTrack(this.boardsCleared + Math.floor(this.score / 1500));
+        this.sound.setMusicTrack(this.boardsCleared);
         this.sound.startMusic();
       }
 
@@ -1572,6 +1572,7 @@
         if (this.isBoardEmpty()) {
           this.boardsCleared++;
           this.addScore(1500);
+          this.sound.setMusicTrack(this.boardsCleared);
           this.sound.playBoardClear();
           this.popups.push({
             text: 'BOARD CLEAR!',
@@ -1792,7 +1793,6 @@
 
       addScore(pts) {
         this.score += pts;
-        this.sound.setMusicTrack(this.boardsCleared + Math.floor(this.score / 1500));
         const prev = this.bestScores[this.mode.id] || 0;
         if (this.score > prev) {
           this.bestScores[this.mode.id] = this.score;
@@ -1866,7 +1866,7 @@
           this.popups.length = 0;
           // Always land cleanly on Title screen with "CONTINUE (score)" ready
           this.phase = PHASE.TITLE;
-          this.sound.setMusicTrack(this.boardsCleared + Math.floor(this.score / 1500));
+          this.sound.setMusicTrack(this.boardsCleared);
           return true;
         } catch (_) {
           return false;
@@ -1949,7 +1949,7 @@
 
     function currentBiomeIndex() {
       if (engine.phase === PHASE.TITLE) return 0;
-      return (engine.boardsCleared + Math.floor(engine.score / 1500)) % 4;
+      return engine.boardsCleared % 4;
     }
 
     function computeLayout() {
@@ -3124,35 +3124,57 @@
       } catch (_) {
         return;
       }
-      let gp = null;
+      const cur = new Array(16).fill(false);
+      let ax = 0;
+      let ay = 0;
+      let anyConnected = false;
       if (pads) {
         for (let i = 0; i < pads.length; i++) {
-          if (pads[i] && pads[i].connected) {
-            gp = pads[i];
-            break;
+          const p = pads[i];
+          if (!p || !p.connected) continue;
+          anyConnected = true;
+          const b = p.buttons || [];
+          for (let j = 0; j < 16 && j < b.length; j++) {
+            const bt = b[j];
+            if (bt && (bt.pressed || (j === 6 || j === 7 ? bt.value > 0.35 : bt.value > 0.5))) {
+              cur[j] = true;
+            }
+          }
+          const a = p.axes || [];
+          if (a.length > 0 && Math.abs(a[0]) > Math.abs(ax)) ax = a[0];
+          if (a.length > 1 && Math.abs(a[1]) > Math.abs(ay)) ay = a[1];
+          if (a.length > 6) {
+            if (a[6] < -0.5) cur[14] = true;
+            else if (a[6] > 0.5) cur[15] = true;
+          }
+          if (a.length > 7) {
+            if (a[7] < -0.5) cur[12] = true;
+            else if (a[7] > 0.5) cur[13] = true;
+          }
+          if (a.length > 9) {
+            const hat = a[9];
+            if (Math.abs(hat) > 0.05 && hat >= -1.05 && hat <= 1.05) {
+              if (hat < -0.6 || hat > 0.85) cur[12] = true;
+              if (hat > -0.85 && hat < -0.05) cur[15] = true;
+              if (hat > -0.25 && hat < 0.55) cur[13] = true;
+              if (hat > 0.3 && hat <= 1.05) cur[14] = true;
+            }
           }
         }
       }
-      if (!gp) {
+      if (!anyConnected) {
         if (gpState.connected) resetGamepadState();
         return;
       }
       gpState.connected = true;
 
-      const btns = gp.buttons || [];
-      const axes = gp.axes || [];
-      const cur = new Array(16);
       let anyJustPressed = false;
       for (let i = 0; i < 16; i++) {
-        const b = btns[i];
-        const pressed = !!(b && (b.pressed || (i === 6 || i === 7 ? b.value > 0.35 : b.value > 0.5)));
-        cur[i] = pressed;
-        if (pressed && !gpState.prevButtons[i]) anyJustPressed = true;
+        if (cur[i] && !gpState.prevButtons[i]) anyJustPressed = true;
       }
       const justPressed = (idx) => cur[idx] && !gpState.prevButtons[idx];
 
       // Left stick Y with hysteresis (0.28 engage / 0.22 release) for digital menu steps
-      const ay = axes.length > 1 ? axes[1] : 0;
       const prevStickY = gpState.stickYDir;
       if (prevStickY === 0) {
         if (ay < -GP_DEADZONE_ENGAGE) gpState.stickYDir = -1;
@@ -3165,7 +3187,6 @@
       const stickUpEdge = gpState.stickYDir === -1 && prevStickY !== -1;
       const stickDownEdge = gpState.stickYDir === 1 && prevStickY !== 1;
 
-      const ax = axes.length > 0 ? axes[0] : 0;
       const analogAimActive = Math.abs(ax) > GP_AIM_DEADZONE;
 
       if (anyJustPressed || stickUpEdge || stickDownEdge || analogAimActive) {

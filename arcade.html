@@ -1017,11 +1017,51 @@
     renderGames();
 
     // =========================================================================
-    // STANDARD GAMEPAD NAVIGATION (D-Pad / Left Stick + A to Launch + Y Theme)
+    // STANDARD GAMEPAD NAVIGATION (Multi-Pad + Hat Switch + A to Launch + Y Theme)
     // =========================================================================
     let gpFocusIdx = -1;
     const gpPrev = { left: false, right: false, up: false, down: false, a: false, y: false, start: false };
     let gpRepDir = null, gpRepTimer = 0, gpRepStarted = false, gpLastMs = 0;
+
+    function readMergedGamepad() {
+      if (!navigator.getGamepads) return null;
+      const pads = navigator.getGamepads();
+      if (!pads) return null;
+      let any = false, axX = 0, axY = 0;
+      const btns = new Uint8Array(18);
+      for (let i = 0; i < pads.length; i++) {
+        const p = pads[i];
+        if (!p || !p.connected) continue;
+        any = true;
+        if (p.axes) {
+          const lx = p.axes[0] || 0, ly = p.axes[1] || 0;
+          if (Math.abs(lx) > Math.abs(axX)) axX = lx;
+          if (Math.abs(ly) > Math.abs(axY)) axY = ly;
+          if (p.mapping !== 'standard' && p.axes.length >= 8) {
+            if (p.axes[6] < -0.5) btns[14] = 1;
+            if (p.axes[6] > 0.5) btns[15] = 1;
+            if (p.axes[7] < -0.5) btns[12] = 1;
+            if (p.axes[7] > 0.5) btns[13] = 1;
+          }
+          if (p.mapping !== 'standard' && p.axes.length >= 10) {
+            const h = p.axes[9];
+            if (h >= -1.05 && h <= 1.05) {
+              if (h < -0.85 || h > 0.85) btns[12] = 1;
+              if (h > -0.85 && h < -0.05) btns[15] = 1;
+              if (h > -0.25 && h < 0.55) btns[13] = 1;
+              if (h > 0.30 && h <= 1.05) btns[14] = 1;
+            }
+          }
+        }
+        if (p.buttons) {
+          for (let b = 0; b < Math.min(p.buttons.length, 18); b++) {
+            const bt = p.buttons[b];
+            if (bt && (bt.pressed || bt.value > 0.5)) btns[b] = 1;
+          }
+        }
+      }
+      return any ? { axX, axY, btns } : null;
+    }
 
     function setGpFocus(idx) {
       const cards = grid.querySelectorAll('.card');
@@ -1035,6 +1075,9 @@
     window.addEventListener('pointermove', () => {
       if (gpFocusIdx !== -1) setGpFocus(-1);
     }, { passive: true });
+    window.addEventListener('gamepadconnected', () => {
+      if (gpFocusIdx === -1) setGpFocus(0);
+    });
 
     function stepGpFocus(dir) {
       const cards = Array.from(grid.querySelectorAll('.card'));
@@ -1043,7 +1086,6 @@
         setGpFocus(0);
         return;
       }
-      // Determine current column count from card top positions
       const firstTop = cards[0].getBoundingClientRect().top;
       let cols = 1;
       for (let i = 1; i < cards.length; i++) {
@@ -1061,61 +1103,51 @@
     function pollArcadeGamepad(now) {
       const dtMs = gpLastMs ? Math.min(50, now - gpLastMs) : 16;
       gpLastMs = now;
-      if (navigator.getGamepads) {
-        const pads = navigator.getGamepads();
-        let gp = null;
-        for (let i = 0; i < pads.length; i++) {
-          if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
+      const gp = readMergedGamepad();
+      if (gp) {
+        const axX = gp.axX, axY = gp.axY, b = gp.btns;
+        const left = !!b[14] || (gpPrev.left ? axX < -0.22 : axX < -0.28);
+        const right = !!b[15] || (gpPrev.right ? axX > 0.22 : axX > 0.28);
+        const up = !!b[12] || (gpPrev.up ? axY < -0.22 : axY < -0.28);
+        const down = !!b[13] || (gpPrev.down ? axY > 0.22 : axY > 0.28);
+        const a = !!b[0];
+        const y = !!b[3];
+        const start = !!b[9];
+
+        if (left && !gpPrev.left) { stepGpFocus('LEFT'); gpRepDir = 'LEFT'; gpRepTimer = 0; gpRepStarted = false; }
+        else if (right && !gpPrev.right) { stepGpFocus('RIGHT'); gpRepDir = 'RIGHT'; gpRepTimer = 0; gpRepStarted = false; }
+        else if (up && !gpPrev.up) { stepGpFocus('UP'); gpRepDir = 'UP'; gpRepTimer = 0; gpRepStarted = false; }
+        else if (down && !gpPrev.down) { stepGpFocus('DOWN'); gpRepDir = 'DOWN'; gpRepTimer = 0; gpRepStarted = false; }
+
+        if ((gpRepDir === 'LEFT' && !left) || (gpRepDir === 'RIGHT' && !right) ||
+            (gpRepDir === 'UP' && !up) || (gpRepDir === 'DOWN' && !down)) {
+          gpRepDir = left ? 'LEFT' : right ? 'RIGHT' : up ? 'UP' : down ? 'DOWN' : null;
+          gpRepTimer = 0; gpRepStarted = false;
         }
-        if (gp) {
-          const axX = gp.axes[0] || 0;
-          const axY = gp.axes[1] || 0;
-          const b = gp.buttons;
-          const pr = i => !!(b[i] && b[i].pressed);
-
-          const left = pr(14) || (gpPrev.left ? axX < -0.22 : axX < -0.28);
-          const right = pr(15) || (gpPrev.right ? axX > 0.22 : axX > 0.28);
-          const up = pr(12) || (gpPrev.up ? axY < -0.22 : axY < -0.28);
-          const down = pr(13) || (gpPrev.down ? axY > 0.22 : axY > 0.28);
-          const a = pr(0);
-          const y = pr(3);
-          const start = pr(9);
-
-          if (left && !gpPrev.left) { stepGpFocus('LEFT'); gpRepDir = 'LEFT'; gpRepTimer = 0; gpRepStarted = false; }
-          else if (right && !gpPrev.right) { stepGpFocus('RIGHT'); gpRepDir = 'RIGHT'; gpRepTimer = 0; gpRepStarted = false; }
-          else if (up && !gpPrev.up) { stepGpFocus('UP'); gpRepDir = 'UP'; gpRepTimer = 0; gpRepStarted = false; }
-          else if (down && !gpPrev.down) { stepGpFocus('DOWN'); gpRepDir = 'DOWN'; gpRepTimer = 0; gpRepStarted = false; }
-
-          if ((gpRepDir === 'LEFT' && !left) || (gpRepDir === 'RIGHT' && !right) ||
-              (gpRepDir === 'UP' && !up) || (gpRepDir === 'DOWN' && !down)) {
-            gpRepDir = left ? 'LEFT' : right ? 'RIGHT' : up ? 'UP' : down ? 'DOWN' : null;
-            gpRepTimer = 0; gpRepStarted = false;
+        if (gpRepDir) {
+          gpRepTimer += dtMs;
+          const thr = gpRepStarted ? 110 : 220;
+          if (gpRepTimer >= thr) {
+            gpRepTimer -= thr;
+            gpRepStarted = true;
+            stepGpFocus(gpRepDir);
           }
-          if (gpRepDir) {
-            gpRepTimer += dtMs;
-            const thr = gpRepStarted ? 110 : 220;
-            if (gpRepTimer >= thr) {
-              gpRepTimer -= thr;
-              gpRepStarted = true;
-              stepGpFocus(gpRepDir);
-            }
-          }
-
-          if ((a && !gpPrev.a) || (start && !gpPrev.start)) {
-            const idx = gpFocusIdx >= 0 && gpFocusIdx < GAMES.length ? gpFocusIdx : 0;
-            if (GAMES[idx]) window.location.href = GAMES[idx].href;
-          }
-          if (y && !gpPrev.y) {
-            const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            applyTheme(next);
-          }
-
-          gpPrev.left = left; gpPrev.right = right; gpPrev.up = up; gpPrev.down = down;
-          gpPrev.a = a; gpPrev.y = y; gpPrev.start = start;
-        } else {
-          gpRepDir = null;
-          gpPrev.left = gpPrev.right = gpPrev.up = gpPrev.down = gpPrev.a = gpPrev.y = gpPrev.start = false;
         }
+
+        if ((a && !gpPrev.a) || (start && !gpPrev.start)) {
+          const idx = gpFocusIdx >= 0 && gpFocusIdx < GAMES.length ? gpFocusIdx : 0;
+          if (GAMES[idx]) window.location.href = GAMES[idx].href;
+        }
+        if (y && !gpPrev.y) {
+          const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          applyTheme(next);
+        }
+
+        gpPrev.left = left; gpPrev.right = right; gpPrev.up = up; gpPrev.down = down;
+        gpPrev.a = a; gpPrev.y = y; gpPrev.start = start;
+      } else {
+        gpRepDir = null;
+        gpPrev.left = gpPrev.right = gpPrev.up = gpPrev.down = gpPrev.a = gpPrev.y = gpPrev.start = false;
       }
       requestAnimationFrame(pollArcadeGamepad);
     }

@@ -4187,30 +4187,56 @@
 
       function pollGamepad(dtMs, dtSec) {
         if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
-        const pads = navigator.getGamepads();
-        let pad = null;
+        let pads;
+        try {
+          pads = navigator.getGamepads();
+        } catch (_) {
+          return;
+        }
+        const mergedBtns = new Array(16).fill(false);
+        let rawX = 0;
+        let rawY = 0;
+        let anyConnected = false;
         if (pads) {
           for (let i = 0; i < pads.length; i++) {
-            if (pads[i] && pads[i].connected) {
-              pad = pads[i];
-              break;
+            const p = pads[i];
+            if (!p || !p.connected) continue;
+            anyConnected = true;
+            const b = p.buttons || [];
+            for (let j = 0; j < 16 && j < b.length; j++) {
+              const bt = b[j];
+              if (bt && (bt.pressed || bt.value > 0.5)) mergedBtns[j] = true;
+            }
+            const a = p.axes || [];
+            if (a.length > 0 && Math.abs(a[0]) > Math.abs(rawX)) rawX = a[0];
+            if (a.length > 1 && Math.abs(a[1]) > Math.abs(rawY)) rawY = a[1];
+            if (a.length > 6) {
+              if (a[6] < -0.5) mergedBtns[14] = true;
+              else if (a[6] > 0.5) mergedBtns[15] = true;
+            }
+            if (a.length > 7) {
+              if (a[7] < -0.5) mergedBtns[12] = true;
+              else if (a[7] > 0.5) mergedBtns[13] = true;
+            }
+            if (a.length > 9) {
+              const hat = a[9];
+              if (Math.abs(hat) > 0.05 && hat >= -1.05 && hat <= 1.05) {
+                if (hat < -0.6 || hat > 0.85) mergedBtns[12] = true;
+                if (hat > -0.85 && hat < -0.05) mergedBtns[15] = true;
+                if (hat > -0.25 && hat < 0.55) mergedBtns[13] = true;
+                if (hat > 0.3 && hat <= 1.05) mergedBtns[14] = true;
+              }
             }
           }
         }
-        if (!pad) {
+        if (!anyConnected) {
           if (gpState.connected) resetGamepadState();
           return;
         }
         gpState.connected = true;
 
-        const btn = (idx) => {
-          const b = pad.buttons && pad.buttons[idx];
-          return Boolean(b && (b.pressed || b.value > 0.5));
-        };
+        const btn = (idx) => Boolean(mergedBtns[idx]);
         const justPressed = (idx) => btn(idx) && !gpState.prevButtons[idx];
-
-        const rawX = (pad.axes && pad.axes.length > 0) ? pad.axes[0] : 0;
-        const rawY = (pad.axes && pad.axes.length > 1) ? pad.axes[1] : 0;
 
         if (gpState.stickX === 0) {
           if (rawX >= GP_DEADZONE_ENGAGE) gpState.stickX = 1;

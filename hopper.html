@@ -3194,14 +3194,50 @@
       }
     });
 
-    // HTML5 Gamepad Polling
-    function pollGamepad() {
-      if (!navigator.getGamepads || isAnyModalOpen()) return;
+    // HTML5 Gamepad Polling (multi-pad + hat-switch safe)
+    function readMergedGamepad() {
+      if (!navigator.getGamepads) return null;
       const pads = navigator.getGamepads();
-      let pad = null;
+      if (!pads) return null;
+      let any = false, axX = 0, axY = 0;
+      const btns = new Uint8Array(18);
       for (let i = 0; i < pads.length; i++) {
-        if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+        const p = pads[i];
+        if (!p || !p.connected) continue;
+        any = true;
+        if (p.axes) {
+          const lx = p.axes[0] || 0, ly = p.axes[1] || 0;
+          if (Math.abs(lx) > Math.abs(axX)) axX = lx;
+          if (Math.abs(ly) > Math.abs(axY)) axY = ly;
+          if (p.mapping !== 'standard' && p.axes.length >= 8) {
+            if (p.axes[6] < -0.5) btns[14] = 1;
+            if (p.axes[6] > 0.5) btns[15] = 1;
+            if (p.axes[7] < -0.5) btns[12] = 1;
+            if (p.axes[7] > 0.5) btns[13] = 1;
+          }
+          if (p.mapping !== 'standard' && p.axes.length >= 10) {
+            const h = p.axes[9];
+            if (h >= -1.05 && h <= 1.05) {
+              if (h < -0.85 || h > 0.85) btns[12] = 1;
+              if (h > -0.85 && h < -0.05) btns[15] = 1;
+              if (h > -0.25 && h < 0.55) btns[13] = 1;
+              if (h > 0.30 && h <= 1.05) btns[14] = 1;
+            }
+          }
+        }
+        if (p.buttons) {
+          for (let b = 0; b < Math.min(p.buttons.length, 18); b++) {
+            const bt = p.buttons[b];
+            if (bt && (bt.pressed || bt.value > 0.5)) btns[b] = 1;
+          }
+        }
       }
+      return any ? { axX, axY, btns } : null;
+    }
+
+    function pollGamepad() {
+      if (isAnyModalOpen()) return;
+      const pad = readMergedGamepad();
       if (!pad) {
         if (gpState.left || gpState.right || gpState.shoot) {
           gpState.left = gpState.right = gpState.shoot = false;
@@ -3209,9 +3245,9 @@
         }
         return;
       }
-      const btn = (idx) => !!(pad.buttons[idx] && pad.buttons[idx].pressed);
-      const axX = pad.axes[0] || 0;
-      const axY = pad.axes[1] || 0;
+      const btn = (idx) => !!pad.btns[idx];
+      const axX = pad.axX;
+      const axY = pad.axY;
       gpState.left = btn(14) || (gpState.left ? axX < -0.22 : axX < -0.28);
       gpState.right = btn(15) || (gpState.right ? axX > 0.22 : axX > 0.28);
       const upNow = btn(12) || (gpState.prevUp ? axY < -0.22 : axY < -0.28);

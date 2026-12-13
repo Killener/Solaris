@@ -4336,19 +4336,54 @@ class GamepadController {
     window.addEventListener('gamepaddisconnected', this.onDisconnected);
     window.addEventListener('pointerdown', this.onPointerDown, { passive: true });
 
-    if (this.getActiveGamepad()) {
-      this.startPolling();
-    }
+    this.hasConnectedPad = false;
+    this.startPolling();
   }
 
-  getActiveGamepad() {
+  readMergedGamepadState() {
     if (!navigator.getGamepads) return null;
-    const pads = navigator.getGamepads();
-    if (!pads) return null;
-    for (let i = 0; i < pads.length; i++) {
-      if (pads[i] && pads[i].connected) return pads[i];
+    let pads;
+    try {
+      pads = navigator.getGamepads();
+    } catch (_) {
+      return null;
     }
-    return null;
+    if (!pads) return null;
+    const buttons = new Array(16).fill(false);
+    let axX = 0;
+    let axY = 0;
+    let anyConnected = false;
+    for (let i = 0; i < pads.length; i++) {
+      const p = pads[i];
+      if (!p || !p.connected) continue;
+      anyConnected = true;
+      const b = p.buttons || [];
+      for (let j = 0; j < 16 && j < b.length; j++) {
+        const bt = b[j];
+        if (bt && (bt.pressed || bt.value > 0.5)) buttons[j] = true;
+      }
+      const a = p.axes || [];
+      if (a.length > 0 && Math.abs(a[0]) > Math.abs(axX)) axX = a[0];
+      if (a.length > 1 && Math.abs(a[1]) > Math.abs(axY)) axY = a[1];
+      if (a.length > 6) {
+        if (a[6] < -0.5) buttons[14] = true;
+        else if (a[6] > 0.5) buttons[15] = true;
+      }
+      if (a.length > 7) {
+        if (a[7] < -0.5) buttons[12] = true;
+        else if (a[7] > 0.5) buttons[13] = true;
+      }
+      if (a.length > 9) {
+        const hat = a[9];
+        if (Math.abs(hat) > 0.05 && hat >= -1.05 && hat <= 1.05) {
+          if (hat < -0.6 || hat > 0.85) buttons[12] = true;
+          if (hat > -0.85 && hat < -0.05) buttons[15] = true;
+          if (hat > -0.25 && hat < 0.55) buttons[13] = true;
+          if (hat > 0.3 && hat <= 1.05) buttons[14] = true;
+        }
+      }
+    }
+    return anyConnected ? { buttons, axX, axY } : null;
   }
 
   onConnected() {
@@ -4358,8 +4393,8 @@ class GamepadController {
 
   onDisconnected() {
     this.resetInputState();
-    if (!this.getActiveGamepad()) {
-      this.stopPolling();
+    if (!this.readMergedGamepadState()) {
+      this.hasConnectedPad = false;
       this.setActive(false);
     }
   }
@@ -4479,13 +4514,18 @@ class GamepadController {
   }
 
   poll(now) {
-    const gp = this.getActiveGamepad();
-    if (!gp) {
-      this.resetInputState();
-      this.stopPolling();
-      this.setActive(false);
+    this.rafId = requestAnimationFrame(this.poll);
+
+    const state = this.readMergedGamepadState();
+    if (!state) {
+      if (this.hasConnectedPad || this.active) {
+        this.hasConnectedPad = false;
+        this.resetInputState();
+        this.setActive(false);
+      }
       return;
     }
+    this.hasConnectedPad = true;
 
     const modalOpen = Boolean(this.app.modals && this.app.modals.isOpen());
     if (modalOpen !== this.lastModalOpen) {
@@ -4499,15 +4539,15 @@ class GamepadController {
     }
 
     // Read analog stick + D-pad
-    const rawX = gp.axes && gp.axes.length > 0 ? gp.axes[0] : 0;
-    const rawY = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
+    const rawX = state.axX;
+    const rawY = state.axY;
     this.stickDir.x = this.updateStickHysteresis(rawX, this.stickDir.x);
     this.stickDir.y = this.updateStickHysteresis(rawY, this.stickDir.y);
 
-    const dUp = this.isBtnPressed(gp, 12);
-    const dDown = this.isBtnPressed(gp, 13);
-    const dLeft = this.isBtnPressed(gp, 14);
-    const dRight = this.isBtnPressed(gp, 15);
+    const dUp = state.buttons[12];
+    const dDown = state.buttons[13];
+    const dLeft = state.buttons[14];
+    const dRight = state.buttons[15];
 
     let moveDir = null;
     if (dUp) moveDir = 'up';
@@ -4538,15 +4578,13 @@ class GamepadController {
     const trackedButtons = [0, 1, 2, 3, 4, 5, 8, 9];
     for (let i = 0; i < trackedButtons.length; i++) {
       const idx = trackedButtons[i];
-      const pressed = this.isBtnPressed(gp, idx);
+      const pressed = Boolean(state.buttons[idx]);
       const wasPressed = Boolean(this.prevButtons[idx]);
       this.prevButtons[idx] = pressed;
       if (pressed && !wasPressed) {
         this.handleButton(idx);
       }
     }
-
-    this.rafId = requestAnimationFrame(this.poll);
   }
 
   handleDirection(dir) {
