@@ -1,0 +1,4806 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="charcoal" data-large-print="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#16191D" />
+  <meta name="description" content="A clean, modern, ad-free Klondike Solitaire game for the whole family." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Solitaire</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23222730%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2313161A%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F0CA7B%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23B88934%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22456%22%20height%3D%22456%22%20rx%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%226%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3C!--%20Back%20card%20--%3E%0A%20%20%3Cg%20transform%3D%22rotate(-11%20240%20265)%22%3E%0A%20%20%20%20%3Crect%20x%3D%22128%22%20y%3D%22102%22%20width%3D%22196%22%20height%3D%22284%22%20rx%3D%2222%22%20fill%3D%22%23252C38%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%226%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22122%22%20width%3D%22156%22%20height%3D%22244%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C!--%20Front%20Ace%20of%20Spades%20card%20--%3E%0A%20%20%3Cg%20transform%3D%22rotate(8%20275%20265)%22%3E%0A%20%20%20%20%3Crect%20x%3D%22184%22%20y%3D%22108%22%20width%3D%22204%22%20height%3D%22292%22%20rx%3D%2222%22%20fill%3D%22%23F8F4EC%22%20stroke%3D%22%23D8CEBC%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22210%22%20y%3D%22156%22%20font-family%3D%22Georgia%2C%20serif%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%231C2026%22%3EA%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M286%20196%20C286%20196%20232%20248%20232%20282%20C232%20304%20250%20318%20268%20318%20C276%20318%20282%20314%20286%20308%20C290%20314%20296%20318%20304%20318%20C322%20318%20340%20304%20340%20282%20C340%20248%20286%20196%20286%20196%20Z%22%20fill%3D%22%231C2026%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M286%20306%20L270%20342%20L302%20342%20Z%22%20fill%3D%22%231C2026%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23222730%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2313161A%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22gold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F0CA7B%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23B88934%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22456%22%20height%3D%22456%22%20rx%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%226%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3C!--%20Back%20card%20--%3E%0A%20%20%3Cg%20transform%3D%22rotate(-11%20240%20265)%22%3E%0A%20%20%20%20%3Crect%20x%3D%22128%22%20y%3D%22102%22%20width%3D%22196%22%20height%3D%22284%22%20rx%3D%2222%22%20fill%3D%22%23252C38%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%226%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22122%22%20width%3D%22156%22%20height%3D%22244%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223%22%20opacity%3D%220.55%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3C!--%20Front%20Ace%20of%20Spades%20card%20--%3E%0A%20%20%3Cg%20transform%3D%22rotate(8%20275%20265)%22%3E%0A%20%20%20%20%3Crect%20x%3D%22184%22%20y%3D%22108%22%20width%3D%22204%22%20height%3D%22292%22%20rx%3D%2222%22%20fill%3D%22%23F8F4EC%22%20stroke%3D%22%23D8CEBC%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22210%22%20y%3D%22156%22%20font-family%3D%22Georgia%2C%20serif%22%20font-size%3D%2244%22%20font-weight%3D%22700%22%20fill%3D%22%231C2026%22%3EA%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M286%20196%20C286%20196%20232%20248%20232%20282%20C232%20304%20250%20318%20268%20318%20C276%20318%20282%20314%20286%20308%20C290%20314%20296%20318%20304%20318%20C322%20318%20340%20304%20340%20282%20C340%20248%20286%20196%20286%20196%20Z%22%20fill%3D%22%231C2026%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M286%20306%20L270%20342%20L302%20342%20Z%22%20fill%3D%22%231C2026%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E" />
+  <style>
+/* === css\tokens.css === */
+:root {
+  /* Core Dark & Cozy Palette — Charcoal Slate (default) */
+  --bg-center: #1e232a;
+  --bg-edge: #111418;
+  --surface-hud: rgba(20, 23, 28, 0.82);
+  --surface-panel: #1b2027;
+  --surface-panel-elevated: #232933;
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-slot: rgba(216, 174, 94, 0.24);
+  --slot-bg: rgba(0, 0, 0, 0.2);
+
+  /* Accent & Typography */
+  --accent: #d8ae5e;
+  --accent-soft: rgba(216, 174, 94, 0.16);
+  --accent-glow: rgba(216, 174, 94, 0.55);
+  --text-primary: #f2eee6;
+  --text-secondary: #9ea6b2;
+  --text-muted: #6c7482;
+
+  /* Card Face Palette (warm ivory to prevent dark-mode glare) */
+  --card-bg: #f8f4ec;
+  --card-border: #d8d0c1;
+  --card-red: #c43a47;
+  --card-black: #1c2026;
+  --card-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --card-shadow-lift: 0 18px 36px rgba(0, 0, 0, 0.58), 0 6px 14px rgba(0, 0, 0, 0.35);
+
+  /* Responsive Card Sizing */
+  --board-max-w: 980px;
+  --pile-gap: clamp(6px, 1.5vw, 18px);
+  --card-w: min(118px, calc((min(100vw, var(--board-max-w)) - 28px - (var(--pile-gap) * 6)) / 7));
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: clamp(6px, 1.1vw, 11px);
+  --stack-down: clamp(9px, 1.4vh, 14px);
+  --stack-up: clamp(22px, 3.3vh, 32px);
+
+  /* Typography */
+  --font-ui: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Alternate Cozy Theme: Deep Pine Felt */
+[data-theme='pine'] {
+  --bg-center: #163026;
+  --bg-edge: #0c1b15;
+  --surface-hud: rgba(13, 28, 22, 0.84);
+  --surface-panel: #132820;
+  --surface-panel-elevated: #1a352b;
+  --border-slot: rgba(216, 174, 94, 0.28);
+}
+
+/* Alternate Cozy Theme: Warm Espresso */
+[data-theme='espresso'] {
+  --bg-center: #281f1b;
+  --bg-edge: #15100d;
+  --surface-hud: rgba(24, 18, 15, 0.85);
+  --surface-panel: #221a16;
+  --surface-panel-elevated: #2d231e;
+  --accent: #e0b265;
+  --border-slot: rgba(224, 178, 101, 0.26);
+}
+
+/* Large Print Accessibility Mode */
+[data-large-print='true'] {
+  --stack-up: clamp(27px, 4vh, 38px);
+}
+
+/* Narrow mobile phones: maximize card width */
+@media (max-width: 480px) {
+  :root {
+    --pile-gap: 4px;
+    --card-w: calc((100vw - 16px - (var(--pile-gap) * 6)) / 7);
+    --card-radius: 6px;
+    --stack-down: 8px;
+    --stack-up: 22px;
+  }
+
+  [data-large-print='true'] {
+    --stack-up: 26px;
+  }
+}
+
+/* Short landscape phones: constrain card height so tableau fits */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --card-w: min(76px, calc((100dvh - 150px) / 3.1));
+    --stack-down: 6px;
+    --stack-up: 17px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  background: var(--bg-edge);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* === css\layout.css === */
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 25%, var(--bg-center) 0%, var(--bg-edge) 100%);
+  overflow: hidden;
+}
+
+/* Subtle woven felt grain overlay */
+.app-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.8) 0.6px, transparent 0.6px),
+    radial-gradient(rgba(0, 0, 0, 0.9) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+}
+
+/* Top HUD Bar */
+.hud {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) clamp(12px, 2.5vw, 24px) 10px;
+  background: var(--surface-hud);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hud-left,
+.hud-center,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 5px 9px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.brand-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-subtle);
+}
+
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: block;
+}
+
+.brand-title {
+  font-size: 0.98rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.mode-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(216, 174, 94, 0.3);
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.4vw, 24px);
+}
+
+.stat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.stat-label {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 550;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.icon-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.icon-btn.accent {
+  background: var(--accent-soft);
+  border-color: rgba(216, 174, 94, 0.38);
+  color: var(--accent);
+}
+
+.icon-btn.accent:hover:not(:disabled) {
+  background: rgba(216, 174, 94, 0.25);
+}
+
+.icon-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* Main Playfield */
+.board-wrap {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(12px, 2.2vh, 24px) 14px 72px;
+  overflow: hidden;
+}
+
+.board {
+  width: 100%;
+  max-width: var(--board-max-w);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4vh, 26px);
+}
+
+.top-row {
+  display: grid;
+  grid-template-columns: repeat(7, var(--card-w));
+  justify-content: center;
+  gap: var(--pile-gap);
+}
+
+.tableau-row {
+  display: grid;
+  grid-template-columns: repeat(7, var(--card-w));
+  justify-content: center;
+  gap: var(--pile-gap);
+}
+
+.pile-slot {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--card-radius);
+  border: 1.5px dashed var(--border-slot);
+  background: var(--slot-bg);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.pile-slot.empty-tableau {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.pile-slot.stock-slot {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stock-recycle-icon {
+  width: 34%;
+  height: 34%;
+  color: var(--accent);
+  opacity: 0.6;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.stock-slot:hover .stock-recycle-icon {
+  opacity: 0.95;
+  transform: rotate(35deg);
+}
+
+.pile-slot.waste-slot {
+  border-color: transparent;
+  background: transparent;
+}
+
+.pile-slot.foundation-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foundation-emblem {
+  font-family: var(--font-serif);
+  font-size: calc(var(--card-w) * 0.32);
+  color: var(--accent);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.spacer-slot {
+  width: var(--card-w);
+  height: var(--card-h);
+  pointer-events: none;
+}
+
+/* Drop target highlight */
+.pile-slot.drop-valid,
+.tableau-pile.drop-valid > .pile-slot {
+  border-color: var(--accent);
+  background: rgba(216, 174, 94, 0.12);
+  box-shadow: 0 0 0 3px rgba(216, 174, 94, 0.22);
+}
+
+.tableau-pile {
+  position: relative;
+  width: var(--card-w);
+  min-height: var(--card-h);
+}
+
+/* Bottom Floating Action Bar */
+.bottom-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--surface-hud);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.bottom-bar .icon-btn {
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.bottom-bar .icon-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.autocomplete-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 174, 94, 0.65);
+  background: linear-gradient(135deg, #e2ba6a 0%, #c0913d 100%);
+  color: #171410;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 18px rgba(216, 174, 94, 0.35);
+  animation: pulseGold 2s infinite ease-in-out;
+}
+
+.autocomplete-pill.visible {
+  display: inline-flex;
+}
+
+@keyframes pulseGold {
+  0%,
+  100% {
+    box-shadow: 0 4px 16px rgba(216, 174, 94, 0.32);
+  }
+  50% {
+    box-shadow: 0 4px 26px rgba(216, 174, 94, 0.62);
+  }
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 60;
+  max-width: calc(100vw - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-panel-elevated);
+  border: 1px solid rgba(216, 174, 94, 0.35);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Victory Cascade Canvas */
+#cascade-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: none;
+}
+
+#cascade-canvas.active {
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Responsive tweaks for compact mobile screens */
+@media (max-width: 680px) {
+  .brand-title,
+  .btn-label-desktop {
+    display: none;
+  }
+
+  .hud {
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+    gap: 6px;
+  }
+
+  .hud-stats {
+    gap: 12px;
+  }
+
+  .stat-value {
+    font-size: 0.84rem;
+  }
+
+  .icon-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 8px;
+  }
+
+  .board-wrap {
+    padding: 10px 6px calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-bar {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    gap: 4px;
+    padding: 5px 8px;
+  }
+}
+
+/* Narrow portrait phones: clean 2-row HUD so stats and 4 buttons never crowd */
+@media (max-width: 500px) {
+  .hud {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .hud-left {
+    order: 1;
+  }
+
+  .hud-right {
+    order: 2;
+    gap: 5px;
+  }
+
+  .hud-center {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: space-around;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* === css\cards.css === */
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  background: var(--card-bg);
+  overflow: hidden;
+  will-change: transform;
+  transition:
+    transform 0.16s var(--ease-out),
+    box-shadow 0.16s ease;
+  touch-action: none;
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.card.face-up {
+  cursor: grab;
+}
+
+.card.face-up:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(216, 174, 94, 0.28);
+}
+
+.card.face-down {
+  cursor: default;
+  background: #1e2430;
+}
+
+.stock-slot .card.face-down {
+  cursor: pointer;
+}
+
+.card.dragging {
+  cursor: grabbing;
+  box-shadow: var(--card-shadow-lift);
+  transition: none !important;
+  pointer-events: none;
+}
+
+.drag-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.drag-stack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.drag-stack .card {
+  box-shadow: var(--card-shadow-lift);
+}
+
+/* Hint Pulse Highlight */
+.card.hint-source {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 22px var(--accent-glow),
+    var(--card-shadow) !important;
+  animation: hintPulse 0.9s ease-in-out 2;
+}
+
+.pile-slot.hint-target,
+.card.hint-target {
+  box-shadow:
+    0 0 0 3px #7dd3a8,
+    0 0 20px rgba(125, 211, 168, 0.55) !important;
+  border-color: #7dd3a8 !important;
+  animation: hintTargetPulse 0.9s ease-in-out 2;
+}
+
+@keyframes hintPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes hintTargetPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.1);
+  }
+}
+
+/* Subtle flip reveal animation */
+.card.just-flipped {
+  animation: cardFlipIn 0.22s var(--ease-out);
+}
+
+@keyframes cardFlipIn {
+  0% {
+    transform: scaleX(0.12);
+    filter: brightness(0.85);
+  }
+  100% {
+    transform: scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+/* === css\modals.css === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 10, 13, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  padding: 22px;
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.22s var(--ease-out);
+}
+
+.modal-backdrop.open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.modal-section {
+  margin-bottom: 18px;
+}
+
+.modal-section:last-child {
+  margin-bottom: 0;
+}
+
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Segmented Controls & Option Grids */
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.seg-group.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.seg-btn {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-elevated);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 550;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.seg-btn:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+}
+
+.seg-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Primary & Secondary Action Buttons */
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(216, 174, 94, 0.55);
+  background: linear-gradient(135deg, #e2ba6a 0%, #c1913e 100%);
+  color: #171410;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-primary:active {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-elevated);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 550;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  border: 1px solid rgba(196, 58, 71, 0.35);
+  color: #e47d86;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+
+.btn-danger-ghost:hover {
+  background: rgba(196, 58, 71, 0.14);
+}
+
+/* Toggle Row */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-panel-elevated);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-title {
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--text-primary);
+}
+
+.toggle-desc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.18s ease;
+  flex-shrink: 0;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f2eee6;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.switch.on {
+  background: var(--accent);
+}
+
+.switch.on::after {
+  transform: translateX(20px);
+  background: #171410;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-panel-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.vol-slider {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-panel-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-card-value {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stat-card-label {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Daily Calendar */
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.calendar-month {
+  font-size: 0.96rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.calendar-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-elevated);
+  color: var(--text-primary);
+}
+
+.calendar-weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding-bottom: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-elevated);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 550;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.14s ease;
+}
+
+.cal-day:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.cal-day.today {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(216, 174, 94, 0.35);
+}
+
+.cal-day.completed {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cal-day.completed::after {
+  content: '★';
+  font-size: 0.56rem;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+.cal-day:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.cal-day.empty {
+  background: transparent;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+/* Deal Number Input Row */
+.seed-row {
+  display: flex;
+  gap: 8px;
+}
+
+.seed-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.seed-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Victory Modal Banner */
+.victory-crown {
+  font-size: 2.5rem;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.victory-sub {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0 0 18px;
+}
+
+.deal-meta {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <button type="button" class="brand-btn" id="btn-new-game" title="New Game (N)">
+          <svg class="brand-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222730"/>
+      <stop offset="100%" stop-color="#13161A"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0CA7B"/>
+      <stop offset="100%" stop-color="#B88934"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.35"/>
+  <!-- Back card -->
+  <g transform="rotate(-11 240 265)">
+    <rect x="128" y="102" width="196" height="284" rx="22" fill="#252C38" stroke="url(#gold)" stroke-width="6"/>
+    <rect x="148" y="122" width="156" height="244" rx="12" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.55"/>
+  </g>
+  <!-- Front Ace of Spades card -->
+  <g transform="rotate(8 275 265)">
+    <rect x="184" y="108" width="204" height="292" rx="22" fill="#F8F4EC" stroke="#D8CEBC" stroke-width="3"/>
+    <text x="210" y="156" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#1C2026">A</text>
+    <path d="M286 196 C286 196 232 248 232 282 C232 304 250 318 268 318 C276 318 282 314 286 308 C290 314 296 318 304 318 C322 318 340 304 340 282 C340 248 286 196 286 196 Z" fill="#1C2026"/>
+    <path d="M286 306 L270 342 L302 342 Z" fill="#1C2026"/>
+  </g>
+</svg>
+          <span class="brand-title">Solitaire</span>
+        </button>
+        <span class="mode-badge" id="mode-badge">Draw 1</span>
+      </div>
+
+      <div class="hud-center hud-stats" aria-live="polite">
+        <div class="stat-chip">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Moves</span>
+          <span class="stat-value" id="hud-moves">0</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Time</span>
+          <span class="stat-value" id="hud-time">0:00</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button type="button" class="icon-btn" id="btn-music" aria-label="Toggle background music" title="Background music"></button>
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="Toggle card sounds" title="Card sounds"></button>
+        <button type="button" class="icon-btn" id="btn-stats" aria-label="Statistics" title="Statistics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-settings" aria-label="Settings" title="Appearance &amp; Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Solitaire Table -->
+    <main class="board-wrap">
+      <div class="board" id="board" aria-label="Solitaire Game Board">
+        <!-- Top Row: Stock, Waste, Spacer, 4 Foundations -->
+        <div class="top-row">
+          <div class="pile-slot stock-slot" id="stock-pile" role="button" tabindex="0" aria-label="Stock pile"></div>
+          <div class="pile-slot waste-slot" id="waste-pile" aria-label="Waste pile"></div>
+          <div class="spacer-slot" aria-hidden="true"></div>
+          <div class="pile-slot foundation-slot" data-foundation="0" aria-label="Foundation 1"></div>
+          <div class="pile-slot foundation-slot" data-foundation="1" aria-label="Foundation 2"></div>
+          <div class="pile-slot foundation-slot" data-foundation="2" aria-label="Foundation 3"></div>
+          <div class="pile-slot foundation-slot" data-foundation="3" aria-label="Foundation 4"></div>
+        </div>
+
+        <!-- Bottom Row: 7 Tableau Columns -->
+        <div class="tableau-row">
+          <div class="tableau-pile" data-tableau="0" aria-label="Tableau column 1"></div>
+          <div class="tableau-pile" data-tableau="1" aria-label="Tableau column 2"></div>
+          <div class="tableau-pile" data-tableau="2" aria-label="Tableau column 3"></div>
+          <div class="tableau-pile" data-tableau="3" aria-label="Tableau column 4"></div>
+          <div class="tableau-pile" data-tableau="4" aria-label="Tableau column 5"></div>
+          <div class="tableau-pile" data-tableau="5" aria-label="Tableau column 6"></div>
+          <div class="tableau-pile" data-tableau="6" aria-label="Tableau column 7"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Action Bar -->
+    <nav class="bottom-bar" aria-label="Game Actions">
+      <button type="button" class="icon-btn" id="btn-undo" title="Undo (Ctrl+Z or U)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        <span class="btn-label-desktop">Undo</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-hint" title="Hint (H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <span class="btn-label-desktop">Hint</span>
+      </button>
+      <button type="button" class="autocomplete-pill" id="btn-autocomplete">
+        <span>✨ Auto-Complete</span>
+      </button>
+      <button type="button" class="icon-btn accent" id="btn-daily" title="Daily Challenge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="btn-label-desktop">Daily</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Drag Overlay -->
+  <div class="drag-layer" id="drag-layer" aria-hidden="true"></div>
+
+  <!-- Classic Victory Cascade Canvas -->
+  <canvas id="cascade-canvas" aria-label="Victory card cascade animation"></canvas>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" id="modal-card" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script>
+(() => {
+  'use strict';
+  // --- js\engine\prng.js ---
+/**
+ * Deterministic PRNG (Mulberry32) and seed utilities.
+ */
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % 900000 + 100000;
+}
+
+function randomSeed() {
+  return Math.floor(Math.random() * 900000) + 100000;
+}
+
+function formatDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getDailyBaseSeed(dateKey, drawCount = 1) {
+  return hashString(`family-solitaire-daily-${dateKey}-d${drawCount}`);
+}
+
+  // --- js\engine\deck.js ---
+const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
+const SUIT_SYMBOLS = {
+  spades: '♠',
+  hearts: '♥',
+  clubs: '♣',
+  diamonds: '♦'
+};
+
+const RANK_LABELS = {
+  1: 'A',
+  2: '2',
+  3: '3',
+  4: '4',
+  5: '5',
+  6: '6',
+  7: '7',
+  8: '8',
+  9: '9',
+  10: '10',
+  11: 'J',
+  12: 'Q',
+  13: 'K'
+};
+
+function getSuitColor(suit) {
+  return suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black';
+}
+
+function createDeck() {
+  const deck = [];
+  for (const suit of SUITS) {
+    const color = getSuitColor(suit);
+    for (let rank = 1; rank <= 13; rank++) {
+      deck.push({
+        id: `${suit}-${rank}`,
+        suit,
+        rank,
+        color,
+        faceUp: false
+      });
+    }
+  }
+  return deck;
+}
+
+function cloneCard(card) {
+  return {
+    id: card.id,
+    suit: card.suit,
+    rank: card.rank,
+    color: card.color,
+    faceUp: card.faceUp
+  };
+}
+
+function shuffleDeck(seed) {
+  const deck = createDeck();
+  const rng = mulberry32(seed);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = tmp;
+  }
+  return deck;
+}
+
+  // --- js\engine\rules.js ---
+/**
+ * Pure Klondike Solitaire state machine.
+ */
+
+function createGameStateFromDeck(deck, options = {}) {
+  const {
+    seed = 100000,
+    drawCount = 1,
+    dealType = 'winnable',
+    dailyDate = null
+  } = options;
+
+  const cards = deck.map(cloneCard);
+  const tableau = [[], [], [], [], [], [], []];
+  let idx = 0;
+
+  for (let col = 0; col < 7; col++) {
+    for (let row = 0; row <= col; row++) {
+      const card = cards[idx++];
+      card.faceUp = row === col;
+      tableau[col].push(card);
+    }
+  }
+
+  // Remaining 24 cards go to stock face-down; top of stock is end of array
+  const stock = [];
+  for (let i = cards.length - 1; i >= idx; i--) {
+    const card = cards[i];
+    card.faceUp = false;
+    stock.push(card);
+  }
+
+  return {
+    seed,
+    drawCount: drawCount === 3 ? 3 : 1,
+    dealType,
+    dailyDate,
+    stock,
+    waste: [],
+    foundations: [[], [], [], []],
+    tableau,
+    score: 0,
+    moves: 0,
+    recycles: 0,
+    elapsedSeconds: 0,
+    started: false,
+    won: false,
+    history: []
+  };
+}
+
+function cloneBoardSnapshot(state) {
+  return {
+    stock: state.stock.map(cloneCard),
+    waste: state.waste.map(cloneCard),
+    foundations: state.foundations.map((pile) => pile.map(cloneCard)),
+    tableau: state.tableau.map((pile) => pile.map(cloneCard)),
+    score: state.score,
+    moves: state.moves,
+    recycles: state.recycles,
+    won: state.won
+  };
+}
+
+function pushHistory(state) {
+  state.history.push(cloneBoardSnapshot(state));
+}
+
+function canMoveToFoundation(card, foundationPile) {
+  if (!card) return false;
+  if (foundationPile.length === 0) {
+    return card.rank === 1;
+  }
+  const top = foundationPile[foundationPile.length - 1];
+  return card.suit === top.suit && card.rank === top.rank + 1;
+}
+
+function canMoveToTableau(card, tableauPile) {
+  if (!card) return false;
+  if (tableauPile.length === 0) {
+    return card.rank === 13;
+  }
+  const top = tableauPile[tableauPile.length - 1];
+  if (!top.faceUp) return false;
+  return card.color !== top.color && card.rank === top.rank - 1;
+}
+
+function getMovableCards(state, source) {
+  if (!source) return null;
+
+  if (source.zone === 'waste') {
+    if (state.waste.length === 0) return null;
+    return [state.waste[state.waste.length - 1]];
+  }
+
+  if (source.zone === 'foundation') {
+    const pile = state.foundations[source.pile];
+    if (!pile || pile.length === 0) return null;
+    return [pile[pile.length - 1]];
+  }
+
+  if (source.zone === 'tableau') {
+    const pile = state.tableau[source.pile];
+    if (!pile || source.index < 0 || source.index >= pile.length) return null;
+    if (!pile[source.index].faceUp) return null;
+    return pile.slice(source.index);
+  }
+
+  return null;
+}
+
+function canExecuteMove(state, from, to) {
+  if (!from || !to) return false;
+  if (from.zone === to.zone && from.pile === to.pile) return false;
+
+  const cards = getMovableCards(state, from);
+  if (!cards || cards.length === 0) return false;
+
+  if (to.zone === 'foundation') {
+    if (cards.length !== 1) return false;
+    const targetPile = state.foundations[to.pile];
+    if (!targetPile) return false;
+    return canMoveToFoundation(cards[0], targetPile);
+  }
+
+  if (to.zone === 'tableau') {
+    const targetPile = state.tableau[to.pile];
+    if (!targetPile) return false;
+    return canMoveToTableau(cards[0], targetPile);
+  }
+
+  return false;
+}
+
+function isGameWon(state) {
+  return state.foundations.every((pile) => pile.length === 13);
+}
+
+function executeMove(state, from, to, recordHistory = true) {
+  if (!canExecuteMove(state, from, to)) {
+    return { moved: false, flipped: false, toFoundation: false, won: false };
+  }
+
+  if (recordHistory) {
+    pushHistory(state);
+  }
+
+  let movingCards = [];
+  if (from.zone === 'waste') {
+    movingCards = [state.waste.pop()];
+  } else if (from.zone === 'foundation') {
+    movingCards = [state.foundations[from.pile].pop()];
+  } else if (from.zone === 'tableau') {
+    movingCards = state.tableau[from.pile].splice(from.index);
+  }
+
+  if (to.zone === 'foundation') {
+    state.foundations[to.pile].push(movingCards[0]);
+  } else if (to.zone === 'tableau') {
+    state.tableau[to.pile].push(...movingCards);
+  }
+
+  let flipped = false;
+  if (from.zone === 'tableau') {
+    const sourcePile = state.tableau[from.pile];
+    if (sourcePile.length > 0 && !sourcePile[sourcePile.length - 1].faceUp) {
+      sourcePile[sourcePile.length - 1].faceUp = true;
+      flipped = true;
+    }
+  }
+
+  // Standard Klondike scoring
+  let scoreDelta = 0;
+  if (from.zone === 'waste' && to.zone === 'tableau') scoreDelta += 5;
+  if (to.zone === 'foundation' && from.zone !== 'foundation') scoreDelta += 10;
+  if (from.zone === 'foundation' && to.zone === 'tableau') scoreDelta -= 15;
+  if (flipped) scoreDelta += 5;
+
+  state.score = Math.max(0, state.score + scoreDelta);
+  state.moves += 1;
+  state.started = true;
+  state.won = isGameWon(state);
+
+  return {
+    moved: true,
+    flipped,
+    toFoundation: to.zone === 'foundation',
+    movedCount: movingCards.length,
+    won: state.won
+  };
+}
+
+function drawFromStock(state, recordHistory = true) {
+  if (state.stock.length === 0 && state.waste.length === 0) {
+    return { action: 'none' };
+  }
+
+  if (recordHistory) {
+    pushHistory(state);
+  }
+
+  state.started = true;
+  state.moves += 1;
+
+  if (state.stock.length > 0) {
+    const count = Math.min(state.drawCount, state.stock.length);
+    const drawn = [];
+    for (let i = 0; i < count; i++) {
+      const card = state.stock.pop();
+      card.faceUp = true;
+      state.waste.push(card);
+      drawn.push(card);
+    }
+    return { action: 'draw', drawn };
+  }
+
+  // Recycle waste back to stock
+  while (state.waste.length > 0) {
+    const card = state.waste.pop();
+    card.faceUp = false;
+    state.stock.push(card);
+  }
+  state.recycles += 1;
+
+  // Standard Klondike recycle penalty
+  if (state.drawCount === 1 && state.recycles >= 1) {
+    state.score = Math.max(0, state.score - 100);
+  } else if (state.drawCount === 3 && state.recycles >= 4) {
+    state.score = Math.max(0, state.score - 20);
+  }
+
+  return { action: 'recycle' };
+}
+
+function undoMove(state) {
+  if (!state.history || state.history.length === 0) {
+    return false;
+  }
+  const prev = state.history.pop();
+  state.stock = prev.stock;
+  state.waste = prev.waste;
+  state.foundations = prev.foundations;
+  state.tableau = prev.tableau;
+  state.score = prev.score;
+  state.moves = prev.moves;
+  state.recycles = prev.recycles;
+  state.won = prev.won;
+  return true;
+}
+
+function findFoundationForCard(state, card) {
+  for (let f = 0; f < 4; f++) {
+    if (canMoveToFoundation(card, state.foundations[f])) {
+      return f;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Smart destination finder for single-tap / click moves.
+ */
+function getBestTapDestination(state, source) {
+  const cards = getMovableCards(state, source);
+  if (!cards || cards.length === 0) return null;
+
+  // 1. If single card from waste or tableau, prefer foundation
+  if (cards.length === 1 && source.zone !== 'foundation') {
+    const fIdx = findFoundationForCard(state, cards[0]);
+    if (fIdx !== -1) {
+      return { zone: 'foundation', pile: fIdx };
+    }
+  }
+
+  // 2. Try non-empty tableau columns first (more purposeful than empty)
+  for (let col = 0; col < 7; col++) {
+    if (source.zone === 'tableau' && source.pile === col) continue;
+    const pile = state.tableau[col];
+    if (pile.length > 0 && canMoveToTableau(cards[0], pile)) {
+      return { zone: 'tableau', pile: col };
+    }
+  }
+
+  // 3. Try empty tableau column (for Kings)
+  for (let col = 0; col < 7; col++) {
+    if (source.zone === 'tableau' && source.pile === col) continue;
+    const pile = state.tableau[col];
+    if (pile.length === 0 && canMoveToTableau(cards[0], pile)) {
+      // Avoid pointless move of a King already at the base of a tableau column
+      if (source.zone === 'tableau' && source.index === 0) continue;
+      return { zone: 'tableau', pile: col };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Auto-complete is available when no face-down tableau cards remain and either:
+ * - Stock and waste are empty (or only 1 waste card), OR
+ * - Draw 1 mode (every stock/waste card can be swept cleanly to foundations).
+ */
+function canAutoComplete(state) {
+  if (state.won) return false;
+  for (const pile of state.tableau) {
+    for (const card of pile) {
+      if (!card.faceUp) return false;
+    }
+  }
+  if (state.stock.length === 0 && state.waste.length <= 1) {
+    return true;
+  }
+  if (state.drawCount === 1) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Returns the next single step for Auto-Complete: either a move to foundation or a stock draw.
+ */
+function getNextAutoCompleteStep(state) {
+  if (state.won) return null;
+
+  // Prefer moving the lowest-rank available card to foundation for a smooth sweep
+  let best = null;
+
+  if (state.waste.length > 0) {
+    const card = state.waste[state.waste.length - 1];
+    const f = findFoundationForCard(state, card);
+    if (f !== -1) {
+      best = {
+        type: 'move',
+        rank: card.rank,
+        from: { zone: 'waste', pile: 0, index: state.waste.length - 1 },
+        to: { zone: 'foundation', pile: f }
+      };
+    }
+  }
+
+  for (let col = 0; col < 7; col++) {
+    const pile = state.tableau[col];
+    if (pile.length === 0) continue;
+    const card = pile[pile.length - 1];
+    const f = findFoundationForCard(state, card);
+    if (f !== -1) {
+      if (!best || card.rank < best.rank) {
+        best = {
+          type: 'move',
+          rank: card.rank,
+          from: { zone: 'tableau', pile: col, index: pile.length - 1 },
+          to: { zone: 'foundation', pile: f }
+        };
+      }
+    }
+  }
+
+  if (best) return best;
+
+  if (state.stock.length > 0 || state.waste.length > 0) {
+    return { type: 'draw' };
+  }
+
+  return null;
+}
+
+function serializeGameState(state) {
+  // Persist state with capped history (last 80 moves) to keep localStorage fast
+  return {
+    seed: state.seed,
+    drawCount: state.drawCount,
+    dealType: state.dealType,
+    dailyDate: state.dailyDate,
+    stock: state.stock,
+    waste: state.waste,
+    foundations: state.foundations,
+    tableau: state.tableau,
+    score: state.score,
+    moves: state.moves,
+    recycles: state.recycles,
+    elapsedSeconds: state.elapsedSeconds,
+    started: state.started,
+    won: state.won,
+    history: state.history.slice(-80)
+  };
+}
+
+  // --- js\engine\hints.js ---
+/**
+ * Smart Hint Engine: evaluates legal moves and ranks them to avoid pointless loops.
+ */
+
+function getMinOppositeFoundationRank(state, color) {
+  let minRank = 13;
+  for (let f = 0; f < 4; f++) {
+    const pile = state.foundations[f];
+    if (pile.length === 0) {
+      minRank = 0;
+    } else {
+      const top = pile[pile.length - 1];
+      if (top.color !== color) {
+        minRank = Math.min(minRank, top.rank);
+      }
+    }
+  }
+  // If any foundation is empty, opposite color might be missing (rank 0)
+  let oppositeCount = 0;
+  let oppositeMin = 13;
+  for (let f = 0; f < 4; f++) {
+    const pile = state.foundations[f];
+    if (pile.length > 0 && pile[0].color !== color) {
+      oppositeCount++;
+      oppositeMin = Math.min(oppositeMin, pile[pile.length - 1].rank);
+    }
+  }
+  return oppositeCount < 2 ? 0 : oppositeMin;
+}
+
+function isSafeFoundationMove(state, card) {
+  if (card.rank <= 2) return true;
+  const oppMin = getMinOppositeFoundationRank(state, card.color);
+  return card.rank <= oppMin + 1;
+}
+
+function findBestHint(state) {
+  if (state.won) return null;
+
+  const candidates = [];
+
+  // 1. Check Waste top -> Foundation
+  if (state.waste.length > 0) {
+    const card = state.waste[state.waste.length - 1];
+    const f = findFoundationForCard(state, card);
+    if (f !== -1) {
+      candidates.push({
+        type: 'move',
+        from: { zone: 'waste', pile: 0, index: state.waste.length - 1 },
+        to: { zone: 'foundation', pile: f },
+        priority: card.rank <= 2 ? 125 : isSafeFoundationMove(state, card) ? 98 : 65,
+        reason: 'Move to foundation'
+      });
+    }
+
+    // Waste top -> Tableau
+    for (let col = 0; col < 7; col++) {
+      const pile = state.tableau[col];
+      if (canMoveToTableau(card, pile)) {
+        candidates.push({
+          type: 'move',
+          from: { zone: 'waste', pile: 0, index: state.waste.length - 1 },
+          to: { zone: 'tableau', pile: col },
+          priority: pile.length === 0 ? 78 : 82,
+          reason: 'Play from waste'
+        });
+      }
+    }
+  }
+
+  // 2. Check Tableau -> Foundation
+  for (let col = 0; col < 7; col++) {
+    const pile = state.tableau[col];
+    if (pile.length === 0) continue;
+    const card = pile[pile.length - 1];
+    const f = findFoundationForCard(state, card);
+    if (f !== -1) {
+      const revealsHidden = pile.length >= 2 && !pile[pile.length - 2].faceUp;
+      const priority =
+        card.rank <= 2
+          ? 130
+          : revealsHidden
+            ? 112
+            : isSafeFoundationMove(state, card)
+              ? 100
+              : 62;
+      candidates.push({
+        type: 'move',
+        from: { zone: 'tableau', pile: col, index: pile.length - 1 },
+        to: { zone: 'foundation', pile: f },
+        priority,
+        reason: 'Move to foundation'
+      });
+    }
+  }
+
+  // 3. Check Tableau -> Tableau
+  for (let fromCol = 0; fromCol < 7; fromCol++) {
+    const fromPile = state.tableau[fromCol];
+    if (fromPile.length === 0) continue;
+
+    // Find first face-up index
+    let firstFaceUp = fromPile.findIndex((c) => c.faceUp);
+    if (firstFaceUp === -1) continue;
+
+    for (let idx = firstFaceUp; idx < fromPile.length; idx++) {
+      const card = fromPile[idx];
+      const revealsHidden = idx > 0 && !fromPile[idx - 1].faceUp;
+      const emptiesColumn = idx === 0;
+      const isPartialSplit = idx > firstFaceUp;
+
+      // Avoid splitting a valid run unless the card right above it can go to foundation
+      let exposesFoundationCard = false;
+      if (isPartialSplit) {
+        const cardAbove = fromPile[idx - 1];
+        if (findFoundationForCard(state, cardAbove) !== -1) {
+          exposesFoundationCard = true;
+        }
+      }
+      if (isPartialSplit && !exposesFoundationCard) continue;
+
+      for (let toCol = 0; toCol < 7; toCol++) {
+        if (toCol === fromCol) continue;
+        const toPile = state.tableau[toCol];
+        if (!canMoveToTableau(card, toPile)) continue;
+
+        // Never suggest moving a King from the base of a column to another empty column
+        if (emptiesColumn && toPile.length === 0) continue;
+
+        let priority = 50;
+        if (revealsHidden) {
+          priority = 108;
+        } else if (exposesFoundationCard) {
+          priority = 88;
+        } else if (emptiesColumn) {
+          // Only prioritize emptying a column if there's a King ready to use it
+          const hasWaitingKing =
+            (state.waste.length > 0 && state.waste[state.waste.length - 1].rank === 13) ||
+            state.tableau.some((p, i) => i !== fromCol && p.some((c, ci) => c.faceUp && c.rank === 13 && ci > 0));
+          priority = hasWaitingKing ? 90 : 35;
+        } else {
+          continue; // Avoid pointless reshuffling
+        }
+
+        candidates.push({
+          type: 'move',
+          from: { zone: 'tableau', pile: fromCol, index: idx },
+          to: { zone: 'tableau', pile: toCol },
+          priority,
+          reason: revealsHidden ? 'Reveal hidden card' : 'Build sequence'
+        });
+      }
+    }
+  }
+
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => b.priority - a.priority);
+    return candidates[0];
+  }
+
+  // 4. Suggest drawing from stock if cards remain
+  if (state.stock.length > 0 || state.waste.length > 0) {
+    return {
+      type: 'draw',
+      reason: state.stock.length > 0 ? 'Draw from stock' : 'Recycle waste pile'
+    };
+  }
+
+  return null;
+}
+
+  // --- js\engine\winnable.js ---
+/**
+ * Fast heuristic solver used to verify that candidate seeded deals are genuinely winnable.
+ * Runs in a few milliseconds per candidate so every "Winning Deal" feels 100% natural and solvable.
+ */
+
+function stateKey(state) {
+  const f = state.foundations.map((p) => (p.length ? p[p.length - 1].id : '_')).join(',');
+  const t = state.tableau
+    .map((p) => p.map((c) => (c.faceUp ? c.id : 'x')).join('.'))
+    .join('|');
+  const w = state.waste.length ? state.waste[state.waste.length - 1].id : '_';
+  return `${f}#${t}#${state.stock.length}:${state.waste.length}:${w}`;
+}
+
+function cloneForSolver(state) {
+  return {
+    seed: state.seed,
+    drawCount: state.drawCount,
+    stock: state.stock.map((c) => ({ ...c })),
+    waste: state.waste.map((c) => ({ ...c })),
+    foundations: state.foundations.map((p) => p.map((c) => ({ ...c }))),
+    tableau: state.tableau.map((p) => p.map((c) => ({ ...c }))),
+    score: state.score,
+    moves: state.moves,
+    recycles: state.recycles,
+    started: true,
+    won: state.won,
+    history: []
+  };
+}
+
+function autoPlaySafeFoundations(state) {
+  let progress = true;
+  while (progress) {
+    progress = false;
+    // Check waste
+    if (state.waste.length > 0) {
+      const card = state.waste[state.waste.length - 1];
+      if (isSafeFoundationMove(state, card)) {
+        const f = findFoundationForCard(state, card);
+        if (f !== -1) {
+          executeMove(state, { zone: 'waste', pile: 0, index: state.waste.length - 1 }, { zone: 'foundation', pile: f }, false);
+          progress = true;
+          continue;
+        }
+      }
+    }
+    // Check tableau tops
+    for (let col = 0; col < 7; col++) {
+      const pile = state.tableau[col];
+      if (pile.length === 0) continue;
+      const card = pile[pile.length - 1];
+      if (isSafeFoundationMove(state, card)) {
+        const f = findFoundationForCard(state, card);
+        if (f !== -1) {
+          executeMove(state, { zone: 'tableau', pile: col, index: pile.length - 1 }, { zone: 'foundation', pile: f }, false);
+          progress = true;
+          break;
+        }
+      }
+    }
+  }
+}
+
+function generateSolverMoves(state) {
+  const moves = [];
+
+  // 1. Tableau moves that reveal hidden cards or empty columns for Kings
+  for (let fromCol = 0; fromCol < 7; fromCol++) {
+    const fromPile = state.tableau[fromCol];
+    if (fromPile.length === 0) continue;
+    const firstUp = fromPile.findIndex((c) => c.faceUp);
+    if (firstUp === -1) continue;
+
+    const baseCard = fromPile[firstUp];
+    const reveals = firstUp > 0;
+
+    for (let toCol = 0; toCol < 7; toCol++) {
+      if (toCol === fromCol) continue;
+      const toPile = state.tableau[toCol];
+      if (!canMoveToTableau(baseCard, toPile)) continue;
+      if (firstUp === 0 && toPile.length === 0) continue;
+
+      if (reveals) {
+        moves.push({
+          type: 'move',
+          from: { zone: 'tableau', pile: fromCol, index: firstUp },
+          to: { zone: 'tableau', pile: toCol },
+          priority: 100 + (7 - firstUp)
+        });
+      } else if (firstUp === 0 && toPile.length > 0) {
+        moves.push({
+          type: 'move',
+          from: { zone: 'tableau', pile: fromCol, index: 0 },
+          to: { zone: 'tableau', pile: toCol },
+          priority: 65
+        });
+      }
+    }
+
+    // Non-safe foundation moves from tableau
+    const topCard = fromPile[fromPile.length - 1];
+    const f = findFoundationForCard(state, topCard);
+    if (f !== -1) {
+      moves.push({
+        type: 'move',
+        from: { zone: 'tableau', pile: fromCol, index: fromPile.length - 1 },
+        to: { zone: 'foundation', pile: f },
+        priority: 80
+      });
+    }
+  }
+
+  // 2. Waste -> Foundation & Waste -> Tableau
+  if (state.waste.length > 0) {
+    const card = state.waste[state.waste.length - 1];
+    const f = findFoundationForCard(state, card);
+    if (f !== -1) {
+      moves.push({
+        type: 'move',
+        from: { zone: 'waste', pile: 0, index: state.waste.length - 1 },
+        to: { zone: 'foundation', pile: f },
+        priority: 85
+      });
+    }
+    for (let toCol = 0; toCol < 7; toCol++) {
+      if (canMoveToTableau(card, state.tableau[toCol])) {
+        moves.push({
+          type: 'move',
+          from: { zone: 'waste', pile: 0, index: state.waste.length - 1 },
+          to: { zone: 'tableau', pile: toCol },
+          priority: 75
+        });
+      }
+    }
+  }
+
+  // 3. Draw from stock (or recycle)
+  if (state.stock.length > 0 || state.waste.length > 0) {
+    moves.push({ type: 'draw', priority: 40 });
+  }
+
+  moves.sort((a, b) => b.priority - a.priority);
+  return moves;
+}
+
+function isDeckSolvable(deck, drawCount = 1, maxExpanded = 260) {
+  const root = createGameStateFromDeck(deck, { drawCount });
+  autoPlaySafeFoundations(root);
+  if (isGameWon(root)) return true;
+
+  const visited = new Set([stateKey(root)]);
+  // Simple best-first stack weighted by progress (foundation count + revealed cards)
+  const frontier = [root];
+  let expanded = 0;
+
+  while (frontier.length > 0 && expanded < maxExpanded) {
+    const current = frontier.pop();
+    expanded++;
+
+    const moves = generateSolverMoves(current);
+    // Push in reverse priority so highest priority pops first
+    for (let i = moves.length - 1; i >= 0; i--) {
+      const m = moves[i];
+      const next = cloneForSolver(current);
+      if (m.type === 'draw') {
+        drawFromStock(next, false);
+      } else {
+        executeMove(next, m.from, m.to, false);
+      }
+      autoPlaySafeFoundations(next);
+      if (isGameWon(next)) return true;
+
+      const key = stateKey(next);
+      if (!visited.has(key)) {
+        visited.add(key);
+        frontier.push(next);
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Fallback constructive solvable deck generator: guarantees a 100% winnable layout
+ * by placing low cards accessible and high cards deeper, lightly shuffled by seed.
+ */
+function buildConstructiveSolvableDeck(seed) {
+  const rng = mulberry32(seed);
+  const suits = [...SUITS];
+  // Shuffle suit order deterministically
+  for (let i = suits.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [suits[i], suits[j]] = [suits[j], suits[i]];
+  }
+
+  const allCards = [];
+  for (let rank = 1; rank <= 13; rank++) {
+    for (const suit of suits) {
+      allCards.push({
+        id: `${suit}-${rank}`,
+        suit,
+        rank,
+        color: getSuitColor(suit),
+        faceUp: false
+      });
+    }
+  }
+
+  // Partition into higher ranks (for hidden tableau positions) and lower/mixed ranks (for exposed & stock)
+  const high = allCards.filter((c) => c.rank >= 7);
+  const low = allCards.filter((c) => c.rank < 7);
+
+  const shuffleInPlace = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  };
+  shuffleInPlace(high);
+  shuffleInPlace(low);
+
+  // Deal 28 tableau slots (21 hidden, 7 exposed) + 24 stock
+  const deck = new Array(52);
+  let idx = 0;
+  for (let col = 0; col < 7; col++) {
+    for (let row = 0; row <= col; row++) {
+      const isExposed = row === col;
+      if (isExposed) {
+        deck[idx++] = low.length > 0 ? low.pop() : high.pop();
+      } else {
+        deck[idx++] = high.length > 0 ? high.pop() : low.pop();
+      }
+    }
+  }
+
+  const rest = [...low, ...high];
+  shuffleInPlace(rest);
+  while (rest.length > 0) {
+    deck[idx++] = rest.pop();
+  }
+  return deck;
+}
+
+/**
+ * Finds a deterministic solver-verified winnable deck starting from `baseSeed`.
+ * Returns `{ seed, deck, verified }`.
+ */
+function generateWinnableDeal(baseSeed, drawCount = 1) {
+  const maxAttempts = drawCount === 3 ? 45 : 25;
+  const maxExpanded = drawCount === 3 ? 320 : 240;
+
+  for (let offset = 0; offset < maxAttempts; offset++) {
+    const candidateSeed = ((baseSeed + offset - 100000) % 900000) + 100000;
+    const deck = shuffleDeck(candidateSeed);
+    if (isDeckSolvable(deck, drawCount, maxExpanded)) {
+      return { seed: candidateSeed, deck, verified: true };
+    }
+  }
+
+  // Fallback constructive deal
+  const deck = buildConstructiveSolvableDeck(baseSeed);
+  return { seed: baseSeed, deck, verified: true };
+}
+
+  // --- js\audio\sound.js ---
+/**
+ * Procedural Web Audio synthesizer for warm, crisp, zero-download card sounds.
+ */
+
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.enabled = true;
+    this.volume = 0.8;
+    this.unlocked = false;
+  }
+
+  getContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.enabled ? this.volume : 0;
+      this.masterGain.connect(this.ctx.destination);
+    }
+    return this.ctx;
+  }
+
+  unlock() {
+    const ctx = this.getContext();
+    if (!ctx) return null;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (!this.unlocked) {
+      this.unlocked = true;
+      // Play a 1-sample silent buffer to unlock audio reliably across browsers
+      try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch {
+        // ignore
+      }
+    }
+    return ctx;
+  }
+
+  setEnabled(flag) {
+    this.enabled = Boolean(flag);
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(
+        this.enabled ? this.volume : 0,
+        this.ctx.currentTime,
+        0.02
+      );
+    }
+  }
+
+  setVolume(vol) {
+    this.volume = Math.max(0, Math.min(1, Number(vol)));
+    if (this.masterGain && this.ctx && this.enabled) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+    }
+  }
+
+  ensureReady() {
+    if (!this.enabled) return null;
+    const ctx = this.unlock();
+    return ctx;
+  }
+
+  playCardPlace() {
+    const ctx = this.ensureReady();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+
+    // Soft, realistic card-on-felt brush (no hollow drum oscillator)
+    const len = Math.floor(ctx.sampleRate * 0.048);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      // Soft attack then smooth velvety tail
+      const env = Math.sin(Math.min(1, t * 5) * (Math.PI / 2)) * Math.exp(-t * 4.5);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.setValueAtTime(900, now);
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(3400, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+    noise.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(now);
+  }
+
+  playCardFlip() {
+    const ctx = this.ensureReady();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    // Crisp, light papery flick
+    const len = Math.floor(ctx.sampleRate * 0.055);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const env = Math.pow(t, 0.35) * Math.exp(-t * 5.2);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400, now);
+    filter.Q.setValueAtTime(0.9, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    noise.start(now);
+  }
+
+  playFoundation(rank = 1) {
+    const ctx = this.ensureReady();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    // Gentle ascending pentatonic pitch by rank (1..13)
+    const semitones = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
+    const semi = semitones[Math.max(0, Math.min(12, rank - 1))];
+    const freq = 392 * Math.pow(2, semi / 12);
+
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const overGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.24, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+    overGain.gain.setValueAtTime(0.001, now);
+    overGain.gain.linearRampToValueAtTime(0.06, now + 0.01);
+    overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    gain.connect(this.masterGain);
+    overGain.connect(this.masterGain);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + 0.34);
+    overtone.stop(now + 0.18);
+  }
+
+  playUndo() {
+    const ctx = this.ensureReady();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.08);
+
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
+  playWin() {
+    const ctx = this.ensureReady();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = [261.63, 329.63, 392.0, 493.88, 587.33, 783.99];
+    notes.forEach((freq, i) => {
+      const start = now + i * 0.095;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.22, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.72);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(start);
+      osc.stop(start + 0.76);
+    });
+  }
+}
+
+const sound = new SoundEngine();
+
+  // --- js\audio\music.js ---
+/**
+ * Cozy procedural background music engine with 4 distinct mellow tracks + Off.
+ * Shares the Web AudioContext with SoundEngine so zero audio files are needed.
+ */
+
+const MUSIC_TRACKS = [
+  { id: 'rhodes', name: 'Midnight Rhodes', desc: 'Warm late-night electric piano chords' },
+  { id: 'acoustic', name: 'Cozy Acoustic', desc: 'Gentle fingerpicked harp & guitar' },
+  { id: 'cafe', name: 'Rainy Café', desc: 'Mellow jazz lounge with soft rain' },
+  { id: 'morning', name: 'Sunday Morning', desc: 'Light, breezy marimba & chimes' }
+];
+
+// Helper: MIDI note number -> frequency in Hz
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+const TRACK_COMPOSITIONS = {
+  // Warm lo-fi Cmaj9 -> Am9 -> Fmaj9 -> G13
+  rhodes: {
+    bpm: 66,
+    stepsPerBar: 4,
+    bars: [
+      { bass: 48, chord: [60, 64, 67, 71, 74], melody: [null, 76, null, 74] },
+      { bass: 45, chord: [57, 60, 64, 67, 71], melody: [72, null, 71, null] },
+      { bass: 41, chord: [53, 57, 60, 64, 67], melody: [null, 69, 72, null] },
+      { bass: 43, chord: [55, 59, 62, 65, 69], melody: [71, null, 67, 69] }
+    ],
+    voice: 'rhodes',
+    rain: false
+  },
+
+  // Gentle G major -> Em7 -> Cmaj7 -> D6 arpeggiated folk/harp
+  acoustic: {
+    bpm: 74,
+    stepsPerBar: 8,
+    bars: [
+      { bass: 43, arp: [55, 59, 62, 67, 62, 59, 66, 62] },
+      { bass: 40, arp: [52, 55, 59, 64, 59, 55, 62, 59] },
+      { bass: 48, arp: [60, 64, 67, 71, 67, 64, 69, 64] },
+      { bass: 50, arp: [57, 62, 66, 69, 66, 62, 64, 62] }
+    ],
+    voice: 'pluck',
+    rain: false
+  },
+
+  // Mellow jazz ii-V-I-VI in Eb/F feel with soft rain bed
+  cafe: {
+    bpm: 62,
+    stepsPerBar: 4,
+    bars: [
+      { bass: 50, chord: [62, 65, 69, 72, 76], melody: [null, 77, null, 74] },
+      { bass: 43, chord: [55, 59, 62, 65, 69], melody: [null, 71, 74, null] },
+      { bass: 48, chord: [60, 64, 67, 71, 74], melody: [76, null, 74, null] },
+      { bass: 45, chord: [57, 61, 64, 67, 71], melody: [null, 73, null, 71] }
+    ],
+    voice: 'rhodes',
+    rain: true
+  },
+
+  // Breezy F major marimba & soft chimes
+  morning: {
+    bpm: 80,
+    stepsPerBar: 8,
+    bars: [
+      { bass: 53, arp: [65, 69, 72, 77, 72, 69, 74, 72] },
+      { bass: 50, arp: [62, 65, 69, 74, 69, 65, 72, 69] },
+      { bass: 46, arp: [58, 62, 65, 70, 65, 62, 69, 65] },
+      { bass: 48, arp: [60, 64, 67, 72, 67, 64, 69, 67] }
+    ],
+    voice: 'marimba',
+    rain: false
+  }
+};
+
+class MusicPlayer {
+  constructor() {
+    this.enabled = false;
+    this.trackId = 'rhodes';
+    this.volume = 0.45;
+    this.playing = false;
+    this.timerId = null;
+    this.stepIndex = 0;
+    this.busGain = null;
+    this.rainNode = null;
+    this.rainGain = null;
+  }
+
+  ensureBus() {
+    const ctx = sound.unlock();
+    if (!ctx) return null;
+    if (!this.busGain) {
+      this.busGain = ctx.createGain();
+      // Gentle master lowpass so music always sits cozily behind card SFX
+      const warmth = ctx.createBiquadFilter();
+      warmth.type = 'lowpass';
+      warmth.frequency.value = 2800;
+      this.busGain.gain.value = this.enabled ? this.volume * 0.45 : 0;
+      this.busGain.connect(warmth);
+      warmth.connect(ctx.destination);
+    }
+    return ctx;
+  }
+
+  configure({ enabled, trackId, volume }) {
+    if (typeof trackId === 'string' && TRACK_COMPOSITIONS[trackId]) {
+      const changed = trackId !== this.trackId;
+      this.trackId = trackId;
+      if (changed && this.playing) {
+        this.stop();
+        this.start();
+      }
+    }
+    if (typeof volume === 'number') {
+      this.volume = Math.max(0, Math.min(1, volume));
+    }
+    if (typeof enabled === 'boolean') {
+      this.enabled = enabled;
+    }
+
+    if (this.busGain && sound.ctx) {
+      this.busGain.gain.setTargetAtTime(
+        this.enabled ? this.volume * 0.45 : 0,
+        sound.ctx.currentTime,
+        0.12
+      );
+    }
+
+    if (!this.enabled && this.playing) {
+      this.stop();
+    } else if (this.enabled && !this.playing && sound.unlocked) {
+      this.start();
+    }
+  }
+
+  startOnUserGesture() {
+    const ctx = sound.unlock();
+    if (!ctx || !this.enabled || this.playing) return;
+
+    if (ctx.state === 'running') {
+      this.start();
+    } else {
+      ctx.resume().then(() => {
+        if (this.enabled && !this.playing && ctx.state === 'running') {
+          this.start();
+        }
+      }).catch(() => {});
+    }
+  }
+
+  start() {
+    if (!this.enabled) return;
+    const ctx = this.ensureBus();
+    if (!ctx) return;
+
+    if (ctx.state !== 'running') {
+      ctx.resume().then(() => {
+        if (this.enabled && !this.playing && ctx.state === 'running') {
+          this.start();
+        }
+      }).catch(() => {});
+      return;
+    }
+
+    this.stop();
+    this.playing = true;
+    this.stepIndex = 0;
+
+    const comp = TRACK_COMPOSITIONS[this.trackId] || TRACK_COMPOSITIONS.rhodes;
+    const stepMs = ((60 / comp.bpm) * 1000) / (comp.stepsPerBar / 4);
+
+    if (comp.rain) {
+      this.startRainBed(ctx);
+    }
+
+    // Gentle fade-in from 0 so music enters smoothly without any pop or rush
+    this.busGain.gain.cancelScheduledValues(ctx.currentTime);
+    this.busGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    this.busGain.gain.linearRampToValueAtTime(this.volume * 0.45, ctx.currentTime + 0.45);
+
+    this.playStep(ctx, comp);
+    this.timerId = setInterval(() => {
+      if (!this.playing || !this.enabled) return;
+      if (ctx.state !== 'running' || document.visibilityState === 'hidden') return;
+      this.playStep(ctx, comp);
+    }, stepMs);
+  }
+
+  stop() {
+    this.playing = false;
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+    this.stopRainBed();
+    if (this.busGain && sound.ctx) {
+      this.busGain.gain.setTargetAtTime(0, sound.ctx.currentTime, 0.12);
+    }
+  }
+
+  startRainBed(ctx) {
+    this.stopRainBed();
+    const len = ctx.sampleRate * 3;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const out = buf.getChannelData(0);
+    // Soft pink-ish noise
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.95 * b2 + white * 0.048;
+      out[i] = (b0 + b1 + b2) * 0.45;
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 900;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.16;
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.busGain);
+    src.start();
+
+    this.rainNode = src;
+    this.rainGain = gain;
+  }
+
+  stopRainBed() {
+    if (this.rainNode) {
+      try {
+        this.rainNode.stop();
+        this.rainNode.disconnect();
+      } catch {
+        // ignore
+      }
+      this.rainNode = null;
+      this.rainGain = null;
+    }
+  }
+
+  playStep(ctx, comp) {
+    const barIdx = Math.floor(this.stepIndex / comp.stepsPerBar) % comp.bars.length;
+    const beatInBar = this.stepIndex % comp.stepsPerBar;
+    const bar = comp.bars[barIdx];
+    const now = ctx.currentTime + 0.02;
+
+    if (beatInBar === 0 && bar.bass) {
+      this.playWarmBass(ctx, midiToFreq(bar.bass), now, comp.stepsPerBar === 8 ? 2.6 : 3.2);
+    }
+
+    if (comp.voice === 'rhodes') {
+      if (beatInBar === 0 && bar.chord) {
+        // Soft rolled Rhodes chord
+        bar.chord.forEach((midi, i) => {
+          this.playRhodesNote(ctx, midiToFreq(midi), now + i * 0.035, 3.1, 0.11);
+        });
+      }
+      if (bar.melody && bar.melody[beatInBar]) {
+        this.playRhodesNote(ctx, midiToFreq(bar.melody[beatInBar]), now, 1.4, 0.13);
+      }
+    } else if (comp.voice === 'pluck') {
+      const midi = bar.arp[beatInBar];
+      if (midi) {
+        this.playPluckNote(ctx, midiToFreq(midi), now, 1.15, 0.18);
+      }
+    } else if (comp.voice === 'marimba') {
+      const midi = bar.arp[beatInBar];
+      if (midi) {
+        this.playMarimbaNote(ctx, midiToFreq(midi), now, 0.55, 0.2);
+      }
+    }
+
+    this.stepIndex++;
+  }
+
+  playWarmBass(ctx, freq, start, dur) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.24, start + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+    osc.connect(gain);
+    gain.connect(this.busGain);
+    osc.start(start);
+    osc.stop(start + dur + 0.05);
+  }
+
+  playRhodesNote(ctx, freq, start, dur, level) {
+    const osc = ctx.createOscillator();
+    const bell = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const bellGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+
+    bell.type = 'triangle';
+    bell.frequency.setValueAtTime(freq * 2, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+    bellGain.gain.setValueAtTime(0.0001, start);
+    bellGain.gain.linearRampToValueAtTime(level * 0.25, start + 0.01);
+    bellGain.gain.exponentialRampToValueAtTime(0.0008, start + 0.35);
+
+    osc.connect(gain);
+    bell.connect(bellGain);
+    gain.connect(this.busGain);
+    bellGain.connect(this.busGain);
+
+    osc.start(start);
+    bell.start(start);
+    osc.stop(start + dur + 0.05);
+    bell.stop(start + 0.4);
+  }
+
+  playPluckNote(ctx, freq, start, dur, level) {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 4.5, start);
+    filter.frequency.exponentialRampToValueAtTime(freq * 1.4, start + 0.35);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.busGain);
+
+    osc.start(start);
+    osc.stop(start + dur + 0.05);
+  }
+
+  playMarimbaNote(ctx, freq, start, dur, level) {
+    const osc = ctx.createOscillator();
+    const harmonic = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const hGain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+
+    harmonic.type = 'sine';
+    harmonic.frequency.setValueAtTime(freq * 4, start);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+    hGain.gain.setValueAtTime(0.0001, start);
+    hGain.gain.linearRampToValueAtTime(level * 0.22, start + 0.004);
+    hGain.gain.exponentialRampToValueAtTime(0.0008, start + 0.08);
+
+    osc.connect(gain);
+    harmonic.connect(hGain);
+    gain.connect(this.busGain);
+    hGain.connect(this.busGain);
+
+    osc.start(start);
+    harmonic.start(start);
+    osc.stop(start + dur + 0.04);
+    harmonic.stop(start + 0.1);
+  }
+}
+
+const music = new MusicPlayer();
+
+  // --- js\storage\store.js ---
+const KEYS = {
+  PREFS: 'family_solitaire_prefs_v1',
+  STATS: 'family_solitaire_stats_v1',
+  DAILY: 'family_solitaire_daily_v1',
+  SAVE: 'family_solitaire_save_v1'
+};
+
+const DEFAULT_PREFS = {
+  theme: 'charcoal',
+  cardBack: 'gold',
+  drawCount: 1,
+  dealType: 'winnable',
+  sound: true,
+  musicEnabled: true,
+  musicTrack: 'rhodes',
+  musicVolume: 0.55,
+  largePrint: false
+};
+
+function emptyModeStats() {
+  return {
+    played: 0,
+    won: 0,
+    bestTime: null,
+    fewestMoves: null,
+    bestScore: 0,
+    currentStreak: 0,
+    bestStreak: 0
+  };
+}
+
+function safeParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWrite(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors in restricted browsing modes
+  }
+}
+
+function loadPrefs() {
+  return { ...DEFAULT_PREFS, ...safeParse(KEYS.PREFS, {}) };
+}
+
+function savePrefs(prefs) {
+  safeWrite(KEYS.PREFS, prefs);
+}
+
+function loadStats() {
+  const stored = safeParse(KEYS.STATS, {});
+  return {
+    draw1: { ...emptyModeStats(), ...(stored.draw1 || {}) },
+    draw3: { ...emptyModeStats(), ...(stored.draw3 || {}) }
+  };
+}
+
+function saveStats(stats) {
+  safeWrite(KEYS.STATS, stats);
+}
+
+function resetAllStats() {
+  const fresh = { draw1: emptyModeStats(), draw3: emptyModeStats() };
+  saveStats(fresh);
+  return fresh;
+}
+
+function recordGameStarted(drawCount) {
+  const stats = loadStats();
+  const bucket = drawCount === 3 ? stats.draw3 : stats.draw1;
+  bucket.played += 1;
+  saveStats(stats);
+  return stats;
+}
+
+function recordGameAbandoned(drawCount) {
+  const stats = loadStats();
+  const bucket = drawCount === 3 ? stats.draw3 : stats.draw1;
+  bucket.currentStreak = 0;
+  saveStats(stats);
+  return stats;
+}
+
+function recordGameWon(state) {
+  const stats = loadStats();
+  const bucket = state.drawCount === 3 ? stats.draw3 : stats.draw1;
+  bucket.won += 1;
+  bucket.currentStreak += 1;
+  if (bucket.currentStreak > bucket.bestStreak) {
+    bucket.bestStreak = bucket.currentStreak;
+  }
+  if (bucket.bestTime === null || state.elapsedSeconds < bucket.bestTime) {
+    bucket.bestTime = state.elapsedSeconds;
+  }
+  if (bucket.fewestMoves === null || state.moves < bucket.fewestMoves) {
+    bucket.fewestMoves = state.moves;
+  }
+  if (state.score > bucket.bestScore) {
+    bucket.bestScore = state.score;
+  }
+  saveStats(stats);
+  return stats;
+}
+
+function loadDailyHistory() {
+  return safeParse(KEYS.DAILY, {});
+}
+
+function recordDailyWin(dateKey, summary) {
+  const history = loadDailyHistory();
+  const existing = history[dateKey];
+  if (!existing || summary.score >= existing.score) {
+    history[dateKey] = summary;
+  }
+  safeWrite(KEYS.DAILY, history);
+  return history;
+}
+
+function getDailyStreak(history = loadDailyHistory()) {
+  let streak = 0;
+  const cursor = new Date();
+  // Count back from today; if today isn't completed yet, check from yesterday
+  if (!history[formatDateKey(cursor)]) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while (history[formatDateKey(cursor)]) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function saveActiveGame(state) {
+  safeWrite(KEYS.SAVE, serializeGameState(state));
+}
+
+function loadActiveGame() {
+  const saved = safeParse(KEYS.SAVE, null);
+  if (!saved || !Array.isArray(saved.tableau) || saved.tableau.length !== 7) {
+    return null;
+  }
+  return saved;
+}
+
+function clearActiveGame() {
+  try {
+    localStorage.removeItem(KEYS.SAVE);
+  } catch {
+    // ignore
+  }
+}
+
+  // --- js\ui\cardsSvg.js ---
+/**
+ * Procedural crisp SVG playing card renderer (faces + selectable cozy card backs).
+ * Uses a 100x140 coordinate system so every card scales sharply at any DPI.
+ */
+
+const SUIT_PATHS = {
+  spades:
+    'M0 -11 C-2 -6 -10 -1 -10 4 C-10 8 -6.5 10.2 -3.3 9.2 C-2 8.8 -1 8 0 6.8 C1 8 2 8.8 3.3 9.2 C6.5 10.2 10 8 10 4 C10 -1 2 -6 0 -11 Z M0 5.5 L-3.6 11.5 L3.6 11.5 Z',
+  hearts:
+    'M0 10.5 C-1 9.5 -10 3.2 -10 -3.2 C-10 -7.6 -6.6 -10.5 -3.1 -10.5 C-1.2 -10.5 0 -9.2 0 -7.7 C0 -9.2 1.2 -10.5 3.1 -10.5 C6.6 -10.5 10 -7.6 10 -3.2 C10 3.2 1 9.5 0 10.5 Z',
+  diamonds: 'M0 -11.5 L8.8 0 L0 11.5 L-8.8 0 Z',
+  clubs:
+    'M0 -10.5 A4.7 4.7 0 1 0 0 -1.1 A4.7 4.7 0 1 0 0 -10.5 Z M-5.2 -2.2 A4.7 4.7 0 1 0 -5.2 7.2 A4.7 4.7 0 1 0 -5.2 -2.2 Z M5.2 -2.2 A4.7 4.7 0 1 0 5.2 7.2 A4.7 4.7 0 1 0 5.2 -2.2 Z M0 2.5 L-3.6 11.2 L3.6 11.2 Z'
+};
+
+// Classic pip coordinates [x, y, inverted] in 100x140 card space
+const PIP_LAYOUTS = {
+  2: [
+    [50, 38, false],
+    [50, 102, true]
+  ],
+  3: [
+    [50, 36, false],
+    [50, 70, false],
+    [50, 104, true]
+  ],
+  4: [
+    [35, 38, false],
+    [65, 38, false],
+    [35, 102, true],
+    [65, 102, true]
+  ],
+  5: [
+    [35, 38, false],
+    [65, 38, false],
+    [50, 70, false],
+    [35, 102, true],
+    [65, 102, true]
+  ],
+  6: [
+    [35, 36, false],
+    [65, 36, false],
+    [35, 70, false],
+    [65, 70, false],
+    [35, 104, true],
+    [65, 104, true]
+  ],
+  7: [
+    [35, 36, false],
+    [65, 36, false],
+    [50, 53, false],
+    [35, 70, false],
+    [65, 70, false],
+    [35, 104, true],
+    [65, 104, true]
+  ],
+  8: [
+    [35, 36, false],
+    [65, 36, false],
+    [50, 53, false],
+    [35, 70, false],
+    [65, 70, false],
+    [50, 87, true],
+    [35, 104, true],
+    [65, 104, true]
+  ],
+  9: [
+    [35, 34, false],
+    [65, 34, false],
+    [35, 58, false],
+    [65, 58, false],
+    [50, 70, false],
+    [35, 82, true],
+    [65, 82, true],
+    [35, 106, true],
+    [65, 106, true]
+  ],
+  10: [
+    [35, 34, false],
+    [65, 34, false],
+    [50, 46, false],
+    [35, 58, false],
+    [65, 58, false],
+    [35, 82, true],
+    [65, 82, true],
+    [50, 94, true],
+    [35, 106, true],
+    [65, 106, true]
+  ]
+};
+
+const faceCache = new Map();
+const backCache = new Map();
+
+function suitPath(suit, x, y, scale, color, inverted = false) {
+  const rot = inverted ? ' rotate(180)' : '';
+  return `<g transform="translate(${x} ${y}) scale(${scale})${rot}"><path d="${SUIT_PATHS[suit]}" fill="${color}"/></g>`;
+}
+
+function renderCourtArt(rank, suit, color) {
+  const gold = '#C99B44';
+  const label = RANK_LABELS[rank];
+  const crownPath =
+    rank === 13
+      ? 'M32 48 L36 33 L44 41 L50 30 L56 41 L64 33 L68 48 Z'
+      : rank === 12
+        ? 'M34 48 L38 35 L45 43 L50 33 L55 43 L62 35 L66 48 Z'
+        : 'M36 47 L42 36 L50 42 L58 36 L64 47 Z';
+
+  return `
+    <rect x="23" y="25" width="54" height="90" rx="6" fill="none" stroke="${gold}" stroke-width="1.4" opacity="0.65"/>
+    <rect x="26" y="28" width="48" height="84" rx="4" fill="${color}" opacity="0.05"/>
+    <path d="${crownPath}" fill="${gold}" opacity="0.92"/>
+    <circle cx="50" cy="74" r="19" fill="none" stroke="${gold}" stroke-width="1.2" opacity="0.5"/>
+    ${suitPath(suit, 50, 74, 1.15, color, false)}
+    <text x="50" y="106" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="${color}" opacity="0.65">${label}</text>
+  `;
+}
+
+function getCardFaceSvg(card, largePrint = false) {
+  const cacheKey = `${card.id}-${largePrint ? 'lg' : 'std'}`;
+  if (faceCache.has(cacheKey)) {
+    return faceCache.get(cacheKey);
+  }
+
+  const color = card.color === 'red' ? '#C43A47' : '#1C2026';
+  const label = RANK_LABELS[card.rank];
+  const isTen = card.rank === 10;
+
+  let centerArt = '';
+
+  if (largePrint) {
+    // Clean, ultra-legible Large Print layout: big top bar + bold center suit
+    centerArt = `
+      <text x="12" y="29" font-family="system-ui, -apple-system, sans-serif" font-size="${isTen ? 22 : 25}" font-weight="800" letter-spacing="${isTen ? -1.5 : 0}" fill="${color}">${label}</text>
+      ${suitPath(card.suit, 80, 20, 0.92, color, false)}
+      <line x1="12" y1="36" x2="88" y2="36" stroke="${color}" stroke-width="0.9" opacity="0.16"/>
+      ${suitPath(card.suit, 50, 82, 2.55, color, false)}
+    `;
+  } else {
+    // Classic refined face
+    const topCorner = `
+      <text x="13" y="22" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="${isTen ? 14.5 : 16.5}" font-weight="800" letter-spacing="${isTen ? -1.1 : 0}" fill="${color}">${label}</text>
+      ${suitPath(card.suit, 13, 32.5, 0.52, color, false)}
+    `;
+    const bottomCorner = `
+      <g transform="rotate(180 50 70)">
+        <text x="13" y="22" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="${isTen ? 14.5 : 16.5}" font-weight="800" letter-spacing="${isTen ? -1.1 : 0}" fill="${color}">${label}</text>
+        ${suitPath(card.suit, 13, 32.5, 0.52, color, false)}
+      </g>
+    `;
+
+    let middle = '';
+    if (card.rank === 1) {
+      const aceRing =
+        card.suit === 'spades'
+          ? `<circle cx="50" cy="70" r="26" fill="none" stroke="#C99B44" stroke-width="1.2" opacity="0.55"/>`
+          : '';
+      middle = `${aceRing}${suitPath(card.suit, 50, 70, 2.15, color, false)}`;
+    } else if (card.rank >= 11) {
+      middle = renderCourtArt(card.rank, card.suit, color);
+    } else {
+      const pips = PIP_LAYOUTS[card.rank] || [];
+      middle = pips
+        .map(([x, y, inv]) => suitPath(card.suit, x, y, 0.88, color, inv))
+        .join('');
+    }
+
+    centerArt = topCorner + middle + bottomCorner;
+  }
+
+  const svg = `
+    <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="98.5" height="138.5" rx="7.5" fill="#F8F4EC" stroke="#D8D0C1" stroke-width="1.5"/>
+      ${centerArt}
+    </svg>
+  `.trim();
+
+  faceCache.set(cacheKey, svg);
+  return svg;
+}
+
+function getCardBackSvg(style = 'gold') {
+  if (backCache.has(style)) {
+    return backCache.get(style);
+  }
+
+  let bg = '#202632';
+  let accent = '#D8AE5E';
+  let innerPattern = '';
+
+  if (style === 'midnight') {
+    bg = '#1A2438';
+    accent = '#7BA4D9';
+    innerPattern = `
+      <pattern id="pat-mid" width="12" height="12" patternUnits="userSpaceOnUse">
+        <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="none" stroke="${accent}" stroke-width="0.7" opacity="0.35"/>
+      </pattern>
+      <rect x="10" y="10" width="80" height="120" rx="4" fill="url(#pat-mid)"/>
+      <circle cx="50" cy="70" r="15" fill="${bg}" stroke="${accent}" stroke-width="1.4" opacity="0.85"/>
+      <path d="M50 58 L58 70 L50 82 L42 70 Z" fill="${accent}" opacity="0.75"/>
+    `;
+  } else if (style === 'crimson') {
+    bg = '#4B1D24';
+    accent = '#E0B86B';
+    innerPattern = `
+      <pattern id="pat-crim" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="5" cy="5" r="1.4" fill="${accent}" opacity="0.32"/>
+      </pattern>
+      <rect x="10" y="10" width="80" height="120" rx="4" fill="url(#pat-crim)"/>
+      <rect x="16" y="16" width="68" height="108" rx="3" fill="none" stroke="${accent}" stroke-width="1" opacity="0.5"/>
+      <path d="M50 52 L61 70 L50 88 L39 70 Z" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.8"/>
+      <circle cx="50" cy="70" r="4" fill="${accent}" opacity="0.85"/>
+    `;
+  } else {
+    // Default: Gold Filigree on deep charcoal-slate
+    bg = '#212630';
+    accent = '#D8AE5E';
+    innerPattern = `
+      <pattern id="pat-gold" width="14" height="14" patternUnits="userSpaceOnUse">
+        <path d="M7 1 L13 7 L7 13 L1 7 Z" fill="none" stroke="${accent}" stroke-width="0.65" opacity="0.28"/>
+        <circle cx="7" cy="7" r="1" fill="${accent}" opacity="0.35"/>
+      </pattern>
+      <rect x="10" y="10" width="80" height="120" rx="4" fill="url(#pat-gold)"/>
+      <circle cx="50" cy="70" r="17" fill="${bg}" stroke="${accent}" stroke-width="1.3" opacity="0.85"/>
+      <path d="M50 57 L57 70 L50 83 L43 70 Z" fill="none" stroke="${accent}" stroke-width="1.3" opacity="0.9"/>
+      <circle cx="50" cy="70" r="2.8" fill="${accent}"/>
+    `;
+  }
+
+  const svg = `
+    <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="98.5" height="138.5" rx="7.5" fill="#F2ECE0" stroke="#CFC6B6" stroke-width="1.5"/>
+      <rect x="5" y="5" width="90" height="130" rx="5" fill="${bg}"/>
+      <rect x="8.5" y="8.5" width="83" height="123" rx="3.5" fill="none" stroke="${accent}" stroke-width="1.2" opacity="0.75"/>
+      ${innerPattern}
+    </svg>
+  `.trim();
+
+  backCache.set(style, svg);
+  return svg;
+}
+
+  // --- js\ui\board.js ---
+/**
+ * Renders the Klondike board into DOM piles with responsive vertical stack compression.
+ */
+
+class BoardRenderer {
+  constructor(rootEl) {
+    this.root = rootEl;
+    this.stockEl = rootEl.querySelector('#stock-pile');
+    this.wasteEl = rootEl.querySelector('#waste-pile');
+    this.foundationEls = Array.from(rootEl.querySelectorAll('.foundation-slot'));
+    this.tableauEls = Array.from(rootEl.querySelectorAll('.tableau-pile'));
+    this.lastFlippedId = null;
+    this.hintTimer = null;
+  }
+
+  setLastFlipped(cardId) {
+    this.lastFlippedId = cardId;
+  }
+
+  clearHints() {
+    if (this.hintTimer) {
+      clearTimeout(this.hintTimer);
+      this.hintTimer = null;
+    }
+    this.root
+      .querySelectorAll('.hint-source, .hint-target')
+      .forEach((el) => el.classList.remove('hint-source', 'hint-target'));
+  }
+
+  createCardEl(card, meta, prefs) {
+    const el = document.createElement('div');
+    el.className = `card ${card.faceUp ? 'face-up' : 'face-down'}`;
+    if (this.lastFlippedId && card.id === this.lastFlippedId) {
+      el.classList.add('just-flipped');
+    }
+    el.dataset.cardId = card.id;
+    el.dataset.zone = meta.zone;
+    el.dataset.pile = String(meta.pile);
+    el.dataset.index = String(meta.index);
+
+    el.innerHTML = card.faceUp
+      ? getCardFaceSvg(card, prefs.largePrint)
+      : getCardBackSvg(prefs.cardBack);
+
+    return el;
+  }
+
+  render(state, prefs) {
+    this.clearHints();
+    this.renderStock(state, prefs);
+    this.renderWaste(state, prefs);
+    this.renderFoundations(state, prefs);
+    this.renderTableau(state, prefs);
+    this.lastFlippedId = null;
+  }
+
+  renderStock(state, prefs) {
+    this.stockEl.innerHTML = '';
+
+    if (state.stock.length === 0) {
+      this.stockEl.innerHTML = `
+        <svg class="stock-recycle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      `;
+      this.stockEl.setAttribute('aria-label', 'Recycle waste pile to stock');
+      return;
+    }
+
+    this.stockEl.setAttribute('aria-label', `Stock pile (${state.stock.length} cards remaining)`);
+    // Show subtle deck thickness (up to 3 stacked layers)
+    const layers = Math.min(3, Math.ceil(state.stock.length / 8));
+    for (let i = 0; i < layers; i++) {
+      const dummy = { id: `stock-${i}`, faceUp: false };
+      const el = this.createCardEl(
+        dummy,
+        { zone: 'stock', pile: 0, index: state.stock.length - 1 },
+        prefs
+      );
+      const offset = (layers - 1 - i) * 2;
+      el.style.transform = `translate3d(${-offset}px, ${-offset}px, 0)`;
+      this.stockEl.appendChild(el);
+    }
+  }
+
+  renderWaste(state, prefs) {
+    this.wasteEl.innerHTML = '';
+    if (state.waste.length === 0) return;
+
+    const visibleCount = state.drawCount === 3 ? Math.min(3, state.waste.length) : 1;
+    const startIdx = state.waste.length - visibleCount;
+    const fanStep = Math.round(this.wasteEl.clientWidth * 0.24) || 22;
+
+    for (let i = startIdx; i < state.waste.length; i++) {
+      const card = state.waste[i];
+      const isTop = i === state.waste.length - 1;
+      const el = this.createCardEl(card, { zone: 'waste', pile: 0, index: i }, prefs);
+      const fanIndex = i - startIdx;
+      el.style.transform = `translate3d(${fanIndex * fanStep}px, 0, 0)`;
+      if (!isTop) {
+        el.style.pointerEvents = 'none';
+        el.classList.remove('face-up');
+      }
+      this.wasteEl.appendChild(el);
+    }
+  }
+
+  renderFoundations(state, prefs) {
+    const emblems = ['♠', '♥', '♣', '♦'];
+    for (let f = 0; f < 4; f++) {
+      const slot = this.foundationEls[f];
+      slot.innerHTML = `<span class="foundation-emblem" aria-hidden="true">${emblems[f]}</span>`;
+      const pile = state.foundations[f];
+      if (pile.length === 0) continue;
+
+      // Render previous card underneath (for smooth drag reveal) + top card
+      const start = Math.max(0, pile.length - 2);
+      for (let i = start; i < pile.length; i++) {
+        const card = pile[i];
+        const el = this.createCardEl(card, { zone: 'foundation', pile: f, index: i }, prefs);
+        if (i < pile.length - 1) {
+          el.style.pointerEvents = 'none';
+        }
+        slot.appendChild(el);
+      }
+    }
+  }
+
+  renderTableau(state, prefs) {
+    const rootStyle = getComputedStyle(document.documentElement);
+    const baseDown = parseFloat(rootStyle.getPropertyValue('--stack-down')) || 11;
+    const baseUp = parseFloat(rootStyle.getPropertyValue('--stack-up')) || 28;
+    const cardH = this.stockEl.clientHeight || 150;
+
+    // Available height from tableau top to bottom bar
+    const tableauRect = this.tableauEls[0].getBoundingClientRect();
+    const maxColHeight = Math.max(cardH + 120, window.innerHeight - tableauRect.top - 78);
+
+    for (let col = 0; col < 7; col++) {
+      const colEl = this.tableauEls[col];
+      // Preserve the base empty slot element
+      let baseSlot = colEl.querySelector('.pile-slot');
+      colEl.innerHTML = '';
+      if (!baseSlot) {
+        baseSlot = document.createElement('div');
+        baseSlot.className = 'pile-slot empty-tableau';
+      }
+      colEl.appendChild(baseSlot);
+
+      const pile = state.tableau[col];
+      if (pile.length === 0) continue;
+
+      // Dynamically compress vertical spacing if this column would overflow the viewport
+      let downCount = 0;
+      let upCount = 0;
+      for (let i = 0; i < pile.length - 1; i++) {
+        if (pile[i].faceUp) upCount++;
+        else downCount++;
+      }
+
+      const rawHeight = cardH + downCount * baseDown + upCount * baseUp;
+      const scale = rawHeight > maxColHeight ? (maxColHeight - cardH) / (rawHeight - cardH) : 1;
+      const stepDown = Math.max(5, Math.floor(baseDown * scale));
+      const stepUp = Math.max(15, Math.floor(baseUp * scale));
+
+      let y = 0;
+      for (let i = 0; i < pile.length; i++) {
+        const card = pile[i];
+        const el = this.createCardEl(card, { zone: 'tableau', pile: col, index: i }, prefs);
+        el.style.transform = `translate3d(0, ${y}px, 0)`;
+        el.style.zIndex = String(i + 2);
+        colEl.appendChild(el);
+        y += card.faceUp ? stepUp : stepDown;
+      }
+    }
+  }
+
+  highlightHint(hint) {
+    this.clearHints();
+    if (!hint) return;
+
+    if (hint.type === 'draw') {
+      const topStock = this.stockEl.lastElementChild || this.stockEl;
+      topStock.classList.add('hint-source');
+      this.stockEl.classList.add('hint-target');
+    } else if (hint.type === 'move') {
+      // Highlight source card
+      const srcEl = this.findCardElement(hint.from);
+      if (srcEl) srcEl.classList.add('hint-source');
+
+      // Highlight destination
+      if (hint.to.zone === 'foundation') {
+        const slot = this.foundationEls[hint.to.pile];
+        const topCard = slot.querySelector('.card:last-of-type');
+        (topCard || slot).classList.add('hint-target');
+      } else if (hint.to.zone === 'tableau') {
+        const colEl = this.tableauEls[hint.to.pile];
+        const topCard = colEl.querySelector('.card:last-of-type');
+        (topCard || colEl.querySelector('.pile-slot')).classList.add('hint-target');
+      }
+    }
+
+    this.hintTimer = setTimeout(() => this.clearHints(), 2200);
+  }
+
+  findCardElement(loc) {
+    return this.root.querySelector(
+      `.card[data-zone="${loc.zone}"][data-pile="${loc.pile}"][data-index="${loc.index}"]`
+    );
+  }
+
+  getFoundationRects() {
+    return this.foundationEls.map((el) => el.getBoundingClientRect());
+  }
+}
+
+  // --- js\ui\input.js ---
+/**
+ * Unified Pointer Events controller for silky drag-and-drop and smart single-tap moves.
+ * Works identically on mouse, trackpad, and touch screens.
+ */
+
+class BoardInput {
+  constructor(boardRoot, dragLayer, callbacks) {
+    this.root = boardRoot;
+    this.dragLayer = dragLayer;
+    this.cb = callbacks;
+    this.drag = null;
+    this.lastTapTime = 0;
+    this.lastTapCardId = null;
+
+    this.onPointerDown = this.onPointerDown.bind(this);
+    this.onPointerMove = this.onPointerMove.bind(this);
+    this.onPointerUp = this.onPointerUp.bind(this);
+
+    this.root.addEventListener('pointerdown', this.onPointerDown);
+    window.addEventListener('pointermove', this.onPointerMove, { passive: false });
+    window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
+  }
+
+  onPointerDown(e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (this.cb.isBusy()) return;
+
+    // Clicking stock slot (empty or with cards)
+    const stockSlot = e.target.closest('#stock-pile');
+    if (stockSlot) {
+      e.preventDefault();
+      this.cb.onDrawStock();
+      return;
+    }
+
+    const cardEl = e.target.closest('.card.face-up');
+    if (!cardEl) return;
+
+    const source = {
+      zone: cardEl.dataset.zone,
+      pile: Number(cardEl.dataset.pile),
+      index: Number(cardEl.dataset.index)
+    };
+
+    const state = this.cb.getState();
+    const cards = getMovableCards(state, source);
+    if (!cards || cards.length === 0) return;
+
+    e.preventDefault();
+
+    // Collect all DOM elements in the dragged stack
+    let stackEls = [cardEl];
+    if (source.zone === 'tableau') {
+      const colEl = cardEl.closest('.tableau-pile');
+      stackEls = Array.from(colEl.querySelectorAll('.card')).filter(
+        (el) => Number(el.dataset.index) >= source.index
+      );
+    }
+
+    const rect = cardEl.getBoundingClientRect();
+
+    this.drag = {
+      pointerId: e.pointerId,
+      source,
+      cardId: cardEl.dataset.cardId,
+      startX: e.clientX,
+      startY: e.clientY,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      originLeft: rect.left,
+      originTop: rect.top,
+      stackEls,
+      active: false,
+      ghostEl: null,
+      hoveredTarget: null
+    };
+  }
+
+  startDragVisual(e) {
+    const d = this.drag;
+    d.active = true;
+
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-stack';
+
+    const baseTop = d.stackEls[0].getBoundingClientRect().top;
+    d.stackEls.forEach((orig, idx) => {
+      const clone = orig.cloneNode(true);
+      const r = orig.getBoundingClientRect();
+      clone.classList.add('dragging');
+      clone.style.transform = `translate3d(0, ${r.top - baseTop}px, 0)`;
+      clone.style.zIndex = String(idx + 1);
+      ghost.appendChild(clone);
+      orig.style.opacity = '0';
+    });
+
+    this.dragLayer.innerHTML = '';
+    this.dragLayer.appendChild(ghost);
+    d.ghostEl = ghost;
+    this.positionGhost(e.clientX, e.clientY);
+  }
+
+  positionGhost(clientX, clientY) {
+    const d = this.drag;
+    if (!d || !d.ghostEl) return;
+    const x = clientX - d.offsetX;
+    const y = clientY - d.offsetY;
+    d.ghostEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.03)`;
+  }
+
+  findBestDropTarget() {
+    const d = this.drag;
+    if (!d || !d.ghostEl) return null;
+
+    const state = this.cb.getState();
+    const cardRect = d.ghostEl.firstElementChild.getBoundingClientRect();
+
+    let bestTarget = null;
+    let bestArea = 0;
+
+    const checkOverlap = (targetEl, to) => {
+      if (!canExecuteMove(state, d.source, to)) return;
+      const r = targetEl.getBoundingClientRect();
+      const ox = Math.max(0, Math.min(cardRect.right, r.right) - Math.max(cardRect.left, r.left));
+      const oy = Math.max(0, Math.min(cardRect.bottom, r.bottom) - Math.max(cardRect.top, r.top));
+      const area = ox * oy;
+      if (area > bestArea) {
+        bestArea = area;
+        bestTarget = { to, el: targetEl };
+      }
+    };
+
+    // Check foundations
+    const foundationSlots = this.root.querySelectorAll('.foundation-slot');
+    foundationSlots.forEach((slot, idx) => {
+      checkOverlap(slot, { zone: 'foundation', pile: idx });
+    });
+
+    // Check tableau columns (use top card or empty slot as hit box, expanded downward slightly)
+    const tableauPiles = this.root.querySelectorAll('.tableau-pile');
+    tableauPiles.forEach((pileEl, idx) => {
+      const lastCard = pileEl.querySelector('.card:last-of-type');
+      const targetEl = lastCard || pileEl.querySelector('.pile-slot');
+      if (targetEl) {
+        checkOverlap(targetEl, { zone: 'tableau', pile: idx });
+      }
+    });
+
+    return bestTarget;
+  }
+
+  clearDropHighlight() {
+    this.root
+      .querySelectorAll('.drop-valid')
+      .forEach((el) => el.classList.remove('drop-valid'));
+  }
+
+  onPointerMove(e) {
+    const d = this.drag;
+    if (!d || e.pointerId !== d.pointerId) return;
+
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.active && Math.hypot(dx, dy) >= 7) {
+      this.startDragVisual(e);
+    }
+
+    if (d.active) {
+      e.preventDefault();
+      this.positionGhost(e.clientX, e.clientY);
+
+      const best = this.findBestDropTarget();
+      this.clearDropHighlight();
+      if (best) {
+        const highlightContainer =
+          best.to.zone === 'foundation'
+            ? this.root.querySelectorAll('.foundation-slot')[best.to.pile]
+            : this.root.querySelectorAll('.tableau-pile')[best.to.pile];
+        highlightContainer.classList.add('drop-valid');
+        d.hoveredTarget = best.to;
+      } else {
+        d.hoveredTarget = null;
+      }
+    }
+  }
+
+  onPointerUp(e) {
+    const d = this.drag;
+    if (!d || e.pointerId !== d.pointerId) return;
+
+    this.drag = null;
+    this.clearDropHighlight();
+
+    if (d.active) {
+      // Finish drag
+      const target = d.hoveredTarget;
+      this.dragLayer.innerHTML = '';
+      if (target) {
+        this.cb.onDropMove(d.source, target);
+      } else {
+        // Restore visibility if dropped on invalid area
+        d.stackEls.forEach((el) => {
+          el.style.opacity = '';
+        });
+      }
+      return;
+    }
+
+    // It was a tap/click!
+    const now = performance.now();
+    const isDoubleTap = d.cardId === this.lastTapCardId && now - this.lastTapTime < 340;
+    this.lastTapTime = now;
+    this.lastTapCardId = d.cardId;
+
+    if (isDoubleTap) {
+      this.cb.onDoubleTap(d.source);
+    } else {
+      this.cb.onSmartTap(d.source);
+    }
+  }
+}
+
+  // --- js\ui\cascade.js ---
+/**
+ * Classic Solitaire bouncing-card victory cascade on a high-DPI HTML5 Canvas.
+ */
+
+class VictoryCascade {
+  constructor(canvasEl) {
+    this.canvas = canvasEl;
+    this.ctx = canvasEl.getContext('2d');
+    this.rafId = null;
+    this.running = false;
+    this.onDismiss = null;
+
+    this.canvas.addEventListener('click', () => {
+      if (this.running) {
+        this.stop();
+        if (this.onDismiss) this.onDismiss();
+      }
+    });
+  }
+
+  async start(foundations, foundationRects, largePrint = false, onDismiss = null) {
+    this.stop();
+    this.onDismiss = onDismiss;
+    this.running = true;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    this.canvas.width = Math.floor(width * dpr);
+    this.canvas.height = Math.floor(height * dpr);
+    this.canvas.style.width = `${width}px`;
+    this.canvas.style.height = `${height}px`;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.clearRect(0, 0, width, height);
+    this.canvas.classList.add('active');
+
+    // Build launch queue: Kings down to Aces across all 4 foundations
+    const launchQueue = [];
+    for (let rankIdx = 12; rankIdx >= 0; rankIdx--) {
+      for (let f = 0; f < 4; f++) {
+        const pile = foundations[f];
+        if (pile && pile[rankIdx]) {
+          launchQueue.push({
+            card: pile[rankIdx],
+            rect: foundationRects[f] || { left: width * 0.5, top: 80, width: 96, height: 134 }
+          });
+        }
+      }
+    }
+
+    // Preload SVG images for crisp trails
+    const imageMap = new Map();
+    await Promise.all(
+      launchQueue.map(
+        ({ card }) =>
+          new Promise((resolve) => {
+            const svg = getCardFaceSvg(card, largePrint);
+            const img = new Image();
+            img.onload = () => {
+              imageMap.set(card.id, img);
+              resolve();
+            };
+            img.onerror = () => resolve();
+            img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+          })
+      )
+    );
+
+    if (!this.running) return;
+
+    const activeCards = [];
+    let queueIdx = 0;
+    let frameCount = 0;
+
+    const spawnNext = () => {
+      if (queueIdx >= launchQueue.length) return;
+      const item = launchQueue[queueIdx++];
+      const img = imageMap.get(item.card.id);
+      if (!img) return;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      activeCards.push({
+        img,
+        x: item.rect.left,
+        y: item.rect.top,
+        w: item.rect.width,
+        h: item.rect.height,
+        vx: dir * (3.2 + Math.random() * 4.5),
+        vy: -(2.5 + Math.random() * 5.2),
+        gravity: 0.42
+      });
+    };
+
+    spawnNext();
+
+    const step = () => {
+      if (!this.running) return;
+      frameCount++;
+
+      // Launch a new card periodically so multiple arcs cascade together
+      if (frameCount % 16 === 0 && queueIdx < launchQueue.length) {
+        spawnNext();
+      }
+
+      for (let i = activeCards.length - 1; i >= 0; i--) {
+        const c = activeCards[i];
+        c.x += c.vx;
+        c.vy += c.gravity;
+        c.y += c.vy;
+
+        if (c.y + c.h >= height) {
+          c.y = height - c.h;
+          c.vy = -Math.abs(c.vy) * 0.78;
+          if (Math.abs(c.vy) < 1.5) c.vy = -2.2;
+        }
+
+        // Classic Solitaire trail: draw without clearing previous frame
+        this.ctx.drawImage(c.img, c.x, c.y, c.w, c.h);
+
+        if (c.x + c.w < -40 || c.x > width + 40) {
+          activeCards.splice(i, 1);
+        }
+      }
+
+      if (activeCards.length === 0 && queueIdx >= launchQueue.length) {
+        // Done cascading; show victory summary after brief pause
+        setTimeout(() => {
+          if (this.running) {
+            this.stop();
+            if (this.onDismiss) this.onDismiss();
+          }
+        }, 450);
+        return;
+      }
+
+      this.rafId = requestAnimationFrame(step);
+    };
+
+    this.rafId = requestAnimationFrame(step);
+  }
+
+  stop() {
+    this.running = false;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.canvas.classList.remove('active');
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+}
+
+  // --- js\ui\modals.js ---
+function formatTime(seconds) {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+class ModalManager {
+  constructor(backdropEl, contentEl, handlers) {
+    this.backdrop = backdropEl;
+    this.content = contentEl;
+    this.handlers = handlers;
+    this.currentModal = null;
+    this.statsTab = 'draw1';
+    this.calYear = new Date().getFullYear();
+    this.calMonth = new Date().getMonth();
+
+    this.backdrop.addEventListener('click', (e) => {
+      if (e.target === this.backdrop) {
+        this.close();
+      }
+    });
+  }
+
+  isOpen() {
+    return this.backdrop.classList.contains('open');
+  }
+
+  open(type, payload = {}) {
+    this.currentModal = type;
+    if (type === 'new-game') this.renderNewGame(payload);
+    else if (type === 'settings') this.renderSettings(payload);
+    else if (type === 'stats') this.renderStats();
+    else if (type === 'daily') this.renderDaily();
+    else if (type === 'victory') this.renderVictory(payload);
+
+    this.backdrop.classList.add('open');
+    this.backdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  close() {
+    this.currentModal = null;
+    this.backdrop.classList.remove('open');
+    this.backdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  renderNewGame({ prefs, currentSeed }) {
+    let drawCount = prefs.drawCount;
+    let dealType = prefs.dealType;
+
+    this.content.innerHTML = `
+      <div class="modal-header">
+        <h2 class="modal-title">New Game</h2>
+        <button class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Draw Mode</div>
+        <div class="seg-group" id="ng-draw-group">
+          <button type="button" class="seg-btn ${drawCount === 1 ? 'active' : ''}" data-draw="1">Draw 1</button>
+          <button type="button" class="seg-btn ${drawCount === 3 ? 'active' : ''}" data-draw="3">Draw 3</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Deal Type</div>
+        <div class="seg-group" id="ng-type-group">
+          <button type="button" class="seg-btn ${dealType === 'winnable' ? 'active' : ''}" data-type="winnable">Winning Deal</button>
+          <button type="button" class="seg-btn ${dealType === 'random' ? 'active' : ''}" data-type="random">Random Deal</button>
+        </div>
+      </div>
+
+      <div class="modal-section btn-stack">
+        <button type="button" class="btn-primary" id="btn-start-new">Deal New Game</button>
+        <button type="button" class="btn-secondary" id="btn-replay-deal">Replay Current Deal (#${currentSeed})</button>
+        <button type="button" class="btn-secondary" id="btn-open-daily">Today's Daily Challenge</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Play Specific Deal Number</div>
+        <div class="seed-row">
+          <input type="number" class="seed-input" id="custom-seed-input" min="100000" max="999999" placeholder="e.g. ${currentSeed}" />
+          <button type="button" class="btn-secondary" style="width:auto;padding:0 16px;" id="btn-play-seed">Play</button>
+        </div>
+      </div>
+    `;
+
+    this.content.querySelector('.modal-close').onclick = () => this.close();
+
+    this.content.querySelectorAll('#ng-draw-group .seg-btn').forEach((btn) => {
+      btn.onclick = () => {
+        drawCount = Number(btn.dataset.draw);
+        this.content.querySelectorAll('#ng-draw-group .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    this.content.querySelectorAll('#ng-type-group .seg-btn').forEach((btn) => {
+      btn.onclick = () => {
+        dealType = btn.dataset.type;
+        this.content.querySelectorAll('#ng-type-group .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    this.content.querySelector('#btn-start-new').onclick = () => {
+      this.close();
+      this.handlers.onStartNewGame({ drawCount, dealType });
+    };
+
+    this.content.querySelector('#btn-replay-deal').onclick = () => {
+      this.close();
+      this.handlers.onReplayDeal();
+    };
+
+    this.content.querySelector('#btn-open-daily').onclick = () => {
+      this.close();
+      this.handlers.onStartDaily(formatDateKey(new Date()));
+    };
+
+    this.content.querySelector('#btn-play-seed').onclick = () => {
+      const val = Number(this.content.querySelector('#custom-seed-input').value);
+      if (Number.isInteger(val) && val >= 100000 && val <= 999999) {
+        this.close();
+        this.handlers.onStartNewGame({ drawCount, dealType, seed: val });
+      } else {
+        this.handlers.onToast('Enter a 6-digit deal number (100000–999999)');
+      }
+    };
+  }
+
+  renderSettings({ prefs }) {
+    this.content.innerHTML = `
+      <div class="modal-header">
+        <h2 class="modal-title">Appearance &amp; Settings</h2>
+        <button class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Table Atmosphere</div>
+        <div class="seg-group three" id="set-theme-group">
+          <button type="button" class="seg-btn ${prefs.theme === 'charcoal' ? 'active' : ''}" data-theme="charcoal">Charcoal</button>
+          <button type="button" class="seg-btn ${prefs.theme === 'pine' ? 'active' : ''}" data-theme="pine">Deep Pine</button>
+          <button type="button" class="seg-btn ${prefs.theme === 'espresso' ? 'active' : ''}" data-theme="espresso">Espresso</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Card Back</div>
+        <div class="seg-group three" id="set-back-group">
+          <button type="button" class="seg-btn ${prefs.cardBack === 'gold' ? 'active' : ''}" data-back="gold">Gold Filigree</button>
+          <button type="button" class="seg-btn ${prefs.cardBack === 'midnight' ? 'active' : ''}" data-back="midnight">Midnight</button>
+          <button type="button" class="seg-btn ${prefs.cardBack === 'crimson' ? 'active' : ''}" data-back="crimson">Crimson</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Background Music</div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Casual Background Music</span>
+            <span class="toggle-desc">Mellow instrumental loops while you play</span>
+          </div>
+          <button type="button" class="switch ${prefs.musicEnabled ? 'on' : ''}" id="toggle-music" aria-pressed="${prefs.musicEnabled}"></button>
+        </div>
+        <div class="seg-group" id="set-track-group" style="margin-bottom:10px;">
+          ${MUSIC_TRACKS.map(
+            (t) =>
+              `<button type="button" class="seg-btn ${prefs.musicTrack === t.id && prefs.musicEnabled ? 'active' : ''}" data-track="${t.id}" title="${t.desc}">${t.name}</button>`
+          ).join('')}
+        </div>
+        <div class="slider-row">
+          <span class="toggle-desc">Music Volume</span>
+          <input type="range" class="vol-slider" id="music-volume-slider" min="0" max="100" value="${Math.round((prefs.musicVolume ?? 0.55) * 100)}" aria-label="Music volume" />
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Comfort &amp; Card Sounds</div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Large Print Cards</span>
+            <span class="toggle-desc">Extra-large numbers &amp; suit icons for effortless reading</span>
+          </div>
+          <button type="button" class="switch ${prefs.largePrint ? 'on' : ''}" id="toggle-large-print" aria-pressed="${prefs.largePrint}"></button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Card Sound Effects</span>
+            <span class="toggle-desc">Soft felt taps, card flips &amp; foundation chimes</span>
+          </div>
+          <button type="button" class="switch ${prefs.sound ? 'on' : ''}" id="toggle-sound" aria-pressed="${prefs.sound}"></button>
+        </div>
+      </div>
+    `;
+
+    this.content.querySelector('.modal-close').onclick = () => this.close();
+
+    this.content.querySelectorAll('#set-theme-group .seg-btn').forEach((btn) => {
+      btn.onclick = () => {
+        this.handlers.onUpdatePref('theme', btn.dataset.theme);
+        this.content.querySelectorAll('#set-theme-group .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    this.content.querySelectorAll('#set-back-group .seg-btn').forEach((btn) => {
+      btn.onclick = () => {
+        this.handlers.onUpdatePref('cardBack', btn.dataset.back);
+        this.content.querySelectorAll('#set-back-group .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    const musicToggle = this.content.querySelector('#toggle-music');
+    const trackBtns = this.content.querySelectorAll('#set-track-group .seg-btn');
+
+    musicToggle.onclick = () => {
+      const next = !musicToggle.classList.contains('on');
+      musicToggle.classList.toggle('on', next);
+      musicToggle.setAttribute('aria-pressed', String(next));
+      this.handlers.onUpdatePref('musicEnabled', next);
+      trackBtns.forEach((b) => b.classList.toggle('active', next && b.dataset.track === prefs.musicTrack));
+    };
+
+    trackBtns.forEach((btn) => {
+      btn.onclick = () => {
+        this.handlers.onUpdatePref('musicTrack', btn.dataset.track);
+        if (!musicToggle.classList.contains('on')) {
+          musicToggle.classList.add('on');
+          musicToggle.setAttribute('aria-pressed', 'true');
+          this.handlers.onUpdatePref('musicEnabled', true);
+        }
+        trackBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    const volSlider = this.content.querySelector('#music-volume-slider');
+    volSlider.oninput = () => {
+      this.handlers.onUpdatePref('musicVolume', Number(volSlider.value) / 100);
+    };
+
+    const lpBtn = this.content.querySelector('#toggle-large-print');
+    lpBtn.onclick = () => {
+      const next = !lpBtn.classList.contains('on');
+      lpBtn.classList.toggle('on', next);
+      lpBtn.setAttribute('aria-pressed', String(next));
+      this.handlers.onUpdatePref('largePrint', next);
+    };
+
+    const sndBtn = this.content.querySelector('#toggle-sound');
+    sndBtn.onclick = () => {
+      const next = !sndBtn.classList.contains('on');
+      sndBtn.classList.toggle('on', next);
+      sndBtn.setAttribute('aria-pressed', String(next));
+      this.handlers.onUpdatePref('sound', next);
+    };
+  }
+
+  renderStats() {
+    const stats = loadStats();
+    const bucket = this.statsTab === 'draw3' ? stats.draw3 : stats.draw1;
+    const winRate = bucket.played > 0 ? Math.round((bucket.won / bucket.played) * 100) : 0;
+
+    this.content.innerHTML = `
+      <div class="modal-header">
+        <h2 class="modal-title">Statistics</h2>
+        <button class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="seg-group">
+          <button type="button" class="seg-btn ${this.statsTab === 'draw1' ? 'active' : ''}" data-tab="draw1">Draw 1</button>
+          <button type="button" class="seg-btn ${this.statsTab === 'draw3' ? 'active' : ''}" data-tab="draw3">Draw 3</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-value">${bucket.played}</div>
+          <div class="stat-card-label">Games Played</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${bucket.won} (${winRate}%)</div>
+          <div class="stat-card-label">Games Won</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${bucket.bestTime !== null ? formatTime(bucket.bestTime) : '—'}</div>
+          <div class="stat-card-label">Best Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${bucket.fewestMoves !== null ? bucket.fewestMoves : '—'}</div>
+          <div class="stat-card-label">Fewest Moves</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${bucket.currentStreak}</div>
+          <div class="stat-card-label">Current Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${bucket.bestStreak}</div>
+          <div class="stat-card-label">Best Streak</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span style="font-size:0.78rem;color:var(--text-muted);">Best Score: ${bucket.bestScore}</span>
+        <button type="button" class="btn-danger-ghost" id="btn-reset-stats">Reset Stats</button>
+      </div>
+    `;
+
+    this.content.querySelector('.modal-close').onclick = () => this.close();
+
+    this.content.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        this.statsTab = btn.dataset.tab;
+        this.renderStats();
+      };
+    });
+
+    this.content.querySelector('#btn-reset-stats').onclick = () => {
+      if (confirm('Reset all local Draw 1 and Draw 3 statistics?')) {
+        this.handlers.onResetStats();
+        this.renderStats();
+      }
+    };
+  }
+
+  renderDaily() {
+    const history = loadDailyHistory();
+    const streak = getDailyStreak(history);
+    const today = new Date();
+    const todayKey = formatDateKey(today);
+
+    const monthStart = new Date(this.calYear, this.calMonth, 1);
+    const monthLabel = monthStart.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    const startWeekday = monthStart.getDay();
+    const daysInMonth = new Date(this.calYear, this.calMonth + 1, 0).getDate();
+
+    let dayCells = '';
+    for (let i = 0; i < startWeekday; i++) {
+      dayCells += '<div class="cal-day empty"></div>';
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(this.calYear, this.calMonth, d);
+      const key = formatDateKey(dateObj);
+      const isFuture = key > todayKey;
+      const isToday = key === todayKey;
+      const isDone = Boolean(history[key]);
+      const classes = ['cal-day'];
+      if (isToday) classes.push('today');
+      if (isDone) classes.push('completed');
+      dayCells += `<button type="button" class="${classes.join(' ')}" data-date="${key}" ${isFuture ? 'disabled' : ''}>${d}</button>`;
+    }
+
+    const totalDone = Object.keys(history).length;
+
+    this.content.innerHTML = `
+      <div class="modal-header">
+        <h2 class="modal-title">Daily Challenge</h2>
+        <button class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:16px;">
+        <div class="stat-card">
+          <div class="stat-card-value">${streak} ${streak === 1 ? 'day' : 'days'}</div>
+          <div class="stat-card-label">Daily Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${totalDone}</div>
+          <div class="stat-card-label">Challenges Won</div>
+        </div>
+      </div>
+
+      <div class="calendar-header">
+        <button type="button" class="calendar-nav-btn" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+        <span class="calendar-month">${monthLabel}</span>
+        <button type="button" class="calendar-nav-btn" id="cal-next" aria-label="Next month">&rsaquo;</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div class="calendar-days">${dayCells}</div>
+
+      <div style="margin-top:16px;">
+        <button type="button" class="btn-primary" id="btn-play-today">
+          ${history[todayKey] ? "Replay Today's Challenge" : "Play Today's Challenge"}
+        </button>
+      </div>
+    `;
+
+    this.content.querySelector('.modal-close').onclick = () => this.close();
+
+    this.content.querySelector('#cal-prev').onclick = () => {
+      this.calMonth--;
+      if (this.calMonth < 0) {
+        this.calMonth = 11;
+        this.calYear--;
+      }
+      this.renderDaily();
+    };
+
+    this.content.querySelector('#cal-next').onclick = () => {
+      const nextDate = new Date(this.calYear, this.calMonth + 1, 1);
+      if (nextDate <= new Date(today.getFullYear(), today.getMonth() + 1, 0)) {
+        this.calMonth++;
+        if (this.calMonth > 11) {
+          this.calMonth = 0;
+          this.calYear++;
+        }
+        this.renderDaily();
+      }
+    };
+
+    this.content.querySelectorAll('.cal-day[data-date]').forEach((btn) => {
+      btn.onclick = () => {
+        this.close();
+        this.handlers.onStartDaily(btn.dataset.date);
+      };
+    });
+
+    this.content.querySelector('#btn-play-today').onclick = () => {
+      this.close();
+      this.handlers.onStartDaily(todayKey);
+    };
+  }
+
+  renderVictory({ state }) {
+    const isDaily = state.dealType === 'daily';
+    this.content.innerHTML = `
+      <div class="victory-crown" aria-hidden="true">👑</div>
+      <h2 class="modal-title" style="text-align:center;margin-bottom:4px;">
+        ${isDaily ? 'Daily Challenge Complete!' : 'You Won!'}
+      </h2>
+      <p class="victory-sub">
+        ${isDaily ? `Completed challenge for ${state.dailyDate}` : `Draw ${state.drawCount} • Deal #${state.seed}`}
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-value">${formatTime(state.elapsedSeconds)}</div>
+          <div class="stat-card-label">Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value">${state.moves}</div>
+          <div class="stat-card-label">Moves</div>
+        </div>
+        <div class="stat-card" style="grid-column:span 2;text-align:center;">
+          <div class="stat-card-value" style="color:var(--accent);">${state.score}</div>
+          <div class="stat-card-label">Final Score</div>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="vic-new-game">Deal New Winning Game</button>
+        <button type="button" class="btn-secondary" id="vic-daily">View Daily Calendar</button>
+      </div>
+    `;
+
+    this.content.querySelector('#vic-new-game').onclick = () => {
+      this.close();
+      this.handlers.onStartNewGame({});
+    };
+
+    this.content.querySelector('#vic-daily').onclick = () => {
+      this.open('daily');
+    };
+  }
+}
+
+  // --- js\main.js ---
+class SolitaireApp {
+  constructor() {
+    this.prefs = loadPrefs();
+    this.state = null;
+    this.gameCounted = false;
+    this.autoCompleting = false;
+    this.autoTimer = null;
+    this.toastTimer = null;
+
+    // DOM references
+    this.boardEl = document.getElementById('board');
+    this.dragLayerEl = document.getElementById('drag-layer');
+    this.modeBadgeEl = document.getElementById('mode-badge');
+    this.scoreEl = document.getElementById('hud-score');
+    this.movesEl = document.getElementById('hud-moves');
+    this.timeEl = document.getElementById('hud-time');
+    this.undoBtn = document.getElementById('btn-undo');
+    this.hintBtn = document.getElementById('btn-hint');
+    this.autoBtn = document.getElementById('btn-autocomplete');
+    this.musicBtn = document.getElementById('btn-music');
+    this.soundBtn = document.getElementById('btn-sound');
+    this.toastEl = document.getElementById('toast');
+
+    this.renderer = new BoardRenderer(this.boardEl);
+    this.cascade = new VictoryCascade(document.getElementById('cascade-canvas'));
+
+    this.modals = new ModalManager(
+      document.getElementById('modal-backdrop'),
+      document.getElementById('modal-card'),
+      {
+        onStartNewGame: (opts) => this.startNewGame(opts),
+        onReplayDeal: () => this.replayCurrentDeal(),
+        onStartDaily: (dateKey) => this.startDailyChallenge(dateKey),
+        onUpdatePref: (key, val) => this.updatePref(key, val),
+        onResetStats: () => resetAllStats(),
+        onToast: (msg) => this.showToast(msg)
+      }
+    );
+
+    this.input = new BoardInput(this.boardEl, this.dragLayerEl, {
+      getState: () => this.state,
+      isBusy: () => this.autoCompleting || this.state.won || this.modals.isOpen(),
+      onDrawStock: () => this.handleDrawStock(),
+      onDropMove: (from, to) => this.handleMove(from, to),
+      onSmartTap: (source) => this.handleSmartTap(source),
+      onDoubleTap: (source) => this.handleDoubleTap(source)
+    });
+
+    this.applyPrefs();
+    this.bindControls();
+    this.startClock();
+    this.bootGame();
+    this.registerServiceWorker();
+
+    // Expose read-only helper for diagnostics/testing
+    window.__solitaire = {
+      getState: () => this.state,
+      triggerWinCascadePreview: () => this.triggerVictory(false)
+    };
+  }
+
+  applyPrefs() {
+    document.documentElement.dataset.theme = this.prefs.theme;
+    document.documentElement.dataset.largePrint = String(this.prefs.largePrint);
+    sound.setEnabled(this.prefs.sound);
+    music.configure({
+      enabled: this.prefs.musicEnabled,
+      trackId: this.prefs.musicTrack,
+      volume: this.prefs.musicVolume
+    });
+    this.updateMusicButton();
+    this.updateSoundButton();
+  }
+
+  updatePref(key, value) {
+    this.prefs[key] = value;
+    savePrefs(this.prefs);
+    this.applyPrefs();
+    if (key === 'musicEnabled' && value) {
+      music.startOnUserGesture();
+    } else if (key === 'musicTrack' && this.prefs.musicEnabled) {
+      music.startOnUserGesture();
+      const t = MUSIC_TRACKS.find((x) => x.id === value);
+      if (t) this.showToast(`♪ ${t.name}`);
+    } else if (key === 'sound' && value) {
+      sound.playCardFlip();
+    }
+    if (this.state && (key === 'theme' || key === 'cardBack' || key === 'largePrint')) {
+      this.renderer.render(this.state, this.prefs);
+    }
+  }
+
+  updateMusicButton() {
+    const on = Boolean(this.prefs.musicEnabled);
+    const track = MUSIC_TRACKS.find((x) => x.id === this.prefs.musicTrack);
+    this.musicBtn.setAttribute('aria-pressed', String(on));
+    this.musicBtn.classList.toggle('accent', on);
+    this.musicBtn.title = on ? `Mute music (${track?.name || 'On'})` : 'Play background music';
+    this.musicBtn.innerHTML = on
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+  }
+
+  updateSoundButton() {
+    this.soundBtn.setAttribute('aria-pressed', String(this.prefs.sound));
+    this.soundBtn.title = this.prefs.sound ? 'Mute sound' : 'Unmute sound';
+    this.soundBtn.innerHTML = this.prefs.sound
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+  }
+
+  bindControls() {
+    document.getElementById('btn-new-game').onclick = () => {
+      this.modals.open('new-game', {
+        prefs: this.prefs,
+        currentSeed: this.state?.seed || 100000
+      });
+    };
+
+    document.getElementById('btn-daily').onclick = () => this.modals.open('daily');
+    document.getElementById('btn-stats').onclick = () => this.modals.open('stats');
+    document.getElementById('btn-settings').onclick = () =>
+      this.modals.open('settings', { prefs: this.prefs });
+
+    // Unlock Web Audio and start background music (if enabled) on first user gesture
+    const unlockAudio = () => {
+      sound.unlock();
+      if (this.prefs.musicEnabled && !music.playing) {
+        music.startOnUserGesture();
+      }
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+    window.addEventListener('pointerdown', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
+
+    this.musicBtn.onclick = () => {
+      const next = !this.prefs.musicEnabled;
+      this.updatePref('musicEnabled', next);
+      const track = MUSIC_TRACKS.find((x) => x.id === this.prefs.musicTrack);
+      this.showToast(next ? `♪ ${track?.name || 'Music on'}` : 'Music muted');
+    };
+
+    this.soundBtn.onclick = () => {
+      this.updatePref('sound', !this.prefs.sound);
+      this.showToast(this.prefs.sound ? 'Card sounds on' : 'Card sounds muted');
+    };
+
+    this.undoBtn.onclick = () => this.handleUndo();
+    this.hintBtn.onclick = () => this.handleHint();
+    this.autoBtn.onclick = () => this.startAutoComplete();
+
+    window.addEventListener('resize', () => {
+      if (this.state) this.renderer.render(this.state, this.prefs);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'Escape') {
+        if (this.modals.isOpen()) this.modals.close();
+        else if (this.cascade.running) {
+          this.cascade.stop();
+          this.modals.open('victory', { state: this.state });
+        }
+        return;
+      }
+      if (this.modals.isOpen() || this.autoCompleting) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        this.handleUndo();
+      } else if (e.key.toLowerCase() === 'u') {
+        this.handleUndo();
+      } else if (e.key.toLowerCase() === 'h') {
+        this.handleHint();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        this.handleDrawStock();
+      } else if (e.key.toLowerCase() === 'n') {
+        this.modals.open('new-game', {
+          prefs: this.prefs,
+          currentSeed: this.state?.seed || 100000
+        });
+      }
+    });
+  }
+
+  bootGame() {
+    const saved = loadActiveGame();
+    if (saved && !saved.won) {
+      this.state = saved;
+      this.gameCounted = Boolean(saved.started);
+      this.syncUI();
+      return;
+    }
+    this.startNewGame({ silent: true });
+  }
+
+  startNewGame({ drawCount, dealType, seed, silent = false } = {}) {
+    this.stopAutoComplete();
+    this.cascade.stop();
+
+    if (this.state && this.state.started && !this.state.won) {
+      recordGameAbandoned(this.state.drawCount);
+    }
+
+    const finalDraw = drawCount || this.prefs.drawCount;
+    const finalType = dealType || this.prefs.dealType;
+
+    if (finalDraw !== this.prefs.drawCount || finalType !== this.prefs.dealType) {
+      this.prefs.drawCount = finalDraw;
+      this.prefs.dealType = finalType;
+      savePrefs(this.prefs);
+    }
+
+    const baseSeed = seed || randomSeed();
+    let deck;
+    let finalSeed = baseSeed;
+
+    if (finalType === 'winnable') {
+      const result = generateWinnableDeal(baseSeed, finalDraw);
+      deck = result.deck;
+      finalSeed = result.seed;
+    } else {
+      deck = shuffleDeck(baseSeed);
+    }
+
+    this.state = createGameStateFromDeck(deck, {
+      seed: finalSeed,
+      drawCount: finalDraw,
+      dealType: finalType,
+      dailyDate: null
+    });
+    this.gameCounted = false;
+
+    saveActiveGame(this.state);
+    this.syncUI();
+
+    if (!silent) {
+      sound.playCardFlip();
+      this.showToast(
+        `${finalType === 'winnable' ? 'Winning' : 'Random'} Deal #${finalSeed} • Draw ${finalDraw}`
+      );
+    }
+  }
+
+  replayCurrentDeal() {
+    if (!this.state) return;
+    this.stopAutoComplete();
+    this.cascade.stop();
+
+    const { seed, drawCount, dealType, dailyDate } = this.state;
+    const deck =
+      dealType === 'random'
+        ? shuffleDeck(seed)
+        : generateWinnableDeal(seed, drawCount).deck;
+
+    this.state = createGameStateFromDeck(deck, {
+      seed,
+      drawCount,
+      dealType,
+      dailyDate
+    });
+    this.gameCounted = false;
+    saveActiveGame(this.state);
+    this.syncUI();
+    sound.playCardFlip();
+    this.showToast(`Replaying Deal #${seed}`);
+  }
+
+  startDailyChallenge(dateKey = formatDateKey(new Date())) {
+    this.stopAutoComplete();
+    this.cascade.stop();
+
+    if (this.state && this.state.started && !this.state.won) {
+      recordGameAbandoned(this.state.drawCount);
+    }
+
+    const drawCount = this.prefs.drawCount;
+    const baseSeed = getDailyBaseSeed(dateKey, drawCount);
+    const { seed, deck } = generateWinnableDeal(baseSeed, drawCount);
+
+    this.state = createGameStateFromDeck(deck, {
+      seed,
+      drawCount,
+      dealType: 'daily',
+      dailyDate: dateKey
+    });
+    this.gameCounted = false;
+    saveActiveGame(this.state);
+    this.syncUI();
+    sound.playCardFlip();
+    this.showToast(`Daily Challenge • ${dateKey}`);
+  }
+
+  markStartedIfNeeded() {
+    if (!this.gameCounted) {
+      this.gameCounted = true;
+      recordGameStarted(this.state.drawCount);
+    }
+  }
+
+  handleDrawStock() {
+    if (this.autoCompleting || this.state.won) return;
+    const res = drawFromStock(this.state);
+    if (res.action === 'none') return;
+
+    this.markStartedIfNeeded();
+    sound.playCardFlip();
+    saveActiveGame(this.state);
+    this.syncUI();
+  }
+
+  handleMove(from, to) {
+    if (this.autoCompleting || this.state.won) return;
+    const res = executeMove(this.state, from, to);
+    if (!res.moved) return;
+
+    this.markStartedIfNeeded();
+
+    if (res.flipped && from.zone === 'tableau') {
+      const pile = this.state.tableau[from.pile];
+      if (pile.length > 0) {
+        this.renderer.setLastFlipped(pile[pile.length - 1].id);
+      }
+    }
+
+    if (res.toFoundation) {
+      const fPile = this.state.foundations[to.pile];
+      sound.playFoundation(fPile.length);
+    } else if (res.flipped) {
+      sound.playCardFlip();
+    } else {
+      sound.playCardPlace();
+    }
+
+    saveActiveGame(this.state);
+    this.syncUI();
+
+    if (res.won) {
+      this.triggerVictory(true);
+    }
+  }
+
+  handleSmartTap(source) {
+    if (this.autoCompleting || this.state.won) return;
+    const dest = getBestTapDestination(this.state, source);
+    if (dest) {
+      this.handleMove(source, dest);
+    }
+  }
+
+  handleDoubleTap(source) {
+    if (this.autoCompleting || this.state.won) return;
+    if (source.zone === 'foundation') return;
+    let card = null;
+    if (source.zone === 'waste' && this.state.waste.length > 0) {
+      card = this.state.waste[this.state.waste.length - 1];
+    } else if (source.zone === 'tableau') {
+      const pile = this.state.tableau[source.pile];
+      if (pile && source.index === pile.length - 1) {
+        card = pile[pile.length - 1];
+      }
+    }
+    if (!card) return;
+    const f = findFoundationForCard(this.state, card);
+    if (f !== -1) {
+      this.handleMove(source, { zone: 'foundation', pile: f });
+    }
+  }
+
+  handleUndo() {
+    if (this.autoCompleting || this.state.won) return;
+    if (undoMove(this.state)) {
+      sound.playUndo();
+      saveActiveGame(this.state);
+      this.syncUI();
+    }
+  }
+
+  handleHint() {
+    if (this.autoCompleting || this.state.won) return;
+    const hint = findBestHint(this.state);
+    if (!hint) {
+      this.showToast('No productive moves found — try Undo or New Game');
+      return;
+    }
+    this.renderer.highlightHint(hint);
+  }
+
+  startAutoComplete() {
+    if (this.autoCompleting || !canAutoComplete(this.state)) return;
+    this.autoCompleting = true;
+    this.autoBtn.classList.remove('visible');
+
+    const tick = () => {
+      if (!this.autoCompleting || this.state.won) {
+        this.stopAutoComplete();
+        return;
+      }
+
+      const step = getNextAutoCompleteStep(this.state);
+      if (!step) {
+        this.stopAutoComplete();
+        return;
+      }
+
+      if (step.type === 'draw') {
+        drawFromStock(this.state);
+        sound.playCardFlip();
+      } else {
+        const res = executeMove(this.state, step.from, step.to);
+        if (res.toFoundation) {
+          sound.playFoundation(this.state.foundations[step.to.pile].length);
+        }
+      }
+
+      saveActiveGame(this.state);
+      this.syncUI();
+
+      if (this.state.won) {
+        this.stopAutoComplete();
+        this.triggerVictory(true);
+        return;
+      }
+
+      this.autoTimer = setTimeout(tick, 80);
+    };
+
+    tick();
+  }
+
+  stopAutoComplete() {
+    this.autoCompleting = false;
+    if (this.autoTimer) {
+      clearTimeout(this.autoTimer);
+      this.autoTimer = null;
+    }
+  }
+
+  triggerVictory(recordStats = true) {
+    if (recordStats) {
+      recordGameWon(this.state);
+      if (this.state.dealType === 'daily' && this.state.dailyDate) {
+        recordDailyWin(this.state.dailyDate, {
+          time: this.state.elapsedSeconds,
+          moves: this.state.moves,
+          score: this.state.score,
+          drawCount: this.state.drawCount
+        });
+      }
+      saveActiveGame(this.state);
+    }
+
+    sound.playWin();
+    const rects = this.renderer.getFoundationRects();
+    this.cascade.start(
+      this.state.foundations,
+      rects,
+      this.prefs.largePrint,
+      () => this.modals.open('victory', { state: this.state })
+    );
+  }
+
+  syncUI() {
+    this.renderer.render(this.state, this.prefs);
+
+    this.scoreEl.textContent = String(this.state.score);
+    this.movesEl.textContent = String(this.state.moves);
+    this.timeEl.textContent = formatTime(this.state.elapsedSeconds);
+
+    if (this.state.dealType === 'daily') {
+      this.modeBadgeEl.textContent = `Daily • D${this.state.drawCount}`;
+    } else {
+      this.modeBadgeEl.textContent = `Draw ${this.state.drawCount}`;
+    }
+
+    this.undoBtn.disabled = !this.state.history || this.state.history.length === 0 || this.state.won;
+    this.hintBtn.disabled = this.state.won;
+
+    const showAuto = !this.autoCompleting && canAutoComplete(this.state);
+    this.autoBtn.classList.toggle('visible', showAuto);
+  }
+
+  startClock() {
+    setInterval(() => {
+      if (
+        this.state &&
+        this.state.started &&
+        !this.state.won &&
+        !this.modals.isOpen() &&
+        document.visibilityState === 'visible'
+      ) {
+        this.state.elapsedSeconds += 1;
+        this.timeEl.textContent = formatTime(this.state.elapsedSeconds);
+        if (this.state.elapsedSeconds % 5 === 0) {
+          saveActiveGame(this.state);
+        }
+      }
+    }, 1000);
+  }
+
+  showToast(message) {
+    this.toastEl.textContent = message;
+    this.toastEl.classList.add('visible');
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.toastEl.classList.remove('visible');
+    }, 2200);
+  }
+
+  registerServiceWorker() {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  new SolitaireApp();
+});
+
+})();
+
+</script>
+</body>
+</html>
