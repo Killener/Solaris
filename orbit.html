@@ -1557,53 +1557,54 @@
       return out;
     }
 
-    // Track 1: Solid 3D Skyway Hyperloop (Upper-Right Entry -> Back Arch -> Left Inlane)
+    // Track 1: Clear-Acrylic 3D Skyway Hyperloop (Upper-Right Entry -> High Back Arch -> Far-Left Corridor -> Left Inlane)
+    // Routed cleanly BEHIND O-R-B-I-T lanes & OUTSIDE Drop Targets so 100% of upper board stays unobstructed!
     const SKYWAY_PTS = buildSplineTrack([
       { x: 332, y: 358, z: 3 },
-      { x: 348, y: 252, z: 22 },
-      { x: 332, y: 158, z: 34 },
-      { x: 236, y: 122, z: 38 },
-      { x: 124, y: 152, z: 36 },
-      { x: 64,  y: 238, z: 31 },
-      { x: 56,  y: 386, z: 26 },
-      { x: 64,  y: 536, z: 20 },
+      { x: 374, y: 266, z: 20 },
+      { x: 356, y: 132, z: 32 },
+      { x: 238, y: 96,  z: 36 },
+      { x: 116, y: 124, z: 34 },
+      { x: 38,  y: 222, z: 30 },
+      { x: 32,  y: 386, z: 25 },
+      { x: 34,  y: 548, z: 18 },
       { x: 70,  y: 638, z: 3 }
     ], 10);
     const SKYWAY_ENTRY = { x: 332, y: 358, r: 22 };
 
-    // Track 2: Solid 3D Nova Corkscrew Loop (Upper-Left Entry -> True Circular 360° Loop + Power-Up -> Right Inlane!)
+    // Track 2: Clear-Acrylic 3D Nova 360° Loop + Power-Up (Mid-Left Entry -> Open-Air 360° Loop -> Mid-Bridge -> Far-Right Corridor -> Right Inlane)
+    // Positioned cleanly BELOW bumpers & Wormhole and ABOVE Rank Emblem so ALL upper lights remain 100% visible!
     const LOOP_PTS = (() => {
-      const cx = 172, cy = 248, rx = 46, ry = 46;
+      const cx = 136, cy = 416, rx = 34, ry = 34;
       const ctrl = [
-        { x: 108, y: 358, z: 3 },
-        { x: 118, y: 302, z: 16 }
+        { x: 96,  y: 472, z: 3 },
+        { x: 98,  y: 438, z: 14 }
       ];
-      // 15 evenly-spaced true circular points covering 435° (full 360° loop + smooth tangent exit to right)
+      // 15 evenly-spaced true circular points covering 435° (smooth 360° loop + tangent exit right)
       const loopSteps = 15;
-      const startA = Math.PI;          // 180° (left side, heading straight UP)
-      const endA = Math.PI * 3.42;     // 615° (exits cleanly tangent at top heading right)
+      const startA = Math.PI;          // 180° (left side, heading UP)
+      const endA = Math.PI * 3.42;     // 615° (exits smoothly tangent heading right)
       for (let i = 0; i <= loopSteps; i++) {
         const u = i / loopSteps;
         const a = startA + (endA - startA) * u;
-        // Smooth helical height: rises to 50 at apex, stays elevated as it crosses over entry
-        const z = 25 + 22 * Math.sin(u * Math.PI * 0.85) + 6 * u;
+        const z = 22 + 22 * Math.sin(u * Math.PI * 0.85) + 5 * u;
         ctrl.push({
           x: cx + Math.cos(a) * rx,
           y: cy + Math.sin(a) * ry,
           z
         });
       }
-      // Smooth return bridge across upper-right and down into Right Inlane
+      // Clean horizontal bridge between bottom bumper (y=334) and Rank Emblem (y=548), then far-right corridor outside Mission Targets!
       ctrl.push(
-        { x: 266, y: 204, z: 38 },
-        { x: 358, y: 254, z: 31 },
-        { x: 384, y: 390, z: 25 },
-        { x: 376, y: 536, z: 19 },
+        { x: 244, y: 406, z: 36 },
+        { x: 354, y: 416, z: 30 },
+        { x: 406, y: 476, z: 24 },
+        { x: 406, y: 562, z: 17 },
         { x: 370, y: 638, z: 3 }
       );
       return buildSplineTrack(ctrl, 6);
     })();
-    const LOOP_ENTRY = { x: 108, y: 358, r: 22 };
+    const LOOP_ENTRY = { x: 96, y: 472, r: 24 };
     const LOOP_POWERUP_IDX = 30; // Exact top apex of the circular 360° loop
 
     const POWERUP_DEFS = [
@@ -3227,10 +3228,11 @@
       }
 
       // Center Rank Chevron Emblem & Mission Arrows (flush on playfield z = 0)
+      drawPlayfieldDecals(t);
       drawRankEmblem(t, nowSec);
       drawMissionArrows(t, nowSec);
 
-      // Top O-R-B-I-T Rollover LEDs (flush on playfield z = 0)
+      // Top O-R-B-I-T Rollover LEDs with luminous deck light-pools (flush on playfield z = 0)
       const letters = ['O', 'R', 'B', 'I', 'T'];
       for (let i = 0; i < 5; i++) {
         const lx = ROLLOVER_X[i];
@@ -3239,19 +3241,30 @@
         const isSkill = skillShotTimer > 0 && i === skillShotLane;
         const pulse = isSkill ? 0.5 + 0.5 * Math.sin(nowSec * 12) : 0;
 
-        const p = drawProjCircle(lx, ly, 12, 0);
+        if (lit || isSkill) {
+          const gp = proj(lx, ly, 0);
+          const rg = ctx.createRadialGradient(gp.x, gp.y, 2, gp.x, gp.y, 24 * gp.s);
+          rg.addColorStop(0, lit ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 191, 36, 0.48)');
+          rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(gp.x, gp.y, 24 * gp.s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const p = drawProjCircle(lx, ly, 12.5, 0);
         ctx.fillStyle = lit
           ? t.accent
-          : (isSkill ? `rgba(251, 191, 36, ${0.35 + pulse * 0.55})` : 'rgba(255, 255, 255, 0.06)');
+          : (isSkill ? `rgba(251, 191, 36, ${0.35 + pulse * 0.55})` : 'rgba(255, 255, 255, 0.08)');
         ctx.fill();
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = lit ? '#ffffff' : (isSkill ? t.gold : 'rgba(255, 255, 255, 0.22)');
+        ctx.lineWidth = lit ? 2 : 1.4;
+        ctx.strokeStyle = lit ? '#ffffff' : (isSkill ? t.gold : 'rgba(255, 255, 255, 0.25)');
         ctx.stroke();
 
         ctx.font = `800 ${Math.round(12 * p.s)}px ui-monospace, Consolas, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = lit || isSkill ? '#080c1a' : '#94a3b8';
+        ctx.fillStyle = lit || isSkill ? '#080c1a' : '#cbd5e1';
         ctx.fillText(letters[i], p.x, p.y + 0.5);
       }
 
@@ -3438,48 +3451,94 @@
       }
     }
 
+    function drawPlayfieldDecals(t) {
+      ctx.save();
+      // Subtle painted bumper zone sunburst ring
+      const bp = proj(220, 290, 0);
+      const bSun = ctx.createRadialGradient(bp.x, bp.y, 12, bp.x, bp.y, 95 * bp.s);
+      bSun.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+      bSun.addColorStop(0.6, 'rgba(244, 114, 182, 0.06)');
+      bSun.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bSun;
+      ctx.beginPath();
+      ctx.ellipse(bp.x, bp.y, 95 * bp.s, 82 * bp.sy, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Painted sci-fi deck labels for instant visual orientation
+      const labels = [
+        { x: 304, y: 344, text: 'SKYWAY', color: t.accent },
+        { x: 100, y: 500, text: 'NOVA LOOP', color: t.gold },
+        { x: 88,  y: 546, text: 'SHIELDS', color: t.emerald },
+        { x: 350, y: 546, text: 'MISSIONS', color: t.gold }
+      ];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      labels.forEach((lb) => {
+        const lp = proj(lb.x, lb.y, 0);
+        ctx.font = `800 ${Math.round(7.5 * lp.s)}px ui-monospace, Consolas, monospace`;
+        ctx.fillStyle = lb.color;
+        ctx.globalAlpha = 0.65;
+        ctx.fillText(lb.text, lp.x, lp.y);
+      });
+      ctx.globalAlpha = 1;
+
+      // Subtle painted shooter lane launch chevrons
+      for (let k = 0; k < 3; k++) {
+        const cy = 760 - k * 34;
+        const chev = [{ x: 440, y: cy - 6 }, { x: 432, y: cy + 4 }, { x: 440, y: cy }, { x: 448, y: cy + 4 }];
+        drawProjPoly(chev, 0);
+        ctx.fillStyle = t.accent;
+        ctx.globalAlpha = 0.22;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function draw3DWalls(t) {
-      const railH = settings.camera === 'flat' ? 0 : 12;
+      const railH = settings.camera === 'flat' ? 0 : 11.5;
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       // Pass 1: Playfield cast shadows at z = 0
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
-      ctx.lineWidth = 6.5;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+      ctx.lineWidth = 7;
       ctx.beginPath();
       WALL_SEGMENTS.forEach((w) => {
         if (!w.chrome) return;
         const a = proj(w.x1, w.y1, 0), b = proj(w.x2, w.y2, 0);
-        ctx.moveTo(a.x + 2.5, a.y + 3);
-        ctx.lineTo(b.x + 2.5, b.y + 3);
+        ctx.moveTo(a.x + 2.8, a.y + 3.5);
+        ctx.lineTo(b.x + 2.8, b.y + 3.5);
       });
       ctx.stroke();
 
-      // Pass 2: Extruded vertical metallic wall faces (z = 0 -> railH)
+      // Pass 2: Directionally-shaded metallic extruded wall faces (z = 0 -> railH)
       if (railH > 0) {
-        ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
-        ctx.lineWidth = 0.7;
         WALL_SEGMENTS.forEach((w) => {
           if (!w.chrome) return;
           const a0 = proj(w.x1, w.y1, 0), b0 = proj(w.x2, w.y2, 0);
           const a1 = proj(w.x1, w.y1, railH), b1 = proj(w.x2, w.y2, railH);
+          // Compute simple directional lighting from upper-center spotlight
+          const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          const shade = 0.5 + 0.5 * (nx * 0.45 + ny * 0.89);
+          const lum = Math.round(28 + shade * 42);
           ctx.beginPath();
           ctx.moveTo(a0.x, a0.y);
           ctx.lineTo(b0.x, b0.y);
           ctx.lineTo(b1.x, b1.y);
           ctx.lineTo(a1.x, a1.y);
           ctx.closePath();
+          ctx.fillStyle = `rgb(${lum}, ${lum + 14}, ${lum + 32})`;
           ctx.fill();
+          ctx.strokeStyle = 'rgba(8, 13, 28, 0.55)';
+          ctx.lineWidth = 0.65;
           ctx.stroke();
         });
       }
 
-      // Pass 3: Neon rail glow + brushed chrome top rim at z = railH
-      ctx.strokeStyle = t.railStroke;
-      ctx.globalAlpha = 0.3;
-      ctx.lineWidth = 7.5;
+      // Pass 3: Layered Beveled Brushed-Chrome Top Rim (dark lip -> neon glow -> steel -> bright specular)
       ctx.beginPath();
       WALL_SEGMENTS.forEach((w) => {
         if (!w.chrome) return;
@@ -3487,6 +3546,13 @@
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
       });
+      ctx.strokeStyle = 'rgba(7, 11, 24, 0.85)';
+      ctx.lineWidth = 6.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = t.railStroke;
+      ctx.globalAlpha = 0.34;
+      ctx.lineWidth = 8;
       ctx.stroke();
 
       ctx.globalAlpha = 1;
@@ -3495,7 +3561,7 @@
       ctx.stroke();
 
       ctx.strokeStyle = t.railHi;
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.restore();
     }
@@ -3943,43 +4009,51 @@
 
     function drawSolid3DTrack(pts, rampKey, deckTint, wallColor, railColor, chevColor, flash, powerUpIdxAt, t, nowSec) {
       const is3d = settings.camera !== 'flat';
-      const railOffset = 10.5;
-      const wallH = is3d ? 7.5 : 0;
+      const railOffset = 10;
+      const wallH = is3d ? 8.5 : 0;
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Dark cast shadow projected down onto playfield floor (z = 0)
+      // 1. Soft elevated cast shadow onto playfield floor (z = 0)
       ctx.beginPath();
       for (let i = 0; i < pts.length; i++) {
-        const p = proj(pts[i].x + 6, pts[i].y + 9, 0);
+        const p = proj(pts[i].x + 5, pts[i].y + 8, 0);
         if (i === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
-      ctx.lineWidth = 23;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.lineWidth = 21;
       ctx.stroke();
 
-      // 2. Vertical metallic support stanchions from floor (z = 0) up to track deck
+      // 2. Chrome Support Stanchions with bolted floor mounting flanges
       if (is3d) {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.62)';
-        ctx.lineWidth = 2.4;
-        const step = Math.max(8, Math.floor(pts.length / 8));
+        const step = Math.max(9, Math.floor(pts.length / 7));
         for (let idx = 6; idx < pts.length - 4; idx += step) {
           const pt = pts[idx];
-          const bL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, 0);
-          const tL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, pt.z);
-          const bR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, 0);
-          const tR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, pt.z);
-          ctx.beginPath();
-          ctx.moveTo(bL.x, bL.y); ctx.lineTo(tL.x, tL.y);
-          ctx.moveTo(bR.x, bR.y); ctx.lineTo(tR.x, tR.y);
-          ctx.stroke();
+          [-1, 1].forEach((side) => {
+            const bx = pt.x + pt.nx * railOffset * side;
+            const by = pt.y + pt.ny * railOffset * side;
+            const b = proj(bx, by, 0);
+            const top = proj(bx, by, pt.z);
+            // Bolted flange on floor
+            ctx.beginPath();
+            ctx.ellipse(b.x, b.y, 3.2 * b.s, 2.5 * b.sy, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#475569';
+            ctx.fill();
+            // Chrome post
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(top.x, top.y);
+            ctx.stroke();
+          });
         }
       }
 
-      // 3. Solid 3D Track Deck Ribbon (dark brushed steel bed so it NEVER blends with outer walls!)
+      // 3. Crystal-Clear Tinted Acrylic Deck Bed (translucent so lower lights & targets remain visible!)
       ctx.beginPath();
       for (let i = 0; i < pts.length; i++) {
         const p = proj(pts[i].x + pts[i].nx * railOffset, pts[i].y + pts[i].ny * railOffset, pts[i].z);
@@ -3994,23 +4068,36 @@
       ctx.fillStyle = flash > 0 ? wallColor : deckTint;
       ctx.fill();
 
-      // 4. Illuminated center speed-strip LEDs along the solid deck
+      // 4. Subtle acrylic cross-ribs + twin inner chrome ball-guide wires
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let i = 3; i < pts.length - 2; i += 5) {
+        const pt = pts[i];
+        const pL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, pt.z + 0.4);
+        const pR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, pt.z + 0.4);
+        ctx.moveTo(pL.x, pL.y);
+        ctx.lineTo(pR.x, pR.y);
+      }
+      ctx.stroke();
+
+      // Animated neon chasing speed-strip along deck centerline
       ctx.beginPath();
       for (let i = 0; i < pts.length; i++) {
-        const p = proj(pts[i].x, pts[i].y, pts[i].z + 0.6);
+        const p = proj(pts[i].x, pts[i].y, pts[i].z + 0.8);
         if (i === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
       ctx.strokeStyle = railColor;
-      ctx.globalAlpha = flash > 0 ? 0.9 : 0.42;
-      ctx.lineWidth = 3.2;
-      ctx.setLineDash([7, 8]);
-      ctx.lineDashOffset = -nowSec * 42;
+      ctx.globalAlpha = flash > 0 ? 0.92 : 0.48;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([6, 9]);
+      ctx.lineDashOffset = -nowSec * 44;
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
 
-      // 5. Solid extruded 3D Side-Walls (quads from pt.z -> pt.z + wallH on both sides)
+      // 5. Sleek Extruded Acrylic/Metallic Side-Walls (pt.z -> pt.z + wallH)
       if (wallH > 0) {
         [-1, 1].forEach((side) => {
           ctx.beginPath();
@@ -4027,13 +4114,13 @@
           }
           ctx.closePath();
           ctx.fillStyle = wallColor;
-          ctx.globalAlpha = side === 1 ? 0.85 : 0.68;
+          ctx.globalAlpha = side === 1 ? 0.62 : 0.46;
           ctx.fill();
         });
         ctx.globalAlpha = 1;
       }
 
-      // 6. Pulsing Entry Chevrons
+      // 6. Pulsing Entry Chevrons at Ramp Mouth
       const e0 = pts[0], e2 = pts[3];
       const eAng = Math.atan2(e2.y - e0.y, e2.x - e0.x);
       const pulse = 0.45 + 0.55 * Math.abs(Math.sin(nowSec * 5.5));
@@ -4051,10 +4138,10 @@
       }
       ctx.globalAlpha = 1;
 
-      // 7. Balls currently riding this track (nested inside the solid trough!)
+      // 7. Balls currently riding this elevated acrylic chute
       balls.forEach((b) => { if (b.onRamp && b.rampType === rampKey) drawBall(b, t); });
 
-      // 8. Bright Specular Top Guard Rails on both side-walls
+      // 8. Crisp Neon-Trimmed Chrome Top Edge-Piping on both side-walls
       [-1, 1].forEach((side) => {
         ctx.beginPath();
         for (let i = 0; i < pts.length; i++) {
@@ -4063,12 +4150,15 @@
           if (i === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
+        ctx.strokeStyle = 'rgba(6, 10, 22, 0.72)';
+        ctx.lineWidth = 4.0;
+        ctx.stroke();
         ctx.strokeStyle = railColor;
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.strokeStyle = '#ffffff';
-        ctx.globalAlpha = 0.78;
-        ctx.lineWidth = 1.0;
+        ctx.globalAlpha = 0.82;
+        ctx.lineWidth = 0.9;
         ctx.stroke();
         ctx.globalAlpha = 1;
       });
@@ -4081,15 +4171,13 @@
         const pCenter = proj(pu.x, pu.y, pu.z + 13);
         const glowPulse = 0.65 + 0.35 * Math.sin(nowSec * 7);
 
-        // Glowing aura
         ctx.beginPath();
         ctx.arc(pCenter.x, pCenter.y, 17 * pCenter.s, 0, Math.PI * 2);
         ctx.fillStyle = puColor;
-        ctx.globalAlpha = 0.22 * glowPulse;
+        ctx.globalAlpha = 0.24 * glowPulse;
         ctx.fill();
         ctx.globalAlpha = 1;
 
-        // Rotating power-up ring
         ctx.beginPath();
         ctx.arc(pCenter.x, pCenter.y, 11.5 * pCenter.s, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(7, 11, 24, 0.88)';
@@ -4098,7 +4186,6 @@
         ctx.strokeStyle = puColor;
         ctx.stroke();
 
-        // Crisp icon badge inside ring
         ctx.font = `900 ${Math.round(9.5 * pCenter.s)}px ui-monospace, Consolas, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -4111,12 +4198,12 @@
     }
 
     function drawSkywayRamp(t, nowSec) {
-      // Track 1: Solid Cyan Skyway Hyperloop (Upper-Right -> Back Arch -> Left Inlane)
+      // Track 1: Crystal-Clear Cyan Acrylic Skyway (High Back Arch -> Far-Left -> Left Inlane)
       drawSolid3DTrack(
         SKYWAY_PTS,
         'skyway',
-        'rgba(12, 24, 52, 0.84)',
-        'rgba(30, 64, 112, 0.92)',
+        'rgba(14, 48, 86, 0.32)',
+        'rgba(38, 122, 184, 0.85)',
         t.accent,
         t.accent,
         rampFlash,
@@ -4125,12 +4212,12 @@
         nowSec
       );
 
-      // Track 2: Solid Gold/Magenta 360° Nova Corkscrew Loop + Power-Up (Upper-Left -> Loop -> Right Inlane)
+      // Track 2: Crystal-Clear Gold/Magenta Acrylic 360° Nova Loop + Power-Up (Mid-Left Loop -> Mid-Bridge -> Far-Right -> Right Inlane)
       drawSolid3DTrack(
         LOOP_PTS,
         'loop',
-        'rgba(34, 14, 44, 0.84)',
-        'rgba(124, 45, 92, 0.92)',
+        'rgba(68, 22, 58, 0.32)',
+        'rgba(186, 82, 128, 0.85)',
         t.gold,
         t.accent2,
         loopFlash,
