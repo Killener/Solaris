@@ -1933,13 +1933,14 @@
           addParticles(cp.x, cp.y, THEMES[settings.theme].accent2, 9, 170);
           shakeMag = Math.max(shakeMag, 2.5);
         } else {
-          ball.vx -= (1 + rest) * vn * nx;
-          ball.vy -= (1 + rest) * vn * ny;
-          // Subtle tangential friction
+          // Zero micro-bounce chatter on gentle rolling contact; slick steel-on-chrome rolling
+          const effRest = -vn < 40 ? 0 : rest;
+          ball.vx -= (1 + effRest) * vn * nx;
+          ball.vy -= (1 + effRest) * vn * ny;
           const tx = -ny, ty = nx;
           const vt = ball.vx * tx + ball.vy * ty;
-          ball.vx -= vt * 0.012 * tx;
-          ball.vy -= vt * 0.012 * ty;
+          ball.vx -= vt * 0.0005 * tx;
+          ball.vy -= vt * 0.0005 * ty;
         }
       }
       return true;
