@@ -237,12 +237,23 @@
       overflow: hidden;
     }
 
+    #starfieldBg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
     #gameCanvas {
       display: block;
       max-width: 100%;
       max-height: 100%;
-      border-radius: 16px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border);
+      background: transparent;
+      filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.72));
       touch-action: none;
       cursor: pointer;
     }
@@ -677,6 +688,7 @@
   </style>
 </head>
 <body>
+  <canvas id="starfieldBg" aria-hidden="true"></canvas>
   <header class="topbar">
     <div class="topbar-left">
       <a class="brand-link" href="arcade.html" title="Back to Arcade">
@@ -698,6 +710,9 @@
       </button>
       <button class="hud-btn" id="btnPause" type="button" title="Pause (P)" aria-label="Pause">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button class="hud-btn" id="btnFullscreen" type="button" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+        <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/></svg>
       </button>
     </div>
   </header>
@@ -814,6 +829,16 @@
           <button class="seg-btn" data-val="cosmic" type="button">Cosmic</button>
           <button class="seg-btn" data-val="solar" type="button">Solar</button>
           <button class="seg-btn" data-val="midnight" type="button">Midnight</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Camera View</strong>
+          <span>Angled 3D cabinet or flat top-down</span>
+        </div>
+        <div class="seg-group" id="setCamera">
+          <button class="seg-btn" data-val="3d" type="button">3D Cabinet</button>
+          <button class="seg-btn" data-val="flat" type="button">Top-Down</button>
         </div>
       </div>
       <div class="setting-row">
@@ -994,6 +1019,7 @@
     // =========================================================================
     const defaultSettings = {
       theme: 'cosmic',
+      camera: '3d',
       track: 0,
       musicVol: 45,
       sfxVol: 80,
@@ -1405,28 +1431,28 @@
     addSeg(396, 444, 372, 544, 0.62, true, 'bank');
     addSeg(372, 544, 420, 578, 0.55, true, 'bank');
 
-    // 9. Inlane / Outlane divider rails feeding cleanly into flippers
-    // Left inlane divider
-    addSeg(56, 616, 56, 722, 0.52, true, 'inlane');
-    addSeg(56, 722, 142, 774, 0.45, true, 'inlane');
+    // 9. Inlane / Outlane divider rails feeding flush & tangent onto the top edge of each flipper
+    // Left inlane divider (ends tangent to left flipper top surface at rest: no hinge notch!)
+    addSeg(56, 616, 56, 720, 0.52, true, 'inlane');
+    addSeg(56, 720, 146, 765.5, 0.38, true, 'inlane');
     POSTS.push({ x: 56, y: 616, r: 5.5 });
-    // Right inlane divider
-    addSeg(384, 616, 384, 722, 0.52, true, 'inlane');
-    addSeg(384, 722, 298, 774, 0.45, true, 'inlane');
+    // Right inlane divider (ends tangent to right flipper top surface at rest)
+    addSeg(384, 616, 384, 720, 0.52, true, 'inlane');
+    addSeg(384, 720, 294, 765.5, 0.38, true, 'inlane');
     POSTS.push({ x: 384, y: 616, r: 5.5 });
 
-    // 10. Left & Right Slingshots (triangular kickers above inlanes)
+    // 10. Left & Right Slingshots (triangular kickers above inlanes with generous ball clearance)
     const SLINGSHOTS = [
       {
         id: 'left',
-        pts: [{ x: 84, y: 614 }, { x: 84, y: 696 }, { x: 136, y: 722 }],
-        kickerSeg: { x1: 84, y1: 614, x2: 136, y2: 722 },
+        pts: [{ x: 88, y: 610 }, { x: 88, y: 690 }, { x: 138, y: 715 }],
+        kickerSeg: { x1: 88, y1: 610, x2: 138, y2: 715 },
         flash: 0
       },
       {
         id: 'right',
-        pts: [{ x: 356, y: 614 }, { x: 356, y: 696 }, { x: 304, y: 722 }],
-        kickerSeg: { x1: 356, y1: 614, x2: 304, y2: 722 },
+        pts: [{ x: 352, y: 610 }, { x: 352, y: 690 }, { x: 302, y: 715 }],
+        kickerSeg: { x1: 352, y1: 610, x2: 302, y2: 715 },
         flash: 0
       }
     ];
@@ -2520,12 +2546,178 @@
     }
 
     // =========================================================================
-    // RENDERER (Crisp 2D Canvas with Chrome Depth, LEDs & DMD)
+    // 2.5D PERSPECTIVE PROJECTION & 3D CABINET RENDERER
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    function proj(x, y, z) {
+      const zz = z || 0;
+      if (settings.camera === 'flat') {
+        return { x, y: y - zz * 0.18, s: 1, sy: 1 };
+      }
+      // Classic pinball cabinet trapezoid perspective (narrower at top, wider at flippers)
+      const u = Math.max(-0.08, Math.min(1.08, (y - 80) / 792));
+      const s = 0.76 + 0.26 * u;
+      const pyBase = 104 + (y - 80) * (0.84 + 0.13 * u);
+      const zLift = zz * (0.72 + 0.14 * (1 - u)) * s;
+      const px = 240 + (x - 240) * s + (x - 240) * zz * 0.00055;
+      const py = pyBase - zLift;
+      return { x: px, y: py, s, sy: s * 0.87 };
+    }
+
+    function drawProjPoly(pts, z) {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = proj(pts[i].x, pts[i].y, z);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+    }
+
+    function drawProjCircle(x, y, r, z) {
+      const p = proj(x, y, z);
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, Math.max(0.5, r * p.s), Math.max(0.5, r * p.sy), 0, 0, Math.PI * 2);
+      return p;
+    }
+
+    // =========================================================================
+    // FULL-VIEWPORT STARRY DEEP-SPACE BACKDROP
+    // =========================================================================
+    const bgCanvas = document.getElementById('starfieldBg');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW = 0, bgH = 0;
+    const BG_STARS = [];
+    const bgRng = mulberry32(424242);
+    const starTints = ['#ffffff', '#e0f2fe', '#bae6fd', '#fde68a', '#fbcfe8', '#ddd6fe'];
+    for (let i = 0; i < 170; i++) {
+      BG_STARS.push({
+        nx: bgRng(),
+        ny: bgRng(),
+        r: 0.6 + Math.pow(bgRng(), 2.2) * 2.1,
+        baseA: 0.25 + bgRng() * 0.72,
+        speed: 0.8 + bgRng() * 2.6,
+        phase: bgRng() * Math.PI * 2,
+        drift: 0.0008 + bgRng() * 0.0025,
+        color: starTints[Math.floor(bgRng() * starTints.length)],
+        cross: bgRng() > 0.91
+      });
+    }
+    let shootingStar = null;
+    let nextShootTime = 3.5;
+
+    function resizeBgCanvas() {
+      bgW = window.innerWidth || 1280;
+      bgH = window.innerHeight || 800;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgCanvas.width = Math.round(bgW * dpr);
+      bgCanvas.height = Math.round(bgH * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function renderStarfieldBackdrop(nowSec, dt) {
+      if (!bgW || !bgH) return;
+      const theme = settings.theme || 'cosmic';
+
+      // Deep space vertical gradient
+      const grad = bgCtx.createLinearGradient(0, 0, 0, bgH);
+      if (theme === 'solar') {
+        grad.addColorStop(0, '#0f0612');
+        grad.addColorStop(0.5, '#190b18');
+        grad.addColorStop(1, '#09040a');
+      } else if (theme === 'midnight') {
+        grad.addColorStop(0, '#04050a');
+        grad.addColorStop(0.5, '#070912');
+        grad.addColorStop(1, '#030307');
+      } else {
+        grad.addColorStop(0, '#040714');
+        grad.addColorStop(0.5, '#091026');
+        grad.addColorStop(1, '#03050d');
+      }
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+
+      // Soft ambient nebula clouds flanking the pinball cabinet
+      const neb1 = bgCtx.createRadialGradient(bgW * 0.18, bgH * 0.28, 10, bgW * 0.18, bgH * 0.28, Math.max(bgW, bgH) * 0.42);
+      neb1.addColorStop(0, theme === 'solar' ? 'rgba(251, 146, 60, 0.14)' : 'rgba(56, 189, 248, 0.13)');
+      neb1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bgCtx.fillStyle = neb1;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+
+      const neb2 = bgCtx.createRadialGradient(bgW * 0.82, bgH * 0.72, 10, bgW * 0.82, bgH * 0.72, Math.max(bgW, bgH) * 0.44);
+      neb2.addColorStop(0, theme === 'solar' ? 'rgba(244, 63, 94, 0.14)' : 'rgba(168, 85, 247, 0.13)');
+      neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bgCtx.fillStyle = neb2;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+
+      // Twinkling multi-depth stars with ultra-gentle cosmic drift
+      for (let i = 0; i < BG_STARS.length; i++) {
+        const st = BG_STARS[i];
+        const sx = ((st.nx + nowSec * st.drift * 0.12) % 1) * bgW;
+        const sy = st.ny * bgH;
+        const tw = 0.52 + 0.48 * Math.sin(nowSec * st.speed + st.phase);
+        const alpha = st.baseA * tw;
+        bgCtx.globalAlpha = alpha;
+        bgCtx.fillStyle = st.color;
+        bgCtx.beginPath();
+        bgCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        // Subtle 4-point sparkle on bright foreground stars
+        if (st.cross && tw > 0.72) {
+          const arm = st.r * 3.4;
+          bgCtx.strokeStyle = st.color;
+          bgCtx.lineWidth = 0.75;
+          bgCtx.globalAlpha = alpha * 0.55;
+          bgCtx.beginPath();
+          bgCtx.moveTo(sx - arm, sy); bgCtx.lineTo(sx + arm, sy);
+          bgCtx.moveTo(sx, sy - arm); bgCtx.lineTo(sx, sy + arm);
+          bgCtx.stroke();
+        }
+      }
+      bgCtx.globalAlpha = 1;
+
+      // Occasional subtle shooting star
+      nextShootTime -= dt;
+      if (!shootingStar && nextShootTime <= 0) {
+        shootingStar = {
+          x: bgW * (0.15 + Math.random() * 0.7),
+          y: bgH * (0.06 + Math.random() * 0.35),
+          vx: (Math.random() < 0.5 ? 1 : -1) * (360 + Math.random() * 220),
+          vy: 140 + Math.random() * 110,
+          life: 0.65,
+          maxLife: 0.65
+        };
+        nextShootTime = 6 + Math.random() * 9;
+      }
+      if (shootingStar) {
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        shootingStar.life -= dt;
+        if (shootingStar.life <= 0) {
+          shootingStar = null;
+        } else {
+          const a = Math.sin((shootingStar.life / shootingStar.maxLife) * Math.PI) * 0.85;
+          const tailX = shootingStar.x - shootingStar.vx * 0.14;
+          const tailY = shootingStar.y - shootingStar.vy * 0.14;
+          const sg = bgCtx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
+          sg.addColorStop(0, `rgba(255, 255, 255, ${a})`);
+          sg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          bgCtx.strokeStyle = sg;
+          bgCtx.lineWidth = 1.8;
+          bgCtx.lineCap = 'round';
+          bgCtx.beginPath();
+          bgCtx.moveTo(shootingStar.x, shootingStar.y);
+          bgCtx.lineTo(tailX, tailY);
+          bgCtx.stroke();
+        }
+      }
+    }
+
     function resizeCanvas() {
+      resizeBgCanvas();
       const wrap = canvas.parentElement;
       if (!wrap) return;
       const availW = wrap.clientWidth - 8;
@@ -2562,11 +2754,15 @@
     }
 
     function drawDMD(t, nowSec) {
-      // Cabinet DMD bezel
+      // Backbox DMD housing with metallic bevel
       drawRoundedRect(12, 8, W - 24, 66, 12);
-      ctx.fillStyle = t.dmdBg;
+      const dmdBezel = ctx.createLinearGradient(0, 8, 0, 74);
+      dmdBezel.addColorStop(0, '#1e293b');
+      dmdBezel.addColorStop(0.12, t.dmdBg);
+      dmdBezel.addColorStop(1, '#03050a');
+      ctx.fillStyle = dmdBezel;
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.strokeStyle = strobeTimer > 0 && Math.floor(nowSec * 14) % 2 === 0 ? t.gold : t.railStroke;
       ctx.stroke();
 
@@ -2627,53 +2823,172 @@
       ctx.fillText(line.slice(0, 54), W * 0.5, 57);
     }
 
-    function drawPlayfield(t, nowSec) {
-      // Cabinet playfield background
-      drawRoundedRect(12, 80, W - 24, H - 88, 16);
-      const bgGrad = ctx.createLinearGradient(0, 80, 0, H);
+    function drawCabinetFrame(t) {
+      const is3d = settings.camera !== 'flat';
+      const wallH = is3d ? 24 : 0;
+
+      // Cabinet floor corners
+      const tl0 = proj(10, 78, 0), tr0 = proj(470, 78, 0);
+      const bl0 = proj(10, 868, 0), br0 = proj(470, 868, 0);
+      // Cabinet top-rim corners (raised by wallH)
+      const tl1 = proj(10, 78, wallH), tr1 = proj(470, 78, wallH);
+      const bl1 = proj(10, 868, wallH), br1 = proj(470, 868, wallH);
+
+      // Outer cabinet body shell (dark metallic side housing)
+      if (is3d) {
+        ctx.save();
+        const outerPad = 12;
+        ctx.beginPath();
+        ctx.moveTo(tl1.x - outerPad, tl1.y - 4);
+        ctx.lineTo(tr1.x + outerPad, tr1.y - 4);
+        ctx.lineTo(br1.x + outerPad + 4, br0.y + 12);
+        ctx.lineTo(bl1.x - outerPad - 4, bl0.y + 12);
+        ctx.closePath();
+        const cabGrad = ctx.createLinearGradient(0, tl1.y, 0, br0.y + 12);
+        cabGrad.addColorStop(0, '#0f172a');
+        cabGrad.addColorStop(0.5, '#1e293b');
+        cabGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = cabGrad;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.stroke();
+
+        // Inner Back Wall (top cabinet interior wall)
+        ctx.beginPath();
+        ctx.moveTo(tl1.x, tl1.y);
+        ctx.lineTo(tr1.x, tr1.y);
+        ctx.lineTo(tr0.x, tr0.y);
+        ctx.lineTo(tl0.x, tl0.y);
+        ctx.closePath();
+        const backGrad = ctx.createLinearGradient(0, tl1.y, 0, tl0.y);
+        backGrad.addColorStop(0, '#070b17');
+        backGrad.addColorStop(1, '#1a2747');
+        ctx.fillStyle = backGrad;
+        ctx.fill();
+
+        // Inner Left Sidewall (visible interior depth)
+        ctx.beginPath();
+        ctx.moveTo(tl1.x, tl1.y);
+        ctx.lineTo(bl1.x, bl1.y);
+        ctx.lineTo(bl0.x, bl0.y);
+        ctx.lineTo(tl0.x, tl0.y);
+        ctx.closePath();
+        const leftWallGrad = ctx.createLinearGradient(tl1.x, 0, bl0.x, 0);
+        leftWallGrad.addColorStop(0, '#0b1224');
+        leftWallGrad.addColorStop(1, '#1e2e4f');
+        ctx.fillStyle = leftWallGrad;
+        ctx.fill();
+
+        // Inner Right Sidewall
+        ctx.beginPath();
+        ctx.moveTo(tr1.x, tr1.y);
+        ctx.lineTo(br1.x, br1.y);
+        ctx.lineTo(br0.x, br0.y);
+        ctx.lineTo(tr0.x, tr0.y);
+        ctx.closePath();
+        const rightWallGrad = ctx.createLinearGradient(br0.x, 0, tr1.x, 0);
+        rightWallGrad.addColorStop(0, '#1e2e4f');
+        rightWallGrad.addColorStop(1, '#0b1224');
+        ctx.fillStyle = rightWallGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Recessed Playfield Floor Trapezoid
+      ctx.beginPath();
+      ctx.moveTo(tl0.x, tl0.y);
+      ctx.lineTo(tr0.x, tr0.y);
+      ctx.lineTo(br0.x, br0.y);
+      ctx.lineTo(bl0.x, bl0.y);
+      ctx.closePath();
+      const bgGrad = ctx.createLinearGradient(0, tl0.y, 0, bl0.y);
       bgGrad.addColorStop(0, t.boardTop);
       bgGrad.addColorStop(0.55, t.boardMid);
       bgGrad.addColorStop(1, t.boardBot);
       ctx.fillStyle = bgGrad;
       ctx.fill();
 
-      // Subtle space nebula glow in center
-      const neb = ctx.createRadialGradient(220, 440, 24, 220, 440, 230);
-      neb.addColorStop(0, multiballActive ? 'rgba(244, 114, 182, 0.22)' : 'rgba(56, 189, 248, 0.13)');
+      return { tl0, tr0, bl0, br0, tl1, tr1, bl1, br1, is3d };
+    }
+
+    function drawPlayfield(t, nowSec) {
+      const cab = drawCabinetFrame(t);
+
+      // Clip floor graphics to the projected playfield trapezoid
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cab.tl0.x, cab.tl0.y);
+      ctx.lineTo(cab.tr0.x, cab.tr0.y);
+      ctx.lineTo(cab.br0.x, cab.br0.y);
+      ctx.lineTo(cab.bl0.x, cab.bl0.y);
+      ctx.closePath();
+      ctx.clip();
+
+      // Overhead spotlight & nebula glow on playfield surface
+      const centerP = proj(220, 440, 0);
+      const neb = ctx.createRadialGradient(centerP.x, centerP.y, 20, centerP.x, centerP.y, 235);
+      neb.addColorStop(0, multiballActive ? 'rgba(244, 114, 182, 0.24)' : 'rgba(56, 189, 248, 0.15)');
       neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = neb;
-      ctx.fillRect(16, 84, W - 32, H - 96);
+      ctx.fillRect(0, 70, W, H - 70);
 
-      // Decorative perspective orbital rings & stars
-      ctx.save();
+      // Subtle perspective deck grid lines (makes the 3D angle pop immediately!)
       ctx.strokeStyle = t.gridLine;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(220, 548, 92, 0, Math.PI * 2);
+      for (let gx = 60; gx <= 420; gx += 60) {
+        const a = proj(gx, 84, 0), b = proj(gx, 864, 0);
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+      for (let gy = 160; gy <= 800; gy += 80) {
+        const a = proj(14, gy, 0), b = proj(466, gy, 0);
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(220, 548, 136, 0, Math.PI * 2);
+
+      // Projected orbital rings & starfield
+      ctx.strokeStyle = t.gridLine;
+      ctx.lineWidth = 1.4;
+      drawProjCircle(220, 548, 92, 0);
+      ctx.stroke();
+      drawProjCircle(220, 548, 136, 0);
       ctx.stroke();
 
       for (let i = 0; i < STARS.length; i++) {
         const st = STARS[i];
+        const sp = proj(st.x, st.y, 0);
         const tw = 0.55 + 0.45 * Math.sin(nowSec * 2 + st.twinkle);
         ctx.fillStyle = t.starColor;
         ctx.globalAlpha = st.a * tw;
         ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.arc(sp.x, sp.y, st.r * sp.s, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      ctx.restore();
 
-      // Center Rank Chevron Emblem (Space Cadet–style!)
+      // Inner cabinet wall ambient occlusion shadow along edges
+      if (cab.is3d) {
+        const edgeL = ctx.createLinearGradient(cab.bl0.x, 0, cab.bl0.x + 36, 0);
+        edgeL.addColorStop(0, 'rgba(0, 0, 0, 0.5)');
+        edgeL.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = edgeL;
+        ctx.fillRect(0, 80, W * 0.3, H);
+
+        const edgeR = ctx.createLinearGradient(cab.br0.x, 0, cab.br0.x - 36, 0);
+        edgeR.addColorStop(0, 'rgba(0, 0, 0, 0.5)');
+        edgeR.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = edgeR;
+        ctx.fillRect(W * 0.7, 80, W * 0.3, H);
+      }
+
+      // Center Rank Chevron Emblem & Mission Arrows (flush on playfield z = 0)
       drawRankEmblem(t, nowSec);
-
-      // Pulsing Mission Arrow Guides
       drawMissionArrows(t, nowSec);
 
-      // Top O-R-B-I-T Rollover LEDs
+      // Top O-R-B-I-T Rollover LEDs (flush on playfield z = 0)
       const letters = ['O', 'R', 'B', 'I', 'T'];
       for (let i = 0; i < 5; i++) {
         const lx = ROLLOVER_X[i];
@@ -2682,301 +2997,517 @@
         const isSkill = skillShotTimer > 0 && i === skillShotLane;
         const pulse = isSkill ? 0.5 + 0.5 * Math.sin(nowSec * 12) : 0;
 
-        ctx.beginPath();
-        ctx.arc(lx, ly, 12, 0, Math.PI * 2);
+        const p = drawProjCircle(lx, ly, 12, 0);
         ctx.fillStyle = lit
           ? t.accent
           : (isSkill ? `rgba(251, 191, 36, ${0.35 + pulse * 0.55})` : 'rgba(255, 255, 255, 0.06)');
         ctx.fill();
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.4;
         ctx.strokeStyle = lit ? '#ffffff' : (isSkill ? t.gold : 'rgba(255, 255, 255, 0.22)');
         ctx.stroke();
 
-        ctx.font = '800 12px ui-monospace, Consolas, monospace';
+        ctx.font = `800 ${Math.round(12 * p.s)}px ui-monospace, Consolas, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = lit || isSkill ? '#080c1a' : '#94a3b8';
-        ctx.fillText(letters[i], lx, ly + 0.5);
+        ctx.fillText(letters[i], p.x, p.y + 0.5);
       }
 
-      // Wormhole Saucer (Upper-Left)
+      // Recessed 3D Pockets: Wormhole & Gravity Well
       drawPocket(WORMHOLE.x, WORMHOLE.y, WORMHOLE.r, t.accent2, 'WARP', WORMHOLE.pulse, nowSec, 0);
-
-      // Gravity Well Lock (Upper-Right)
       drawPocket(GRAVITY_WELL.x, GRAVITY_WELL.y, GRAVITY_WELL.r, t.accent, multiballActive ? 'JPOT' : `L ${lockedBalls}/3`, GRAVITY_WELL.pulse, nowSec, 1);
 
-      // Spinner in Left Orbit
-      ctx.save();
-      ctx.translate(SPINNER.x, SPINNER.y);
-      const spinScale = Math.cos(SPINNER.angle);
-      ctx.fillStyle = t.railStroke;
-      ctx.fillRect(-16, -2, 32, 4);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(-14, -5 * Math.abs(spinScale) - 1, 28, 10 * Math.abs(spinScale) + 2);
-      ctx.restore();
-
       // Left Outlane Kickback Laser Indicator
-      ctx.save();
-      const kbY = KICKBACK_SENSOR.y;
+      const kbP = proj(38, KICKBACK_SENSOR.y, 0);
       if (kickbackFlash > 0) {
-        const lg = ctx.createLinearGradient(38, kbY, 38, kbY - 220);
+        const kbTop = proj(38, KICKBACK_SENSOR.y - 220, 6);
+        const lg = ctx.createLinearGradient(kbP.x, kbP.y, kbTop.x, kbTop.y);
         lg.addColorStop(0, `rgba(52, 211, 153, ${kickbackFlash})`);
         lg.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        ctx.fillStyle = lg;
-        ctx.fillRect(30, kbY - 220, 16, 220);
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = 14 * kbP.s;
+        ctx.beginPath();
+        ctx.moveTo(kbP.x, kbP.y);
+        ctx.lineTo(kbTop.x, kbTop.y);
+        ctx.stroke();
       }
-      ctx.beginPath();
-      ctx.arc(38, kbY, 9, 0, Math.PI * 2);
+      drawProjCircle(38, KICKBACK_SENSOR.y, 9, 0);
       ctx.fillStyle = kickbackArmed ? t.emerald : 'rgba(255,255,255,0.08)';
       ctx.fill();
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.strokeStyle = kickbackArmed ? '#ffffff' : 'rgba(255,255,255,0.2)';
       ctx.stroke();
-      ctx.font = '800 8px ui-monospace, Consolas, monospace';
+      ctx.font = `800 ${Math.round(8 * kbP.s)}px ui-monospace, Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = kickbackArmed ? '#080c1a' : '#64748b';
-      ctx.fillText('KB', 38, kbY + 0.5);
-      ctx.restore();
+      ctx.fillText('KB', kbP.x, kbP.y + 0.5);
 
       // Center Ball Save LED between flippers
       if (ballSaveTimer > 0 && !tilted) {
         const blink = ballSaveTimer > 2.5 || Math.floor(nowSec * 10) % 2 === 0;
         if (blink) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(220, 818, 13, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(52, 211, 153, 0.25)';
+          drawProjCircle(220, 818, 13.5, 0);
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
           ctx.fill();
-          ctx.beginPath();
-          ctx.arc(220, 818, 8.5, 0, Math.PI * 2);
+          const sp = drawProjCircle(220, 818, 8.8, 0);
           ctx.fillStyle = t.emerald;
           ctx.fill();
-          ctx.font = '800 8px ui-monospace, Consolas, monospace';
+          ctx.font = `800 ${Math.round(8 * sp.s)}px ui-monospace, Consolas, monospace`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#071318';
-          ctx.fillText('SAVE', 220, 818.5);
-          ctx.restore();
+          ctx.fillText('SAVE', sp.x, sp.y + 0.5);
         }
       }
 
-      // Slingshots
-      SLINGSHOTS.forEach((s) => {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(s.pts[0].x, s.pts[0].y);
-        ctx.lineTo(s.pts[1].x, s.pts[1].y);
-        ctx.lineTo(s.pts[2].x, s.pts[2].y);
-        ctx.closePath();
-        ctx.fillStyle = s.flash > 0 ? t.accent2 : 'rgba(244, 114, 182, 0.16)';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = s.flash > 0 ? '#ffffff' : t.accent2;
-        ctx.stroke();
-        ctx.restore();
-      });
+      ctx.restore(); // End playfield floor clip
 
-      // Drop Targets (Left bank)
-      DROP_TARGETS.forEach((dtg) => {
-        ctx.save();
-        ctx.translate(dtg.x, dtg.y);
-        ctx.rotate(dtg.angle);
-        ctx.fillStyle = dtg.down ? 'rgba(52, 211, 153, 0.15)' : (dtg.flash > 0 ? '#ffffff' : t.emerald);
-        ctx.strokeStyle = dtg.down ? 'rgba(52, 211, 153, 0.35)' : '#ffffff';
-        ctx.lineWidth = 1.6;
-        drawRoundedRect(-11, -5, 22, 10, 3);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      });
+      // =====================================================================
+      // 3D EXTRUDED PLAYFIELD STRUCTURES (Back-to-Front Painter's Order)
+      // =====================================================================
 
-      // Mission Targets (Right bank)
-      const missionPulse = !activeMission ? 0.55 + 0.45 * Math.sin(nowSec * 7) : 1;
-      MISSION_TARGETS.forEach((mt) => {
-        ctx.save();
-        ctx.translate(mt.x, mt.y);
-        ctx.rotate(mt.angle);
-        ctx.fillStyle = mt.flash > 0
-          ? '#ffffff'
-          : (activeMission ? t.gold : `rgba(251, 191, 36, ${0.4 + missionPulse * 0.6})`);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
-        drawRoundedRect(-11, -5, 22, 10, 3);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      });
+      // 1. Extruded 3D Chrome Walls & Guide Rails
+      draw3DWalls(t);
 
-      // Chrome Walls & Rails
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      // Outer glow pass
-      ctx.strokeStyle = t.railStroke;
-      ctx.globalAlpha = 0.28;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      WALL_SEGMENTS.forEach((w) => {
-        if (!w.chrome) return;
-        ctx.moveTo(w.x1, w.y1);
-        ctx.lineTo(w.x2, w.y2);
-      });
-      ctx.stroke();
+      // 2. Elevated Spinner Gate in Left Orbit
+      draw3DSpinner(t);
 
-      // Main metallic rail
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = t.railFill;
-      ctx.lineWidth = 4.2;
-      ctx.stroke();
+      // 3. 3D Pop Bumpers (tall cylindrical skirts + raised dome caps)
+      draw3DBumpers(t);
 
-      // Specular chrome highlight
-      ctx.strokeStyle = t.railHi;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
+      // 4. 3D Drop Targets (Left) & Mission Targets (Right)
+      draw3DTargets(t, nowSec);
 
-      // Posts
+      // 5. 3D Slingshot Assemblies (rubber walls + raised acrylic caps & screws)
+      draw3DSlingshots(t);
+
+      // 6. 3D Posts
       POSTS.forEach((p) => {
+        const b = proj(p.x, p.y, 0);
+        const top = proj(p.x, p.y, 10);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.rubber ? t.accent2 : t.railHi;
+        ctx.ellipse(b.x + 2, b.y + 2, p.r * b.s, p.r * b.sy, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.strokeStyle = p.rubber ? t.accent2 : '#475569';
+        ctx.lineWidth = p.r * 2 * b.s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(top.x, top.y);
         ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(top.x, top.y, p.r * top.s, p.r * top.sy, 0, 0, Math.PI * 2);
+        ctx.fillStyle = p.rubber ? '#fbcfe8' : t.railHi;
+        ctx.fill();
       });
 
-      // Pop Bumpers
-      BUMPERS.forEach((bm) => {
-        const scale = 1 + bm.pulse * 0.14;
-        const col = bm.tier === 2 ? '#f472b6' : (bm.tier === 1 ? '#fbbf24' : t.accent);
-        ctx.save();
-        ctx.translate(bm.x, bm.y);
-        ctx.scale(scale, scale);
-
-        // Glow ring
-        ctx.beginPath();
-        ctx.arc(0, 0, bm.r + 5 + bm.pulse * 6, 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.globalAlpha = 0.18 + bm.pulse * 0.35;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        // Bumper skirt
-        ctx.beginPath();
-        ctx.arc(0, 0, bm.r, 0, Math.PI * 2);
-        const g = ctx.createRadialGradient(-6, -6, 3, 0, 0, bm.r);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.45, col);
-        g.addColorStop(1, '#0f172a');
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.lineWidth = 2.4;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        // Inner cap emblem
-        ctx.beginPath();
-        ctx.arc(0, 0, bm.r * 0.48, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(9, 13, 28, 0.72)';
-        ctx.fill();
-        ctx.font = '800 10px ui-monospace, Consolas, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(bm.tier === 2 ? '1K' : (bm.tier === 1 ? '500' : '250'), 0, 0.5);
-        ctx.restore();
-      });
-
-      // Plunger Spring Visual (Right shooter lane x = 440)
+      // 7. 3D Plunger Spring
       drawPlunger(t);
 
-      // Flippers
+      // 8. 3D Flippers
       drawFlipper(FLIPPERS.left, t);
       drawFlipper(FLIPPERS.right, t);
 
-      // Balls
+      // 9. 3D Steel Balls
       balls.forEach((b) => drawBall(b, t));
 
-      // Particles
+      // 10. Particles (projected at z = 12)
       particles.forEach((p) => {
+        const pp = proj(p.x, p.y, 12);
         ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(pp.x, pp.y, p.r * pp.s, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      // Floating score popups
-      ctx.font = '800 13px ui-monospace, Consolas, monospace';
+      // 11. Floating score popups (projected at z = 24)
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       floatTexts.forEach((f) => {
+        const fp = proj(f.x, f.y, 24);
+        ctx.font = `800 ${Math.round(13 * fp.s)}px ui-monospace, Consolas, monospace`;
         ctx.globalAlpha = Math.min(1, f.life / 0.4);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-        ctx.fillText(f.text, f.x + 1, f.y + 1);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillText(f.text, fp.x + 1.2, fp.y + 1.2);
         ctx.fillStyle = f.color;
-        ctx.fillText(f.text, f.x, f.y);
+        ctx.fillText(f.text, fp.x, fp.y);
       });
       ctx.globalAlpha = 1;
+
+      // 12. 3D Cabinet Side Chrome Trim Rails, Lockbar & Subtle Overhead Glass Reflection
+      if (cab.is3d) {
+        ctx.save();
+        // Overhead glass specular sheen clipped to top cabinet rim
+        ctx.beginPath();
+        ctx.moveTo(cab.tl1.x, cab.tl1.y);
+        ctx.lineTo(cab.tr1.x, cab.tr1.y);
+        ctx.lineTo(cab.br1.x, cab.br1.y);
+        ctx.lineTo(cab.bl1.x, cab.bl1.y);
+        ctx.closePath();
+        ctx.clip();
+        const sheen = ctx.createLinearGradient(40, 80, 390, 560);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.055)');
+        sheen.addColorStop(0.26, 'rgba(255, 255, 255, 0.015)');
+        sheen.addColorStop(0.28, 'rgba(255, 255, 255, 0.0)');
+        sheen.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 70, W, H);
+        ctx.restore();
+
+        // Brushed chrome left & right top cabinet side rails
+        ctx.save();
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(cab.tl1.x - 1, cab.tl1.y);
+        ctx.lineTo(cab.bl1.x - 1, cab.bl0.y + 6);
+        ctx.moveTo(cab.tr1.x + 1, cab.tr1.y);
+        ctx.lineTo(cab.br1.x + 1, cab.br0.y + 6);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(cab.tl1.x - 1, cab.tl1.y);
+        ctx.lineTo(cab.bl1.x - 1, cab.bl0.y + 6);
+        ctx.moveTo(cab.tr1.x + 1, cab.tr1.y);
+        ctx.lineTo(cab.br1.x + 1, cab.br0.y + 6);
+        ctx.stroke();
+
+        // Bottom brushed-steel lockbar
+        const lockY = cab.bl0.y + 2;
+        const lbGrad = ctx.createLinearGradient(0, lockY, 0, lockY + 14);
+        lbGrad.addColorStop(0, '#94a3b8');
+        lbGrad.addColorStop(0.35, '#e2e8f0');
+        lbGrad.addColorStop(0.7, '#475569');
+        lbGrad.addColorStop(1, '#1e293b');
+        drawRoundedRect(cab.bl1.x - 8, lockY, (cab.br1.x - cab.bl1.x) + 16, 13, 5);
+        ctx.fillStyle = lbGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function draw3DWalls(t) {
+      const railH = settings.camera === 'flat' ? 0 : 12;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Pass 1: Playfield cast shadows at z = 0
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      WALL_SEGMENTS.forEach((w) => {
+        if (!w.chrome) return;
+        const a = proj(w.x1, w.y1, 0), b = proj(w.x2, w.y2, 0);
+        ctx.moveTo(a.x + 2.5, a.y + 3);
+        ctx.lineTo(b.x + 2.5, b.y + 3);
+      });
+      ctx.stroke();
+
+      // Pass 2: Extruded vertical metallic wall faces (z = 0 -> railH)
+      if (railH > 0) {
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.lineWidth = 0.7;
+        WALL_SEGMENTS.forEach((w) => {
+          if (!w.chrome) return;
+          const a0 = proj(w.x1, w.y1, 0), b0 = proj(w.x2, w.y2, 0);
+          const a1 = proj(w.x1, w.y1, railH), b1 = proj(w.x2, w.y2, railH);
+          ctx.beginPath();
+          ctx.moveTo(a0.x, a0.y);
+          ctx.lineTo(b0.x, b0.y);
+          ctx.lineTo(b1.x, b1.y);
+          ctx.lineTo(a1.x, a1.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+
+      // Pass 3: Neon rail glow + brushed chrome top rim at z = railH
+      ctx.strokeStyle = t.railStroke;
+      ctx.globalAlpha = 0.3;
+      ctx.lineWidth = 7.5;
+      ctx.beginPath();
+      WALL_SEGMENTS.forEach((w) => {
+        if (!w.chrome) return;
+        const a = proj(w.x1, w.y1, railH), b = proj(w.x2, w.y2, railH);
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      });
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = t.railFill;
+      ctx.lineWidth = 3.8;
+      ctx.stroke();
+
+      ctx.strokeStyle = t.railHi;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw3DSpinner(t) {
+      const pL0 = proj(SPINNER.x - 16, SPINNER.y, 0);
+      const pR0 = proj(SPINNER.x + 16, SPINNER.y, 0);
+      const pL1 = proj(SPINNER.x - 16, SPINNER.y, 18);
+      const pR1 = proj(SPINNER.x + 16, SPINNER.y, 18);
+      ctx.save();
+      // Support posts & crossbar
+      ctx.strokeStyle = t.railFill;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(pL0.x, pL0.y); ctx.lineTo(pL1.x, pL1.y);
+      ctx.moveTo(pR0.x, pR0.y); ctx.lineTo(pR1.x, pR1.y);
+      ctx.moveTo(pL1.x, pL1.y); ctx.lineTo(pR1.x, pR1.y);
+      ctx.stroke();
+
+      // Spinning chrome blade
+      const spinScale = Math.abs(Math.cos(SPINNER.angle));
+      const pMid = proj(SPINNER.x, SPINNER.y, 13);
+      const bw = 24 * pMid.s;
+      const bh = (2 + 11 * spinScale) * pMid.s;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(pMid.x - bw * 0.5, pMid.y - bh * 0.5, bw, bh);
+      ctx.strokeRect(pMid.x - bw * 0.5, pMid.y - bh * 0.5, bw, bh);
+      ctx.restore();
+    }
+
+    function draw3DBumpers(t) {
+      // Sort bumpers back-to-front by y
+      const sorted = BUMPERS.slice().sort((a, b) => a.y - b.y);
+      const is3d = settings.camera !== 'flat';
+
+      sorted.forEach((bm) => {
+        const col = bm.tier === 2 ? '#f472b6' : (bm.tier === 1 ? '#fbbf24' : t.accent);
+        const capZ = is3d ? (19 - bm.pulse * 3) : 0;
+        const scale = 1 + bm.pulse * 0.12;
+
+        // Playfield glow + cast shadow at z = 0
+        const p0 = proj(bm.x, bm.y, 0);
+        const rx0 = bm.r * p0.s * scale;
+        const ry0 = bm.r * p0.sy * scale;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(p0.x, p0.y, rx0 + 6 + bm.pulse * 6, ry0 + 5 + bm.pulse * 5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.2 + bm.pulse * 0.36;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.beginPath();
+        ctx.ellipse(p0.x + 3, p0.y + 4, rx0 * 1.02, ry0 * 1.02, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fill();
+
+        // 3D Cylindrical Neon Bumper Body (z = 0 -> capZ)
+        const pTop = proj(bm.x, bm.y, capZ);
+        const rxT = bm.r * pTop.s * scale;
+        const ryT = bm.r * pTop.sy * scale;
+
+        if (is3d) {
+          const bodyGrad = ctx.createLinearGradient(p0.x - rx0, 0, p0.x + rx0, 0);
+          bodyGrad.addColorStop(0, '#0f172a');
+          bodyGrad.addColorStop(0.35, col);
+          bodyGrad.addColorStop(0.7, '#1e293b');
+          bodyGrad.addColorStop(1, '#090d16');
+          ctx.beginPath();
+          ctx.ellipse(p0.x, p0.y, rx0 * 0.92, ry0 * 0.92, 0, 0, Math.PI);
+          ctx.lineTo(pTop.x - rxT, pTop.y);
+          ctx.ellipse(pTop.x, pTop.y, rxT, ryT, 0, Math.PI, 0, true);
+          ctx.closePath();
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+        }
+
+        // Raised glossy dome cap at z = capZ
+        ctx.beginPath();
+        ctx.ellipse(pTop.x, pTop.y, rxT, ryT, 0, 0, Math.PI * 2);
+        const g = ctx.createRadialGradient(pTop.x - rxT * 0.28, pTop.y - ryT * 0.3, 2, pTop.x, pTop.y, rxT);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.42, col);
+        g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = 2.2 * pTop.s;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Inner cap medallion
+        ctx.beginPath();
+        ctx.ellipse(pTop.x, pTop.y, rxT * 0.5, ryT * 0.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(9, 13, 28, 0.78)';
+        ctx.fill();
+        ctx.font = `800 ${Math.round(10 * pTop.s)}px ui-monospace, Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(bm.tier === 2 ? '1K' : (bm.tier === 1 ? '500' : '250'), pTop.x, pTop.y + 0.5);
+        ctx.restore();
+      });
+    }
+
+    function draw3DTargetBlock(x, y, angle, heightZ, fillCol, strokeCol) {
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const hw = 10.5, hh = 4.5;
+      const corners = [
+        { x: x + (-hw * ca - (-hh) * sa), y: y + (-hw * sa + (-hh) * ca) },
+        { x: x + (hw * ca - (-hh) * sa),  y: y + (hw * sa + (-hh) * ca) },
+        { x: x + (hw * ca - hh * sa),     y: y + (hw * sa + hh * ca) },
+        { x: x + (-hw * ca - hh * sa),    y: y + (-hw * sa + hh * ca) }
+      ];
+      // Dark slot on playfield
+      drawProjPoly(corners, 0);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fill();
+
+      if (heightZ > 1.5 && settings.camera !== 'flat') {
+        // Extruded vertical target side faces
+        for (let i = 0; i < 4; i++) {
+          const cA = corners[i], cB = corners[(i + 1) % 4];
+          const a0 = proj(cA.x, cA.y, 0), b0 = proj(cB.x, cB.y, 0);
+          const a1 = proj(cA.x, cA.y, heightZ), b1 = proj(cB.x, cB.y, heightZ);
+          ctx.beginPath();
+          ctx.moveTo(a0.x, a0.y); ctx.lineTo(b0.x, b0.y);
+          ctx.lineTo(b1.x, b1.y); ctx.lineTo(a1.x, a1.y);
+          ctx.closePath();
+          ctx.fillStyle = fillCol;
+          ctx.globalAlpha = 0.72;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Top face
+      drawProjPoly(corners, heightZ);
+      ctx.fillStyle = fillCol;
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = strokeCol;
+      ctx.stroke();
+    }
+
+    function draw3DTargets(t, nowSec) {
+      DROP_TARGETS.forEach((dtg) => {
+        const h = dtg.down ? 1 : 14;
+        const fill = dtg.down ? 'rgba(52, 211, 153, 0.2)' : (dtg.flash > 0 ? '#ffffff' : t.emerald);
+        const stroke = dtg.down ? 'rgba(52, 211, 153, 0.4)' : '#ffffff';
+        draw3DTargetBlock(dtg.x, dtg.y, dtg.angle, h, fill, stroke);
+      });
+
+      const missionPulse = !activeMission ? 0.55 + 0.45 * Math.sin(nowSec * 7) : 1;
+      MISSION_TARGETS.forEach((mt) => {
+        const fill = mt.flash > 0
+          ? '#ffffff'
+          : (activeMission ? t.gold : `rgba(251, 191, 36, ${0.42 + missionPulse * 0.58})`);
+        draw3DTargetBlock(mt.x, mt.y, mt.angle, 13, fill, '#ffffff');
+      });
+    }
+
+    function draw3DSlingshots(t) {
+      const capZ = settings.camera === 'flat' ? 0 : 12;
+      SLINGSHOTS.forEach((s) => {
+        ctx.save();
+        // Playfield shadow at z = 0
+        drawProjPoly(s.pts, 0);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+        ctx.fill();
+
+        // Extruded rubber bumper walls (z = 0 -> capZ)
+        if (capZ > 0) {
+          for (let i = 0; i < 3; i++) {
+            const pA = s.pts[i], pB = s.pts[(i + 1) % 3];
+            const a0 = proj(pA.x, pA.y, 0), b0 = proj(pB.x, pB.y, 0);
+            const a1 = proj(pA.x, pA.y, capZ), b1 = proj(pB.x, pB.y, capZ);
+            ctx.beginPath();
+            ctx.moveTo(a0.x, a0.y); ctx.lineTo(b0.x, b0.y);
+            ctx.lineTo(b1.x, b1.y); ctx.lineTo(a1.x, a1.y);
+            ctx.closePath();
+            ctx.fillStyle = s.flash > 0 ? '#ffffff' : 'rgba(244, 114, 182, 0.45)';
+            ctx.fill();
+          }
+        }
+
+        // Raised acrylic slingshot top plate at z = capZ
+        drawProjPoly(s.pts, capZ);
+        ctx.fillStyle = s.flash > 0 ? t.accent2 : 'rgba(244, 114, 182, 0.24)';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = s.flash > 0 ? '#ffffff' : t.accent2;
+        ctx.stroke();
+
+        // Metallic screw caps on corners
+        s.pts.forEach((pt) => {
+          const sp = proj(pt.x, pt.y, capZ + 1);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 2.4 * sp.s, 0, Math.PI * 2);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+        });
+        ctx.restore();
+      });
     }
 
     function drawRankEmblem(t, nowSec) {
       const cx = 220, cy = 548;
       ctx.save();
-      // Subtle center medallion
-      ctx.beginPath();
-      ctx.arc(cx, cy, 48, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      const cp = drawProjCircle(cx, cy, 48, 0);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
       ctx.fill();
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = RANKS[rankIndex].color;
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.55;
       ctx.stroke();
       ctx.globalAlpha = 1;
 
-      // 6 Rank Chevrons arranged around the medallion
+      // 6 Rank Chevrons projected onto playfield floor
       for (let i = 0; i < RANKS.length; i++) {
         const a = -Math.PI / 2 + (i * Math.PI * 2) / RANKS.length;
         const rx = cx + Math.cos(a) * 62;
         const ry = cy + Math.sin(a) * 62;
         const unlocked = i <= rankIndex;
-        ctx.save();
-        ctx.translate(rx, ry);
-        ctx.rotate(a + Math.PI / 2);
-        ctx.beginPath();
-        ctx.moveTo(0, -8);
-        ctx.lineTo(9, 6);
-        ctx.lineTo(0, 2);
-        ctx.lineTo(-9, 6);
-        ctx.closePath();
+        const rot = a + Math.PI / 2;
+        const cr = Math.cos(rot), sr = Math.sin(rot);
+        const local = [{ x: 0, y: -8 }, { x: 9, y: 6 }, { x: 0, y: 2 }, { x: -9, y: 6 }];
+        const world = local.map((pt) => ({
+          x: rx + pt.x * cr - pt.y * sr,
+          y: ry + pt.x * sr + pt.y * cr
+        }));
+        drawProjPoly(world, 0);
         ctx.fillStyle = unlocked ? RANKS[i].color : 'rgba(255, 255, 255, 0.08)';
         ctx.fill();
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.1;
         ctx.strokeStyle = unlocked ? '#ffffff' : 'rgba(255, 255, 255, 0.2)';
         ctx.stroke();
-        ctx.restore();
       }
 
       // Center Rank label
-      ctx.font = '800 10.5px ui-monospace, Consolas, monospace';
+      ctx.font = `800 ${Math.round(10.5 * cp.s)}px ui-monospace, Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = RANKS[rankIndex].color;
-      ctx.fillText(RANKS[rankIndex].name, cx, cy - 6);
-      ctx.font = '700 9.5px ui-monospace, Consolas, monospace';
+      ctx.fillText(RANKS[rankIndex].name, cp.x, cp.y - 6 * cp.sy);
+      ctx.font = `700 ${Math.round(9.5 * cp.s)}px ui-monospace, Consolas, monospace`;
       ctx.fillStyle = '#94a3b8';
-      ctx.fillText(`MULT ${multiplier}X`, cx, cy + 9);
+      ctx.fillText(`MULT ${multiplier}X`, cp.x, cp.y + 8 * cp.sy);
 
-      // Gravity lock status dots below medallion
+      // Gravity lock status dots
       for (let l = 0; l < 3; l++) {
         const lx = cx - 18 + l * 18;
         const ly = cy + 25;
         const lit = multiballActive ? (Math.floor(nowSec * 10 + l) % 2 === 0) : l < lockedBalls;
-        ctx.beginPath();
-        ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+        drawProjCircle(lx, ly, 4.5, 0);
         ctx.fillStyle = lit ? t.accent : 'rgba(255,255,255,0.12)';
         ctx.fill();
       }
@@ -2987,7 +3518,6 @@
       const pulse = 0.4 + 0.6 * Math.abs(Math.sin(nowSec * 6));
       const arrows = [];
       if (!activeMission) {
-        // Point toward right Mission Target bank
         arrows.push({ x: 332, y: 494, angle: 0, color: t.gold });
       } else {
         const target = activeMission.def.arrow;
@@ -3000,18 +3530,17 @@
         else if (target === 'rollovers') arrows.push({ x: 220, y: 222, angle: -Math.PI / 2, color: t.gold });
       }
 
+      const local = [{ x: 13, y: 0 }, { x: -8, y: -9 }, { x: -3, y: 0 }, { x: -8, y: 9 }];
       arrows.forEach((ar) => {
+        const ca = Math.cos(ar.angle), sa = Math.sin(ar.angle);
+        const world = local.map((pt) => ({
+          x: ar.x + pt.x * ca - pt.y * sa,
+          y: ar.y + pt.x * sa + pt.y * ca
+        }));
         ctx.save();
-        ctx.translate(ar.x, ar.y);
-        ctx.rotate(ar.angle);
         ctx.globalAlpha = pulse;
+        drawProjPoly(world, 0);
         ctx.fillStyle = ar.color;
-        ctx.beginPath();
-        ctx.moveTo(12, 0);
-        ctx.lineTo(-8, -9);
-        ctx.lineTo(-3, 0);
-        ctx.lineTo(-8, 9);
-        ctx.closePath();
         ctx.fill();
         ctx.restore();
       });
@@ -3019,44 +3548,52 @@
 
     function drawPocket(x, y, r, color, label, pulse, nowSec, spinDir) {
       ctx.save();
-      ctx.translate(x, y);
       // Outer vortex halo
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 6 + pulse * 8, 0, Math.PI * 2);
+      const p = drawProjCircle(x, y, r + 6 + pulse * 8, 0);
       ctx.fillStyle = color;
       ctx.globalAlpha = 0.16 + pulse * 0.35;
       ctx.fill();
       ctx.globalAlpha = 1;
 
-      // Dark hole
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#050811';
+      // Recessed pit rim
+      drawProjCircle(x, y, r, 0);
+      ctx.fillStyle = '#04070f';
       ctx.fill();
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2 * p.s;
       ctx.strokeStyle = color;
       ctx.stroke();
 
+      // Deep inner recessed shadow
+      drawProjCircle(x, y, r * 0.72, -5);
+      ctx.fillStyle = '#010205';
+      ctx.fill();
+
       // Rotating swirl arc
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(1, p.sy / p.s);
       ctx.rotate((spinDir ? -1 : 1) * nowSec * 3.2);
       ctx.beginPath();
-      ctx.arc(0, 0, r - 4.5, 0, Math.PI * 1.15);
+      ctx.arc(0, 0, (r - 4.5) * p.s, 0, Math.PI * 1.15);
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.6;
       ctx.globalAlpha = 0.65;
       ctx.stroke();
       ctx.restore();
 
-      ctx.font = '800 8.5px ui-monospace, Consolas, monospace';
+      const lp = proj(x, y + r + 12, 0);
+      ctx.font = `800 ${Math.round(8.5 * lp.s)}px ui-monospace, Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = color;
-      ctx.fillText(label, x, y + r + 11);
+      ctx.fillText(label, lp.x, lp.y);
+      ctx.restore();
     }
 
     function drawPlunger(t) {
       const topY = 815 + plungerPull * 34;
       const botY = 856;
+      ctx.save();
       // Spring coils
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2.2;
@@ -3065,90 +3602,132 @@
       for (let i = 0; i <= coils; i++) {
         const cy = topY + 6 + ((botY - topY - 6) * i) / coils;
         const cx = 440 + (i % 2 === 0 ? -9 : 9);
-        if (i === 0) ctx.moveTo(440, topY + 6);
-        else ctx.lineTo(cx, cy);
+        const cp = proj(i === 0 ? 440 : cx, cy, 6);
+        if (i === 0) ctx.moveTo(cp.x, cp.y);
+        else ctx.lineTo(cp.x, cp.y);
       }
       ctx.stroke();
 
-      // Plunger head
-      drawRoundedRect(426, topY - 2, 28, 9, 4);
+      // 3D Plunger block
+      const headPts = [
+        { x: 426, y: topY - 2 }, { x: 454, y: topY - 2 },
+        { x: 454, y: topY + 8 }, { x: 426, y: topY + 8 }
+      ];
+      drawProjPoly(headPts, 0);
+      ctx.fillStyle = '#334155';
+      ctx.fill();
+      drawProjPoly(headPts, 10);
       ctx.fillStyle = plungerPull > 0.05 ? t.accent2 : t.accent;
       ctx.fill();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.2;
       ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFlipperCapsuleAtZ(f, z, fill, stroke, lineW) {
+      const tipX = f.px + Math.cos(f.angle) * f.len;
+      const tipY = f.py + Math.sin(f.angle) * f.len;
+      const p0 = proj(f.px, f.py, z);
+      const p1 = proj(tipX, tipY, z);
+      const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+      const r0 = f.rBase * p0.s;
+      const r1 = f.rTip * p1.s;
+
+      ctx.beginPath();
+      ctx.arc(p0.x, p0.y, r0, ang + Math.PI / 2, ang - Math.PI / 2);
+      ctx.arc(p1.x, p1.y, r1, ang - Math.PI / 2, ang + Math.PI / 2);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.lineWidth = lineW || 2;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+      return { p0, p1 };
     }
 
     function drawFlipper(f, t) {
-      const tipX = f.px + Math.cos(f.angle) * f.len;
-      const tipY = f.py + Math.sin(f.angle) * f.len;
-
+      const is3d = settings.camera !== 'flat';
+      const topZ = is3d ? 10 : 0;
       ctx.save();
-      // Drop shadow
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
-      ctx.lineWidth = 16;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(f.px, f.py + 4);
-      ctx.lineTo(tipX, tipY + 4);
-      ctx.stroke();
 
-      // Main tapered flipper body
-      const perpX = -Math.sin(f.angle);
-      const perpY = Math.cos(f.angle);
-      ctx.beginPath();
-      ctx.arc(f.px, f.py, f.rBase, f.angle + Math.PI / 2, f.angle - Math.PI / 2);
-      ctx.arc(tipX, tipY, f.rTip, f.angle - Math.PI / 2, f.angle + Math.PI / 2);
-      ctx.closePath();
-      ctx.fillStyle = tilted ? '#475569' : t.flipperFill;
-      ctx.fill();
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = tilted ? '#334155' : t.flipperTrim;
-      ctx.stroke();
+      // Playfield cast shadow at z = 0
+      ctx.save();
+      ctx.translate(3, 5);
+      drawFlipperCapsuleAtZ(f, 0, 'rgba(0, 0, 0, 0.45)', null, 0);
+      ctx.restore();
+
+      // Extruded metallic flipper side thickness (z = 0 -> topZ)
+      if (is3d) {
+        for (let z = 1; z < topZ; z += 2.2) {
+          drawFlipperCapsuleAtZ(f, z, tilted ? '#1e293b' : '#475569', null, 0);
+        }
+      }
+
+      // Specular top face at z = topZ
+      const { p0, p1 } = drawFlipperCapsuleAtZ(
+        f,
+        topZ,
+        tilted ? '#475569' : t.flipperFill,
+        tilted ? '#334155' : t.flipperTrim,
+        2.2
+      );
 
       // Inner neon accent stripe
       ctx.beginPath();
-      ctx.moveTo(f.px + perpX * 0, f.py + perpY * 0);
-      ctx.lineTo(tipX, tipY);
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
       ctx.strokeStyle = tilted ? '#64748b' : t.flipperTrim;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3 * p0.s;
+      ctx.lineCap = 'round';
       ctx.stroke();
 
-      // Pivot bolt
+      // Raised pivot cap
       ctx.beginPath();
-      ctx.arc(f.px, f.py, 4.2, 0, Math.PI * 2);
+      ctx.arc(p0.x, p0.y, 4.4 * p0.s, 0, Math.PI * 2);
       ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(p0.x - 1, p0.y - 1, 1.5 * p0.s, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
       ctx.fill();
       ctx.restore();
     }
 
     function drawBall(b, t) {
-      // Motion trail
+      const ballZ = settings.camera === 'flat' ? 0 : BALL_R;
+
+      // Motion trail projected at z = ballZ
       for (let i = 0; i < b.trail.length - 1; i++) {
-        const pt = b.trail[i];
+        const pt = proj(b.trail[i].x, b.trail[i].y, ballZ);
         const a = (i / b.trail.length) * 0.24;
         ctx.fillStyle = multiballActive ? t.accent2 : t.accent;
         ctx.globalAlpha = a;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, BALL_R * (0.45 + 0.45 * (i / b.trail.length)), 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, BALL_R * pt.s * (0.45 + 0.45 * (i / b.trail.length)), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // Shadow
+      // Offset directional shadow directly on playfield floor (z = 0)
+      const sh = proj(b.x + 3.5, b.y + 4.5, 0);
       ctx.beginPath();
-      ctx.arc(b.x + 2.5, b.y + 3.5, BALL_R, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.ellipse(sh.x, sh.y, BALL_R * sh.s * 1.04, BALL_R * sh.sy * 0.92, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
       ctx.fill();
 
-      // Glossy chrome steel sphere
-      const g = ctx.createRadialGradient(b.x - 3.5, b.y - 3.8, 1.2, b.x, b.y, BALL_R);
+      // Glossy 3D chrome steel sphere at z = ballZ
+      const bp = proj(b.x, b.y, ballZ);
+      const r = BALL_R * bp.s;
+      const g = ctx.createRadialGradient(bp.x - r * 0.34, bp.y - r * 0.38, r * 0.12, bp.x, bp.y, r);
       g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.38, '#e2e8f0');
-      g.addColorStop(0.78, '#64748b');
+      g.addColorStop(0.36, '#e2e8f0');
+      g.addColorStop(0.76, '#64748b');
       g.addColorStop(1, '#1e293b');
       ctx.beginPath();
-      ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+      ctx.arc(bp.x, bp.y, r, 0, Math.PI * 2);
       ctx.fillStyle = g;
       ctx.fill();
     }
@@ -3335,7 +3914,7 @@
       nudgeTable((Math.random() - 0.5) * 0.6, -1);
     });
 
-    // Standard HTML5 Gamepad API (0.28 engage / 0.22 release hysteresis)
+    // Standard & Multi-Pad HTML5 Gamepad API (Merged Pads + Hat Switch + 0.28/0.22 Hysteresis)
     const gpState = {
       leftFlip: false,
       rightFlip: false,
@@ -3353,17 +3932,70 @@
       focusIdx: -1
     };
 
+    function readMergedGamepad() {
+      if (!navigator.getGamepads) return null;
+      const pads = navigator.getGamepads();
+      if (!pads) return null;
+      let any = false, axX = 0, axY = 0, rAxY = 0;
+      const btns = new Uint8Array(18);
+      for (let i = 0; i < pads.length; i++) {
+        const p = pads[i];
+        if (!p || !p.connected) continue;
+        any = true;
+        if (p.axes) {
+          const lx = p.axes[0] || 0, ly = p.axes[1] || 0;
+          const ry = p.axes.length >= 4 ? (p.axes[3] || 0) : 0;
+          if (Math.abs(lx) > Math.abs(axX)) axX = lx;
+          if (Math.abs(ly) > Math.abs(axY)) axY = ly;
+          if (Math.abs(ry) > Math.abs(rAxY)) rAxY = ry;
+          // Non-standard D-pad axes (DirectInput / USB / 8BitDo / Switch)
+          if (p.mapping !== 'standard' && p.axes.length >= 8) {
+            if (p.axes[6] < -0.5) btns[14] = 1;
+            if (p.axes[6] > 0.5) btns[15] = 1;
+            if (p.axes[7] < -0.5) btns[12] = 1;
+            if (p.axes[7] > 0.5) btns[13] = 1;
+          }
+          if (p.mapping !== 'standard' && p.axes.length >= 10) {
+            const h = p.axes[9];
+            if (h >= -1.05 && h <= 1.05) {
+              if (h < -0.85 || h > 0.85) btns[12] = 1;
+              if (h > -0.85 && h < -0.05) btns[15] = 1;
+              if (h > -0.25 && h < 0.55) btns[13] = 1;
+              if (h > 0.30 && h <= 1.05) btns[14] = 1;
+            }
+          }
+        }
+        if (p.buttons) {
+          for (let b = 0; b < Math.min(p.buttons.length, 18); b++) {
+            const bt = p.buttons[b];
+            const thresh = (b === 6 || b === 7) ? 0.2 : 0.4;
+            if (bt && (bt.pressed || bt.value > thresh)) btns[b] = 1;
+          }
+        }
+      }
+      return any ? { axX, axY, rAxY, btns } : null;
+    }
+
     function clearGpFocus() {
       document.querySelectorAll('.gp-focus').forEach((el) => el.classList.remove('gp-focus'));
       gpState.focusIdx = -1;
     }
 
-    window.addEventListener('pointermove', clearGpFocus, { passive: true });
-    window.addEventListener('gamepaddisconnected', () => {
+    function resetGpState() {
       if (gpState.leftFlip) setFlipper('left', false);
       if (gpState.rightFlip) setFlipper('right', false);
       if (gpState.launch) { plungerHeld = false; plungerPull = 0; }
       Object.keys(gpState).forEach((k) => { if (typeof gpState[k] === 'boolean') gpState[k] = false; });
+    }
+
+    window.addEventListener('pointermove', clearGpFocus, { passive: true });
+    window.addEventListener('gamepadconnected', () => {
+      if ((gamePhase !== 'PLAYING' || anyModalOpen()) && gpState.focusIdx === -1) {
+        stepMenuFocus(1);
+      }
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      resetGpState();
       clearGpFocus();
     });
 
@@ -3384,55 +4016,59 @@
     }
 
     function pollGamepad() {
-      if (!navigator.getGamepads) return;
-      const pads = navigator.getGamepads();
-      if (!pads) return;
-      let pad = null;
-      for (let i = 0; i < pads.length; i++) {
-        if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+      const gp = readMergedGamepad();
+      if (!gp) {
+        resetGpState();
+        return;
       }
-      if (!pad) return;
 
-      const btn = (i) => !!(pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.35));
-      const axX = pad.axes[0] || 0;
-      const axY = pad.axes[1] || 0;
-      const rAxY = pad.axes[3] || 0;
+      const b = gp.btns;
+      const axX = gp.axX;
+      const axY = gp.axY;
+      const rAxY = gp.rAxY;
 
-      const navLeft = btn(14) || (gpState.navLeft ? axX < -0.22 : axX < -0.28);
-      const navRight = btn(15) || (gpState.navRight ? axX > 0.22 : axX > 0.28);
-      const navUp = btn(12) || (gpState.navUp ? axY < -0.22 : axY < -0.28);
-      const navDown = btn(13) || (gpState.navDown ? axY > 0.22 : axY > 0.28);
-      const a = btn(0);
-      const b = btn(1);
-      const start = btn(9);
+      const stickL = gpState.nudgeL ? axX < -0.22 : axX < -0.28;
+      const stickR = gpState.nudgeR ? axX > 0.22 : axX > 0.28;
+      const stickU = gpState.nudgeU ? axY < -0.22 : axY < -0.28;
+      const stickD = gpState.navDown ? axY > 0.22 : axY > 0.28;
 
-      if (a || b || start || navLeft || navRight || navUp || navDown) AudioEngine.unlock();
+      const navLeft = !!b[14] || stickL;
+      const navRight = !!b[15] || stickR;
+      const navUp = !!b[12] || stickU;
+      const navDown = !!b[13] || stickD;
+      const a = !!b[0];
+      const bBtn = !!b[1];
+      const start = !!b[9];
+
+      if (a || bBtn || start || navLeft || navRight || navUp || navDown || b[4] || b[5] || b[6] || b[7]) {
+        AudioEngine.unlock();
+      }
 
       // Menu navigation when overlay is open
       if (gamePhase !== 'PLAYING' || anyModalOpen()) {
         if ((navRight && !gpState.navRight) || (navDown && !gpState.navDown)) stepMenuFocus(1);
         if ((navLeft && !gpState.navLeft) || (navUp && !gpState.navUp)) stepMenuFocus(-1);
-        if (a && !gpState.a) {
+        if ((a && !gpState.a) || (start && !gpState.start && gamePhase !== 'PAUSED' && !anyModalOpen())) {
           const btns = getActiveMenuButtons();
           if (btns.length) {
             const target = btns[gpState.focusIdx >= 0 && gpState.focusIdx < btns.length ? gpState.focusIdx : 0];
             target.click();
           }
-        }
-        if ((b && !gpState.b) || (start && !gpState.start)) {
+        } else if ((bBtn && !gpState.b) || (start && !gpState.start)) {
           if (anyModalOpen()) closeModals();
           else if (gamePhase === 'PAUSED') resumeGame();
         }
       } else {
-        // Active pinball controls
-        const lf = btn(4) || btn(6);
-        const rf = btn(5) || btn(7);
+        // Active pinball controls: LT/LB/D-Left = Left Flipper, RT/RB/D-Right = Right Flipper
+        const lf = !!b[4] || !!b[6] || !!b[14];
+        const rf = !!b[5] || !!b[7] || !!b[15];
         if (lf !== gpState.leftFlip) setFlipper('left', lf);
         if (rf !== gpState.rightFlip) setFlipper('right', rf);
         gpState.leftFlip = lf;
         gpState.rightFlip = rf;
 
-        const launching = a || rAxY > 0.28;
+        // Plunger: A, D-Pad Down, or Right Stick Down
+        const launching = a || !!b[13] || rAxY > 0.28;
         if (launching) {
           plungerHeld = true;
           if (rAxY > 0.28) plungerPull = Math.min(1, rAxY);
@@ -3443,22 +4079,23 @@
         }
         gpState.launch = launching;
 
-        if (navLeft && !gpState.nudgeL) nudgeTable(-1, -0.35);
-        if (navRight && !gpState.nudgeR) nudgeTable(1, -0.35);
-        if ((navUp && !gpState.nudgeU) || (b && !gpState.b)) nudgeTable(0, -1);
-        gpState.nudgeL = navLeft;
-        gpState.nudgeR = navRight;
-        gpState.nudgeU = navUp;
+        // Table Nudge: Left Stick (L/R/Up), D-Pad Up, or B/X/Y
+        if (stickL && !gpState.nudgeL) nudgeTable(-1, -0.35);
+        if (stickR && !gpState.nudgeR) nudgeTable(1, -0.35);
+        if ((stickU && !gpState.nudgeU) || (bBtn && !gpState.b) || (!!b[12] && !gpState.navUp)) nudgeTable(0, -1);
 
         if (start && !gpState.start) pauseGame();
       }
 
+      gpState.nudgeL = stickL;
+      gpState.nudgeR = stickR;
+      gpState.nudgeU = stickU;
       gpState.navLeft = navLeft;
       gpState.navRight = navRight;
       gpState.navUp = navUp;
       gpState.navDown = navDown;
       gpState.a = a;
-      gpState.b = b;
+      gpState.b = bBtn;
       gpState.start = start;
     }
 
@@ -3521,8 +4158,11 @@
       document.getElementById('scoresModal').classList.remove('open');
       document.getElementById('settingsModal').classList.remove('open');
       if (gamePhase === 'TITLE') openOverlay('titleOverlay');
-      else if (gamePhase === 'PAUSED') openOverlay('pauseOverlay');
-      else if (gamePhase === 'GAMEOVER') openOverlay('gameoverOverlay');
+      else if (gamePhase === 'PAUSED') {
+        document.getElementById('pauseInfo').textContent =
+          `${gameMode} • Ball ${ballNum}/${maxBalls} • ${RANKS[rankIndex].name} • ${score.toLocaleString()} pts`;
+        openOverlay('pauseOverlay');
+      } else if (gamePhase === 'GAMEOVER') openOverlay('gameoverOverlay');
     }
 
     function pauseGame() {
@@ -3571,6 +4211,7 @@
 
     function syncSettingsUI() {
       document.querySelectorAll('#setTheme .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.val === settings.theme));
+      document.querySelectorAll('#setCamera .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.val === settings.camera));
       document.querySelectorAll('#setTrack .seg-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.val) === settings.track));
       document.querySelectorAll('#setDock .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.val === settings.dock));
       document.getElementById('setMusicVol').value = String(settings.musicVol);
@@ -3604,6 +4245,33 @@
     });
     document.getElementById('btnMute').addEventListener('click', toggleMute);
 
+    const FS_ENTER_SVG = '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/>';
+    const FS_EXIT_SVG = '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><polyline points="14 20 14 14 20 14"/><polyline points="10 4 10 10 4 10"/>';
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function syncFullscreenBtn() {
+      const icon = document.getElementById('fsIcon');
+      const btn = document.getElementById('btnFullscreen');
+      if (icon) icon.innerHTML = isFullscreen() ? FS_EXIT_SVG : FS_ENTER_SVG;
+      if (btn) btn.classList.toggle('active', isFullscreen());
+    }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => { syncFullscreenBtn(); resizeCanvas(); });
+    document.addEventListener('webkitfullscreenchange', () => { syncFullscreenBtn(); resizeCanvas(); });
+
     document.getElementById('btnScores').addEventListener('click', () => {
       if (gamePhase === 'PLAYING') gamePhase = 'PAUSED';
       document.querySelectorAll('#scoreTabs .score-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === gameMode));
@@ -3631,6 +4299,13 @@
         settings.theme = b.dataset.val;
         saveSettings();
         applyTheme();
+      });
+    });
+    document.querySelectorAll('#setCamera .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        settings.camera = b.dataset.val;
+        saveSettings();
+        syncSettingsUI();
       });
     });
     document.querySelectorAll('#setTrack .seg-btn').forEach((b) => {
@@ -3687,6 +4362,7 @@
       if (gamePhase === 'PLAYING') {
         stepPhysics(dt);
       }
+      renderStarfieldBackdrop(now * 0.001, dt);
       render(now);
       requestAnimationFrame(frame);
     }

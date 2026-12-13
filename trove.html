@@ -2329,6 +2329,47 @@
       const settingsBtnRect = rect();
       const lbTopBtnRect = rect();
       const menuBtnRect = rect();
+      const fsBtnRect = rect();
+
+      function isFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function toggleFullscreen() {
+        try {
+          if (isFullscreen()) {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+          } else {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (req) Promise.resolve(req.call(el)).catch(() => {});
+          }
+        } catch (_) {}
+      }
+      function drawFullscreenIcon(cx, cy, r, col) {
+        const fs = isFullscreen();
+        const s = r * 0.86, arm = r * 0.44;
+        ctx.save();
+        ctx.strokeStyle = col || '#E2E8F0';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        if (!fs) {
+          ctx.moveTo(cx - s, cy - s + arm); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx - s + arm, cy - s);
+          ctx.moveTo(cx + s - arm, cy - s); ctx.lineTo(cx + s, cy - s); ctx.lineTo(cx + s, cy - s + arm);
+          ctx.moveTo(cx + s, cy + s - arm); ctx.lineTo(cx + s, cy + s); ctx.lineTo(cx + s - arm, cy + s);
+          ctx.moveTo(cx - s + arm, cy + s); ctx.lineTo(cx - s, cy + s); ctx.lineTo(cx - s, cy + s - arm);
+        } else {
+          const k = s * 0.32;
+          ctx.moveTo(cx - s, cy - k); ctx.lineTo(cx - k, cy - k); ctx.lineTo(cx - k, cy - s);
+          ctx.moveTo(cx + k, cy - s); ctx.lineTo(cx + k, cy - k); ctx.lineTo(cx + s, cy - k);
+          ctx.moveTo(cx + s, cy + k); ctx.lineTo(cx + k, cy + k); ctx.lineTo(cx + k, cy + s);
+          ctx.moveTo(cx - k, cy + s); ctx.lineTo(cx - k, cy + k); ctx.lineTo(cx - s, cy + k);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
       const finishRunBtnRect = rect();
       const hammerBtnRect = rect();
       const crossBtnRect = rect();
@@ -2374,13 +2415,14 @@
         const btnSize = w < 390 ? 36 : 40;
         const btnGap = w < 390 ? 6 : 8;
 
-        setRect(menuBtnRect, w - pad - btnSize, safeTop + 4, w - pad, safeTop + 4 + btnSize);
+        setRect(fsBtnRect, w - pad - btnSize, safeTop + 4, w - pad, safeTop + 4 + btnSize);
+        setRect(menuBtnRect, fsBtnRect.l - btnGap - btnSize, fsBtnRect.t, fsBtnRect.l - btnGap, fsBtnRect.b);
         setRect(settingsBtnRect, menuBtnRect.l - btnGap - btnSize, menuBtnRect.t, menuBtnRect.l - btnGap, menuBtnRect.b);
         setRect(lbTopBtnRect, settingsBtnRect.l - btnGap - btnSize, menuBtnRect.t, settingsBtnRect.l - btnGap, menuBtnRect.b);
         setRect(muteBtnRect, lbTopBtnRect.l - btnGap - btnSize, menuBtnRect.t, lbTopBtnRect.l - btnGap, menuBtnRect.b);
 
         // Title top-right icons
-        setRect(titleSettingsBtnRect, w - pad - btnSize, safeTop + 4, w - pad, safeTop + 4 + btnSize);
+        setRect(titleSettingsBtnRect, fsBtnRect.l - btnGap - btnSize, safeTop + 4, fsBtnRect.l - btnGap, safeTop + 4 + btnSize);
         setRect(titleMuteBtnRect, titleSettingsBtnRect.l - btnGap - btnSize, titleSettingsBtnRect.t, titleSettingsBtnRect.l - btnGap, titleSettingsBtnRect.b);
 
         if (isLandscape) {
@@ -3041,6 +3083,8 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⚙', titleSettingsBtnRect.cx, titleSettingsBtnRect.cy + 1);
+        drawCard(fsBtnRect, 13);
+        drawFullscreenIcon(fsBtnRect.cx, fsBtnRect.cy, 8.5, dark ? '#E2E8F0' : '#334155');
 
         const titleY = isLandscape ? Math.min(h * 0.15, 96) : Math.max(82, h * 0.16);
         const letters = 'TROVE';
@@ -3159,6 +3203,9 @@
         ctx.fillStyle = dark ? '#E2E8F0' : '#2B3A55';
         ctx.font = `800 16px ${fontUI}`;
         ctx.fillText('☰', menuBtnRect.cx, menuBtnRect.cy + 1);
+
+        drawCard(fsBtnRect, 13);
+        drawFullscreenIcon(fsBtnRect.cx, fsBtnRect.cy, 8.5, dark ? '#E2E8F0' : '#2B3A55');
 
         // Progress / Timer Bar Card
         const barCard = progressBarCardRect;
@@ -3909,6 +3956,11 @@
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 
         if (engine.phase === PHASE.TITLE) {
+          if (inRect(fsBtnRect, x, y, 6)) {
+            sound.playButton();
+            toggleFullscreen();
+            return;
+          }
           if (inRect(titleMuteBtnRect, x, y, 6)) {
             toggleMute();
             return;
@@ -4013,6 +4065,11 @@
         if (inRect(menuBtnRect, x, y, 5)) {
           sound.playButton();
           engine.showTitle();
+          return;
+        }
+        if (inRect(fsBtnRect, x, y, 5)) {
+          sound.playButton();
+          toggleFullscreen();
           return;
         }
         if (engine.mode === 'JOURNEY' && inRect(hammerBtnRect, x, y)) {

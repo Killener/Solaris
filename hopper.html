@@ -1977,6 +1977,7 @@
       muteBtn: { x: 0, y: 0, w: 0, h: 0 },
       settingsBtn: { x: 0, y: 0, w: 0, h: 0 },
       pauseBtn: { x: 0, y: 0, w: 0, h: 0 },
+      fsBtn: { x: 0, y: 0, w: 0, h: 0 },
       btnLeft: { x: 0, y: 0, w: 0, h: 0 },
       btnRight: { x: 0, y: 0, w: 0, h: 0 },
       btnShoot: { x: 0, y: 0, w: 0, h: 0 },
@@ -2009,7 +2010,8 @@
 
       const hudH = 46;
       const btnSize = 40;
-      setRect(R.pauseBtn, w - pad - btnSize, safeTop + 3, btnSize, btnSize);
+      setRect(R.fsBtn, w - pad - btnSize, safeTop + 3, btnSize, btnSize);
+      setRect(R.pauseBtn, R.fsBtn.x - 8 - btnSize, safeTop + 3, btnSize, btnSize);
       setRect(R.settingsBtn, R.pauseBtn.x - 8 - btnSize, safeTop + 3, btnSize, btnSize);
       setRect(R.muteBtn, R.settingsBtn.x - 8 - btnSize, safeTop + 3, btnSize, btnSize);
 
@@ -2422,6 +2424,49 @@
       const barCol = dark ? '#E2E8F0' : '#2B3A55';
       fillRoundRect(pcx - 5.5, pcy - 7, 4, 14, 2, barCol);
       fillRoundRect(pcx + 1.5, pcy - 7, 4, 14, 2, barCol);
+
+      drawCard(R.fsBtn, 13);
+      drawFullscreenIcon(R.fsBtn.x + R.fsBtn.w / 2, R.fsBtn.y + R.fsBtn.h / 2, 9, barCol);
+    }
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function drawFullscreenIcon(cx, cy, r, col) {
+      const fs = isFullscreen();
+      const s = r * 0.86, arm = r * 0.44;
+      ctx.save();
+      ctx.strokeStyle = col || '#E2E8F0';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (!fs) {
+        ctx.moveTo(cx - s, cy - s + arm); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx - s + arm, cy - s);
+        ctx.moveTo(cx + s - arm, cy - s); ctx.lineTo(cx + s, cy - s); ctx.lineTo(cx + s, cy - s + arm);
+        ctx.moveTo(cx + s, cy + s - arm); ctx.lineTo(cx + s, cy + s); ctx.lineTo(cx + s - arm, cy + s);
+        ctx.moveTo(cx - s + arm, cy + s); ctx.lineTo(cx - s, cy + s); ctx.lineTo(cx - s, cy + s - arm);
+      } else {
+        const k = s * 0.32;
+        ctx.moveTo(cx - s, cy - k); ctx.lineTo(cx - k, cy - k); ctx.lineTo(cx - k, cy - s);
+        ctx.moveTo(cx + k, cy - s); ctx.lineTo(cx + k, cy - k); ctx.lineTo(cx + s, cy - k);
+        ctx.moveTo(cx + s, cy + k); ctx.lineTo(cx + k, cy + k); ctx.lineTo(cx + k, cy + s);
+        ctx.moveTo(cx - k, cy + s); ctx.lineTo(cx - k, cy + k); ctx.lineTo(cx - s, cy + k);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawTileBrick(l, t, tile, main, hi, sh, fullHeight) {
@@ -3065,6 +3110,11 @@
         activePointers.clear();
         syncInputs();
         engine.togglePause();
+        return;
+      }
+      if (inRect(R.fsBtn, x, y, 6)) {
+        sound.playButton();
+        toggleFullscreen();
         return;
       }
 

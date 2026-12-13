@@ -1927,6 +1927,7 @@
       settingsBtn: { x: 0, y: 0, w: 0, h: 0 },
       restartBtn: { x: 0, y: 0, w: 0, h: 0 },
       menuBtn: { x: 0, y: 0, w: 0, h: 0 },
+      fsBtn: { x: 0, y: 0, w: 0, h: 0 },
       swapHit: { x: 0, y: 0, w: 0, h: 0 },
       titleModes: {},
       titlePlayBtn: { x: 0, y: 0, w: 0, h: 0 },
@@ -1965,7 +1966,8 @@
       const btnGap = w < 380 ? 6 : 8;
       const topY = safeTop + 4;
 
-      setRect(R.menuBtn, w - pad - btnSize, topY, btnSize, btnSize);
+      setRect(R.fsBtn, w - pad - btnSize, topY, btnSize, btnSize);
+      setRect(R.menuBtn, R.fsBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.restartBtn, R.menuBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.settingsBtn, R.restartBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.muteBtn, R.settingsBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
@@ -2478,6 +2480,49 @@
       ctx.fillStyle = iconCol;
       ctx.font = '800 16px system-ui, sans-serif';
       ctx.fillText('⏸', R.menuBtn.x + R.menuBtn.w / 2, R.menuBtn.y + R.menuBtn.h / 2 + 1);
+
+      drawCard(R.fsBtn, 13);
+      drawFullscreenIcon(R.fsBtn.x + R.fsBtn.w / 2, R.fsBtn.y + R.fsBtn.h / 2, 8.5, iconCol);
+    }
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function drawFullscreenIcon(cx, cy, r, col) {
+      const fs = isFullscreen();
+      const s = r * 0.86, arm = r * 0.44;
+      ctx.save();
+      ctx.strokeStyle = col || '#E2E8F0';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (!fs) {
+        ctx.moveTo(cx - s, cy - s + arm); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx - s + arm, cy - s);
+        ctx.moveTo(cx + s - arm, cy - s); ctx.lineTo(cx + s, cy - s); ctx.lineTo(cx + s, cy - s + arm);
+        ctx.moveTo(cx + s, cy + s - arm); ctx.lineTo(cx + s, cy + s); ctx.lineTo(cx + s - arm, cy + s);
+        ctx.moveTo(cx - s + arm, cy + s); ctx.lineTo(cx - s, cy + s); ctx.lineTo(cx - s, cy + s - arm);
+      } else {
+        const k = s * 0.32;
+        ctx.moveTo(cx - s, cy - k); ctx.lineTo(cx - k, cy - k); ctx.lineTo(cx - k, cy - s);
+        ctx.moveTo(cx + k, cy - s); ctx.lineTo(cx + k, cy - k); ctx.lineTo(cx + s, cy - k);
+        ctx.moveTo(cx + s, cy + k); ctx.lineTo(cx + k, cy + k); ctx.lineTo(cx + k, cy + s);
+        ctx.moveTo(cx - k, cy + s); ctx.lineTo(cx - k, cy + k); ctx.lineTo(cx - s, cy + k);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawBoard() {
@@ -2946,6 +2991,11 @@
         engine.pauseGame();
         return;
       }
+      if (hitRect(R.fsBtn, x, y, 5)) {
+        sound.playButton();
+        toggleFullscreen();
+        return;
+      }
       if (hitRect(R.swapHit, x, y, 4)) {
         engine.swapBubbles();
         return;
@@ -2978,7 +3028,7 @@
           clickable = hitRect(R.overlayPrimary, x, y) || hitRect(R.overlaySecondary, x, y) || hitRect(R.overlayTertiary, x, y);
         } else {
           clickable = hitRect(R.muteBtn, x, y, 5) || hitRect(R.settingsBtn, x, y, 5) ||
-            hitRect(R.restartBtn, x, y, 5) || hitRect(R.menuBtn, x, y, 5) || hitRect(R.swapHit, x, y, 4);
+            hitRect(R.restartBtn, x, y, 5) || hitRect(R.menuBtn, x, y, 5) || hitRect(R.fsBtn, x, y, 5) || hitRect(R.swapHit, x, y, 4);
         }
         canvas.style.cursor = clickable ? 'pointer' : (engine.phase === PHASE.PLAYING && hitRect(R.board, x, y) ? 'crosshair' : 'default');
       }

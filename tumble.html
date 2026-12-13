@@ -2177,8 +2177,49 @@
     const settingsBtnRect = R();
     const muteBtnRect = R();
     const pauseBtnRect = R();
+    const fsBtnRect = R();
     const titleSettingsBtnRect = R();
     const titleMuteBtnRect = R();
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function drawFullscreenIcon(cx, cy, r) {
+      const fs = isFullscreen();
+      const s = r * 0.86, arm = r * 0.44;
+      ctx.save();
+      ctx.strokeStyle = isDarkTheme() ? '#e2e8f0' : '#2B3A55';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (!fs) {
+        ctx.moveTo(cx - s, cy - s + arm); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx - s + arm, cy - s);
+        ctx.moveTo(cx + s - arm, cy - s); ctx.lineTo(cx + s, cy - s); ctx.lineTo(cx + s, cy - s + arm);
+        ctx.moveTo(cx + s, cy + s - arm); ctx.lineTo(cx + s, cy + s); ctx.lineTo(cx + s - arm, cy + s);
+        ctx.moveTo(cx - s + arm, cy + s); ctx.lineTo(cx - s, cy + s); ctx.lineTo(cx - s, cy + s - arm);
+      } else {
+        const k = s * 0.32;
+        ctx.moveTo(cx - s, cy - k); ctx.lineTo(cx - k, cy - k); ctx.lineTo(cx - k, cy - s);
+        ctx.moveTo(cx + k, cy - s); ctx.lineTo(cx + k, cy - k); ctx.lineTo(cx + s, cy - k);
+        ctx.moveTo(cx + s, cy + k); ctx.lineTo(cx + k, cy + k); ctx.lineTo(cx + k, cy + s);
+        ctx.moveTo(cx - k, cy + s); ctx.lineTo(cx - k, cy + k); ctx.lineTo(cx - s, cy + k);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
 
     const btnLeftRect = R();
     const btnDownRect = R();
@@ -2219,11 +2260,12 @@
       // Top HUD buttons
       const hudHeight = 46;
       const btnSize = 40;
-      setR(pauseBtnRect, w - pad - btnSize, safeTop + 3, w - pad, safeTop + 3 + btnSize);
+      setR(fsBtnRect, w - pad - btnSize, safeTop + 3, w - pad, safeTop + 3 + btnSize);
+      setR(pauseBtnRect, fsBtnRect.l - 8 - btnSize, safeTop + 3, fsBtnRect.l - 8, safeTop + 3 + btnSize);
       setR(muteBtnRect, pauseBtnRect.l - 8 - btnSize, pauseBtnRect.t, pauseBtnRect.l - 8, pauseBtnRect.b);
       setR(settingsBtnRect, muteBtnRect.l - 8 - btnSize, pauseBtnRect.t, muteBtnRect.l - 8, pauseBtnRect.b);
 
-      setR(titleSettingsBtnRect, w - pad - btnSize, safeTop + 3, w - pad, safeTop + 3 + btnSize);
+      setR(titleSettingsBtnRect, fsBtnRect.l - 8 - btnSize, safeTop + 3, fsBtnRect.l - 8, safeTop + 3 + btnSize);
       setR(titleMuteBtnRect, titleSettingsBtnRect.l - 8 - btnSize, safeTop + 3, titleSettingsBtnRect.l - 8, safeTop + 3 + btnSize);
 
       if (isLandscape) {
@@ -2816,6 +2858,10 @@
       const py = pauseBtnRect.cy - barH / 2;
       roundRectPath(pauseBtnRect.cx - 5.5, py, barW, barH, 2); ctx.fill();
       roundRectPath(pauseBtnRect.cx + 1.5, py, barW, barH, 2); ctx.fill();
+
+      // Fullscreen button
+      drawCard(fsBtnRect, 14);
+      drawFullscreenIcon(fsBtnRect.cx, fsBtnRect.cy, 9);
     }
 
     function drawSidePanels() {
@@ -3088,7 +3134,9 @@
       const dark = isDarkTheme();
       const fontUi = getComputedStyle(document.documentElement).getPropertyValue('--font-ui');
 
-      // Top-right Mute & Settings buttons on Title screen
+      // Top-right Mute, Settings & Fullscreen buttons on Title screen
+      drawCard(fsBtnRect, 14);
+      drawFullscreenIcon(fsBtnRect.cx, fsBtnRect.cy, 9);
       drawCard(titleSettingsBtnRect, 14);
       drawGearIcon(titleSettingsBtnRect.cx, titleSettingsBtnRect.cy, 9.5);
       drawCard(titleMuteBtnRect, 14);
@@ -3382,6 +3430,11 @@
       const y = e.clientY;
 
       if (engine.phase === 'TITLE') {
+        if (contains(fsBtnRect, x, y, 6)) {
+          sound.playButton();
+          toggleFullscreen();
+          return;
+        }
         if (contains(titleSettingsBtnRect, x, y, 6)) {
           sound.playButton();
           openSettingsModal();
@@ -3458,6 +3511,11 @@
       }
       if (contains(pauseBtnRect, x, y, 6)) {
         engine.togglePause();
+        return;
+      }
+      if (contains(fsBtnRect, x, y, 6)) {
+        sound.playButton();
+        toggleFullscreen();
         return;
       }
       if (contains(holdCardRect, x, y, 4)) {

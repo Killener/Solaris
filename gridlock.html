@@ -1571,6 +1571,47 @@
     const traySlotRects = [makeRect(), makeRect(), makeRect()];
     const muteBtnRect = makeRect();
     const settingsBtnRect = makeRect();
+    const fsBtnRect = makeRect();
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function drawFullscreenIcon(cx, cy, r) {
+      const fs = isFullscreen();
+      const s = r * 0.86, arm = r * 0.44;
+      ctx.save();
+      ctx.strokeStyle = isDarkTheme() ? '#cbd5e1' : '#2B3A55';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (!fs) {
+        ctx.moveTo(cx - s, cy - s + arm); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx - s + arm, cy - s);
+        ctx.moveTo(cx + s - arm, cy - s); ctx.lineTo(cx + s, cy - s); ctx.lineTo(cx + s, cy - s + arm);
+        ctx.moveTo(cx + s, cy + s - arm); ctx.lineTo(cx + s, cy + s); ctx.lineTo(cx + s - arm, cy + s);
+        ctx.moveTo(cx - s + arm, cy + s); ctx.lineTo(cx - s, cy + s); ctx.lineTo(cx - s, cy + s - arm);
+      } else {
+        const k = s * 0.32;
+        ctx.moveTo(cx - s, cy - k); ctx.lineTo(cx - k, cy - k); ctx.lineTo(cx - k, cy - s);
+        ctx.moveTo(cx + k, cy - s); ctx.lineTo(cx + k, cy - k); ctx.lineTo(cx + s, cy - k);
+        ctx.moveTo(cx + s, cy + k); ctx.lineTo(cx + k, cy + k); ctx.lineTo(cx + k, cy + s);
+        ctx.moveTo(cx - k, cy + s); ctx.lineTo(cx - k, cy + k); ctx.lineTo(cx - s, cy + k);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
     const restartBtnRect = makeRect();
     const menuBtnRect = makeRect();
 
@@ -1702,13 +1743,14 @@
       // Top HUD buttons (Playing)
       const btnSize = Math.min(42, Math.max(36, Math.min(w, h) * 0.085));
       const btnGap = 8;
-      setRect(menuBtnRect, w - pad - btnSize, safeTop + 4, w - pad, safeTop + 4 + btnSize);
+      setRect(fsBtnRect, w - pad - btnSize, safeTop + 4, w - pad, safeTop + 4 + btnSize);
+      setRect(menuBtnRect, fsBtnRect.l - btnGap - btnSize, fsBtnRect.t, fsBtnRect.l - btnGap, fsBtnRect.b);
       setRect(restartBtnRect, menuBtnRect.l - btnGap - btnSize, menuBtnRect.t, menuBtnRect.l - btnGap, menuBtnRect.b);
       setRect(settingsBtnRect, restartBtnRect.l - btnGap - btnSize, menuBtnRect.t, restartBtnRect.l - btnGap, menuBtnRect.b);
       setRect(muteBtnRect, settingsBtnRect.l - btnGap - btnSize, menuBtnRect.t, settingsBtnRect.l - btnGap, menuBtnRect.b);
 
       // Title top-right utility buttons
-      setRect(titleSettingsBtnRect, w - pad - btnSize, safeTop + 4, w - pad, safeTop + 4 + btnSize);
+      setRect(titleSettingsBtnRect, fsBtnRect.l - btnGap - btnSize, safeTop + 4, fsBtnRect.l - btnGap, safeTop + 4 + btnSize);
       setRect(titleMuteBtnRect, titleSettingsBtnRect.l - btnGap - btnSize, titleSettingsBtnRect.t, titleSettingsBtnRect.l - btnGap, titleSettingsBtnRect.b);
 
       if (isLandscape) {
@@ -2214,6 +2256,10 @@
       ctx.font = '800 17px ' + fontUi;
       ctx.fillText('☰', rectCX(menuBtnRect), rectCY(menuBtnRect) + 0.5);
 
+      // Fullscreen button
+      drawCard(fsBtnRect, 14);
+      drawFullscreenIcon(rectCX(fsBtnRect), rectCY(fsBtnRect), 9);
+
       // Big cheerful Score
       const isLandscape = w > h && w >= 660;
       const scoreX = isLandscape ? rectCX(trayCardRect) : w * 0.5;
@@ -2520,11 +2566,13 @@
       const dark = isDarkTheme();
       const fontUi = getComputedStyle(document.documentElement).getPropertyValue('--font-ui');
 
-      // Top-right mute & settings buttons
+      // Top-right mute, settings & fullscreen buttons
       drawCard(titleMuteBtnRect, 14);
       drawSpeakerIcon(rectCX(titleMuteBtnRect), rectCY(titleMuteBtnRect), 9, settings.muted);
       drawCard(titleSettingsBtnRect, 14);
       drawGearIcon(rectCX(titleSettingsBtnRect), rectCY(titleSettingsBtnRect), 9.5);
+      drawCard(fsBtnRect, 14);
+      drawFullscreenIcon(rectCX(fsBtnRect), rectCY(fsBtnRect), 9);
 
       // Decorative bouncing blocks
       const bob = Math.sin(animTimeSec * 2.2) * 7;
@@ -2755,6 +2803,7 @@
           rectContains(titleLeaderboardBtnRect, x, y) ||
           rectContains(titleSettingsBtnRect, x, y, 4) ||
           rectContains(titleMuteBtnRect, x, y, 4) ||
+          rectContains(fsBtnRect, x, y, 4) ||
           rectContains(titleModeRects.CLASSIC, x, y) ||
           rectContains(titleModeRects.ADVENTURE, x, y);
         canvas.style.cursor = hit ? 'pointer' : 'default';
@@ -2772,7 +2821,8 @@
         rectContains(muteBtnRect, x, y, 6) ||
         rectContains(settingsBtnRect, x, y, 6) ||
         rectContains(restartBtnRect, x, y, 6) ||
-        rectContains(menuBtnRect, x, y, 6);
+        rectContains(menuBtnRect, x, y, 6) ||
+        rectContains(fsBtnRect, x, y, 6);
       if (hudHit) {
         canvas.style.cursor = 'pointer';
         return;
@@ -2793,6 +2843,11 @@
       const { x, y } = getCanvasPoint(e);
 
       if (engine.phase === PHASE.TITLE) {
+        if (rectContains(fsBtnRect, x, y, 6)) {
+          sound.playButton();
+          toggleFullscreen();
+          return;
+        }
         if (rectContains(titleMuteBtnRect, x, y, 6)) {
           toggleMute();
           return;
@@ -2854,6 +2909,11 @@
       if (rectContains(menuBtnRect, x, y, 6)) {
         sound.playButton();
         engine.showTitle();
+        return;
+      }
+      if (rectContains(fsBtnRect, x, y, 6)) {
+        sound.playButton();
+        toggleFullscreen();
         return;
       }
 

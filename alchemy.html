@@ -1759,6 +1759,7 @@
       statsTopBtn: { x: 0, y: 0, w: 0, h: 0 },
       settingsTopBtn: { x: 0, y: 0, w: 0, h: 0 },
       menuBtn: { x: 0, y: 0, w: 0, h: 0 },
+      fsBtn: { x: 0, y: 0, w: 0, h: 0 },
       btnUndo: { x: 0, y: 0, w: 0, h: 0 },
       btnHint: { x: 0, y: 0, w: 0, h: 0 },
       btnExtraTube: { x: 0, y: 0, w: 0, h: 0 },
@@ -1812,7 +1813,8 @@
       const btnGap = w < 380 ? 6 : 8;
       const topY = safeTop + 4;
 
-      setRect(R.menuBtn, w - pad - btnSize, topY, btnSize, btnSize);
+      setRect(R.fsBtn, w - pad - btnSize, topY, btnSize, btnSize);
+      setRect(R.menuBtn, R.fsBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.settingsTopBtn, R.menuBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.statsTopBtn, R.settingsTopBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.muteBtn, R.statsTopBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
@@ -2293,6 +2295,49 @@
       ctx.fillStyle = dark ? '#CBD5E1' : '#2B3A55';
       ctx.font = '700 16px system-ui, sans-serif';
       ctx.fillText('☰', R.menuBtn.x + R.menuBtn.w / 2, R.menuBtn.y + R.menuBtn.h / 2 + 1);
+
+      drawCard(R.fsBtn, 13);
+      drawFullscreenIcon(R.fsBtn.x + R.fsBtn.w / 2, R.fsBtn.y + R.fsBtn.h / 2, 8.5, dark ? '#CBD5E1' : '#2B3A55');
+    }
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function toggleFullscreen() {
+      try {
+        if (isFullscreen()) {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    function drawFullscreenIcon(cx, cy, r, col) {
+      const fs = isFullscreen();
+      const s = r * 0.86, arm = r * 0.44;
+      ctx.save();
+      ctx.strokeStyle = col || '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (!fs) {
+        ctx.moveTo(cx - s, cy - s + arm); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx - s + arm, cy - s);
+        ctx.moveTo(cx + s - arm, cy - s); ctx.lineTo(cx + s, cy - s); ctx.lineTo(cx + s, cy - s + arm);
+        ctx.moveTo(cx + s, cy + s - arm); ctx.lineTo(cx + s, cy + s); ctx.lineTo(cx + s - arm, cy + s);
+        ctx.moveTo(cx - s + arm, cy + s); ctx.lineTo(cx - s, cy + s); ctx.lineTo(cx - s, cy + s - arm);
+      } else {
+        const k = s * 0.32;
+        ctx.moveTo(cx - s, cy - k); ctx.lineTo(cx - k, cy - k); ctx.lineTo(cx - k, cy - s);
+        ctx.moveTo(cx + k, cy - s); ctx.lineTo(cx + k, cy - k); ctx.lineTo(cx + s, cy - k);
+        ctx.moveTo(cx + s, cy + k); ctx.lineTo(cx + k, cy + k); ctx.lineTo(cx + k, cy + s);
+        ctx.moveTo(cx - k, cy + s); ctx.lineTo(cx - k, cy + k); ctx.lineTo(cx - s, cy + k);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawBottles() {
@@ -2993,6 +3038,7 @@
             rectContains(R.statsTopBtn, x, y, 4) ||
             rectContains(R.settingsTopBtn, x, y, 4) ||
             rectContains(R.menuBtn, x, y, 4) ||
+            rectContains(R.fsBtn, x, y, 4) ||
             rectContains(R.btnUndo, x, y, 4) ||
             rectContains(R.btnHint, x, y, 4) ||
             rectContains(R.btnExtraTube, x, y, 4) ||
@@ -3088,6 +3134,11 @@
         sound.playButton();
         engine.showTitle();
         computeLayout();
+        return;
+      }
+      if (rectContains(R.fsBtn, x, y, 5)) {
+        sound.playButton();
+        toggleFullscreen();
         return;
       }
       if (rectContains(R.btnUndo, x, y, 4)) {
