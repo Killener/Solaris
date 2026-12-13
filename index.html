@@ -59,30 +59,56 @@
   <style>
 :root {
   --bg: #09090b;
-  --surface: #111115;
-  --surface-hover: #18181d;
-  --surface-solid: #0e0e12;
+  --surface: rgba(18, 18, 26, 0.82);
+  --surface-2: rgba(24, 24, 34, 0.88);
+  --surface-hover: rgba(30, 30, 44, 0.9);
+  --surface-solid: #111118;
   --glass-border: rgba(255, 255, 255, 0.09);
-  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.07);
   --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --accent: #e62e2e;
   --accent-bright: #ff6666;
   --accent-hover: #ff9999;
-  --accent-soft: rgba(255, 68, 68, 0.16);
-  --accent-border: rgba(255, 68, 68, 0.55);
-  --text: #ffffff;
+  --accent-soft: rgba(230, 46, 46, 0.14);
+  --accent-border: rgba(255, 102, 102, 0.45);
+  --tier-gold: #f59e0b;
+  --tier-gold-soft: rgba(245, 158, 11, 0.14);
+  --tier-violet: #a78bfa;
+  --tier-violet-soft: rgba(167, 139, 250, 0.15);
+  --tier-cyan: #38bdf8;
+  --tier-cyan-soft: rgba(56, 189, 248, 0.14);
+  --tier-emerald: #34d399;
+  --tier-emerald-soft: rgba(52, 211, 153, 0.14);
+  --cat-creation: #ff6666;
+  --cat-creation-soft: rgba(230, 46, 46, 0.15);
+  --cat-creation-border: rgba(255, 102, 102, 0.42);
+  --cat-systems: #38bdf8;
+  --cat-systems-soft: rgba(56, 189, 248, 0.14);
+  --cat-systems-border: rgba(56, 189, 248, 0.42);
+  --cat-world: #34d399;
+  --cat-world-soft: rgba(52, 211, 153, 0.14);
+  --cat-world-border: rgba(52, 211, 153, 0.42);
+  --cat-cosmos: #c084fc;
+  --cat-cosmos-soft: rgba(192, 132, 252, 0.15);
+  --cat-cosmos-border: rgba(192, 132, 252, 0.42);
+  --glow-1: rgba(230, 46, 46, 0.24);
+  --glow-2: rgba(139, 92, 246, 0.22);
+  --glow-3: rgba(14, 165, 233, 0.16);
+  --glow-4: rgba(245, 158, 11, 0.11);
+  --grid-dot: rgba(255, 255, 255, 0.055);
+  --text: #fafafa;
   --text-secondary: #d4d4d8;
   --text-muted: #a1a1aa;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --max-width: 880px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --max-width: 1180px;
   --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
-  --step-0: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
-  --step-1: clamp(1.1rem, 1.04rem + 0.3vw, 1.25rem);
-  --step-3: clamp(1.8rem, 1.5rem + 1.5vw, 2.6rem);
+  --step--1: clamp(0.78rem, 0.76rem + 0.1vw, 0.84rem);
+  --step-0: clamp(0.94rem, 0.91rem + 0.14vw, 1rem);
+  --step-1: clamp(1.08rem, 1.02rem + 0.28vw, 1.24rem);
+  --step-3: clamp(1.7rem, 1.4rem + 1.35vw, 2.35rem);
   color-scheme: dark;
   accent-color: var(--accent);
   scrollbar-color: var(--border-strong) transparent;
@@ -91,25 +117,51 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg: #f5f6fa;
-  --surface: #ffffff;
-  --surface-hover: #fafafb;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-2: rgba(248, 249, 253, 0.9);
+  --surface-hover: rgba(241, 244, 252, 0.94);
   --surface-solid: #ffffff;
   --glass-border: rgba(15, 23, 42, 0.10);
   --glass-highlight: rgba(255, 255, 255, 0.96);
   --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-strong: rgba(15, 23, 42, 0.17);
   --accent: #c81e1e;
   --accent-bright: #b91c1c;
   --accent-hover: #991b1b;
-  --accent-soft: rgba(220, 38, 38, 0.11);
-  --accent-border: rgba(220, 38, 38, 0.45);
+  --accent-soft: rgba(200, 30, 30, 0.09);
+  --accent-border: rgba(200, 30, 30, 0.38);
+  --tier-gold: #b45309;
+  --tier-gold-soft: rgba(217, 119, 6, 0.12);
+  --tier-violet: #7c3aed;
+  --tier-violet-soft: rgba(124, 58, 237, 0.11);
+  --tier-cyan: #0284c7;
+  --tier-cyan-soft: rgba(2, 132, 199, 0.11);
+  --tier-emerald: #059669;
+  --tier-emerald-soft: rgba(5, 150, 105, 0.11);
+  --cat-creation: #dc2626;
+  --cat-creation-soft: rgba(220, 38, 38, 0.10);
+  --cat-creation-border: rgba(220, 38, 38, 0.36);
+  --cat-systems: #0284c7;
+  --cat-systems-soft: rgba(2, 132, 199, 0.10);
+  --cat-systems-border: rgba(2, 132, 199, 0.36);
+  --cat-world: #059669;
+  --cat-world-soft: rgba(5, 150, 105, 0.10);
+  --cat-world-border: rgba(5, 150, 105, 0.36);
+  --cat-cosmos: #7c3aed;
+  --cat-cosmos-soft: rgba(124, 58, 237, 0.10);
+  --cat-cosmos-border: rgba(124, 58, 237, 0.36);
+  --glow-1: rgba(220, 38, 38, 0.13);
+  --glow-2: rgba(124, 58, 237, 0.13);
+  --glow-3: rgba(2, 132, 199, 0.12);
+  --glow-4: rgba(217, 119, 6, 0.08);
+  --grid-dot: rgba(15, 23, 42, 0.055);
   --text: #111318;
   --text-secondary: #2d313d;
   --text-muted: #555b6d;
 }
 
 [data-theme="light"] .site-header {
-  background: rgba(245, 246, 250, 0.78);
+  background: rgba(245, 246, 250, 0.82);
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.7), 0 6px 24px rgba(15, 23, 42, 0.06);
 }
 
@@ -128,8 +180,235 @@
   color: transparent;
 }
 
-[data-theme="light"] .search-kbd {
+[data-theme="light"] .search-kbd,
+[data-theme="light"] .cmd-kbd {
   background: rgba(15, 23, 42, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0),
+    radial-gradient(ellipse 65% 50% at 8% 0%, var(--glow-1), transparent 68%),
+    radial-gradient(ellipse 60% 50% at 92% 6%, var(--glow-2), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 15% 95%, var(--glow-3), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 88% 82%, var(--glow-4), transparent 68%);
+  background-size: 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+  color: var(--text);
+  overflow-x: clip;
+}
+
+a {
+  color: var(--accent-bright);
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+:where(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+h1, h2, h3 {
+  margin: 0 0 0.6rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--text);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 0.95rem;
+  color: var(--text-secondary);
+}
+
+p, li, .link-row-desc, .codex-list-desc {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stat-value,
+.dir-stat,
+.xp-text,
+.xp-chart-level,
+.xp-chart-delta,
+.xp-chart-xp,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Header & Footer ─────────────────────────────────────────────────────── */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(9, 9, 11, 0.78);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.site-header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding-block: 0.75rem;
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--accent-bright);
+  filter: drop-shadow(0 0 8px rgba(255, 68, 68, 0.18));
+  transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.site-brand:hover {
+  color: var(--accent-bright);
+  filter: drop-shadow(0 0 12px rgba(255, 68, 68, 0.32));
+}
+
+.site-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: block;
+  flex-shrink: 0;
+}
+
+.site-brand-text {
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #ffffff 0%, #ff7a7a 55%, #ff4444 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+}
+
+.site-nav-link {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.site-nav-link:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.site-nav-link.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+  border-color: var(--accent-border);
+  box-shadow: 0 2px 12px rgba(230, 46, 46, 0.35);
+}
+
+.cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 34px;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.cmd-trigger:hover {
+  border-color: var(--accent-border);
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.cmd-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.cmd-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.2rem 0.4rem;
 }
 
 .theme-toggle {
@@ -172,196 +451,176 @@
   display: none;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* ── Modern Almanac Shell & Sticky Rail ──────────────────────────────────── */
 
-html {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.65;
-  text-rendering: optimizeLegibility;
-  -webkit-text-size-adjust: 100%;
-  -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
-  overflow-x: clip;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--bg);
-  color: var(--text);
-  overflow-x: clip;
-}
-
-a {
-  color: var(--accent-bright);
-  text-decoration: none;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-
-a:hover {
-  color: var(--accent-hover);
-}
-
-:where(a, button, input, select, summary):focus-visible {
-  outline: 2px solid var(--accent-bright);
-  outline-offset: 2px;
-}
-
-h1, h2, h3 {
-  margin: 0 0 0.7rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-  color: var(--text);
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-p {
-  margin: 0 0 1rem;
-  color: var(--text-secondary);
-}
-
-p, li, .link-row-desc, .codex-list-desc {
-  text-wrap: pretty;
-}
-
-::selection {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.stat-value,
-.dir-stat,
-.xp-text,
-.xp-chart-level,
-.xp-chart-delta,
-.xp-chart-xp {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Header & Footer ─────────────────────────────────────────────────────── */
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(8, 8, 12, 0.62);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 8px 28px rgba(0, 0, 0, 0.55);
-}
-
-.site-header-inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding-block: 0.9rem;
-  padding-left: max(1.25rem, env(safe-area-inset-left));
-  padding-right: max(1.25rem, env(safe-area-inset-right));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-}
-
-.site-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--accent-bright);
-  filter: drop-shadow(0 0 8px rgba(255, 68, 68, 0.18));
-  transition: filter 0.18s ease, transform 0.15s ease;
-}
-
-.site-brand:hover {
-  color: var(--accent-bright);
-  filter: drop-shadow(0 0 12px rgba(255, 68, 68, 0.32));
-}
-
-.site-brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: block;
-  flex-shrink: 0;
-}
-
-.site-brand-text {
-  font-weight: 800;
-  font-size: 1.35rem;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  background: linear-gradient(90deg, #ffffff 0%, #ff7a7a 55%, #ff4444 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
-}
-
-.site-nav-link {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  font-weight: 500;
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
-}
-
-.site-nav-link:hover {
-  color: var(--text);
-}
-
-.site-nav-link.active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
-
-.site-main {
+.almanac-shell {
   flex: 1;
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding-top: 2.25rem;
+  padding-top: 1.75rem;
   padding-bottom: 4rem;
   padding-left: max(1.25rem, env(safe-area-inset-left));
   padding-right: max(1.25rem, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.almanac-rail {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding-right: 1rem;
+  border-right: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+
+.rail-group {
+  margin-bottom: 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.rail-group[open] {
+  background: var(--surface);
+  border-color: var(--grp-border, var(--border-strong));
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  padding-bottom: 0.25rem;
+}
+
+.rail-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  padding: 0.48rem 0.65rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.rail-group-label::-webkit-details-marker {
+  display: none;
+}
+
+.rail-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rail-group-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--grp-color, var(--accent-bright));
+  opacity: 0.75;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rail-group[open] > .rail-group-label .rail-group-dot {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--grp-color, var(--accent-bright));
+}
+
+.rail-group-label:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.rail-group[open] > .rail-group-label {
+  color: var(--text);
+  margin-bottom: 0.15rem;
+}
+
+.rail-chevron {
+  width: 13px;
+  height: 13px;
+  color: var(--text-muted);
+  transition: transform 0.16s ease, color 0.14s ease;
+  flex-shrink: 0;
+}
+
+.rail-group[data-group="archive"] { --grp-color: var(--accent-bright); --grp-soft: var(--accent-soft); --grp-border: var(--accent-border); }
+.rail-group[data-group="creation"] { --grp-color: var(--cat-creation); --grp-soft: var(--cat-creation-soft); --grp-border: var(--cat-creation-border); }
+.rail-group[data-group="systems"] { --grp-color: var(--cat-systems); --grp-soft: var(--cat-systems-soft); --grp-border: var(--cat-systems-border); }
+.rail-group[data-group="world"] { --grp-color: var(--cat-world); --grp-soft: var(--cat-world-soft); --grp-border: var(--cat-world-border); }
+.rail-group[data-group="cosmos"] { --grp-color: var(--cat-cosmos); --grp-soft: var(--cat-cosmos-soft); --grp-border: var(--cat-cosmos-border); }
+
+.rail-group[open] > .rail-group-label .rail-chevron {
+  transform: rotate(90deg);
+  color: var(--grp-color, var(--accent-bright));
+}
+
+.rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.3rem 0.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rail-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.36rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-left: 3px solid transparent;
+}
+
+.rail-link:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.rail-link.active {
+  color: var(--text);
+  background: var(--grp-soft, var(--accent-soft));
+  border-left-color: var(--grp-color, var(--accent-bright));
+  font-weight: 700;
+}
+
+.rail-link.active::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grp-color, var(--accent-bright));
+  box-shadow: 0 0 8px var(--grp-color, var(--accent-bright));
+  flex-shrink: 0;
+}
+
+.site-main {
+  min-width: 0;
+  width: 100%;
 }
 
 .site-footer {
   border-top: 1px solid var(--border);
-  padding-block: 1.5rem;
+  padding-block: 1.35rem;
   padding-left: max(1.25rem, env(safe-area-inset-left));
   padding-right: max(1.25rem, env(safe-area-inset-right));
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
@@ -370,45 +629,226 @@ p, li, .link-row-desc, .codex-list-desc {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
 }
 
 .back-to-top {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
-/* ── Page Header & Buttons ───────────────────────────────────────────────── */
+/* ── Shared Cards, Breadcrumbs & Buttons ─────────────────────────────────── */
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.breadcrumb-trail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.breadcrumb-trail a {
+  color: var(--text-muted);
+}
+
+.breadcrumb-trail a:hover {
+  color: var(--accent-bright);
+}
+
+.breadcrumb-current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.breadcrumb-code {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-bright);
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-hover);
+  color: var(--accent-bright);
+}
 
 .page-header {
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-bright);
+  margin-bottom: 0.25rem;
 }
 
 .page-header h1 {
   font-size: var(--step-3);
   letter-spacing: -0.035em;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.3rem;
 }
 
 .page-subtitle {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--step-0);
+  max-width: 66ch;
 }
 
-/* ── Home ────────────────────────────────────────────────────────────────── */
+/* ── Codex Home (Hero + Bento Grid) ──────────────────────────────────────── */
 
-.hero-section {
-  padding: 0 0 0.5rem;
+.hero-card {
+  padding: 1.5rem 1.65rem;
+  background:
+    radial-gradient(circle at 92% 14%, var(--cat-cosmos-soft), transparent 46%),
+    radial-gradient(circle at 6% 90%, var(--cat-systems-soft), transparent 44%),
+    linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--accent) 9%, var(--surface)) 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.hero-copy {
+  max-width: 60ch;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-bright);
+  margin-bottom: 0.5rem;
+}
+
+.hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.hero-title {
+  font-size: clamp(1.55rem, 1.3rem + 1.1vw, 2.1rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
 }
 
 .hero-lead {
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
-  line-height: 1.72;
+  font-size: var(--step-0);
+  line-height: 1.68;
   color: var(--text-secondary);
   margin-bottom: 0;
-  max-width: 68ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+
+.hero-stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--stat-accent, var(--accent));
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+}
+
+.hero-stat-box.stat-cyan { --stat-accent: var(--tier-cyan); }
+.hero-stat-box.stat-gold { --stat-accent: var(--tier-gold); }
+.hero-stat-box.stat-emerald { --stat-accent: var(--tier-emerald); }
+.hero-stat-box.stat-crimson { --stat-accent: var(--accent); }
+
+.hero-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.hero-stat-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.15rem;
 }
 
 .codex-search-wrap,
@@ -417,7 +857,7 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .codex-search-wrap {
-  margin: 1.15rem 0 0.25rem;
+  margin: 1.15rem 0 0;
 }
 
 .codex-search-wrap .search-input,
@@ -432,42 +872,45 @@ p, li, .link-row-desc, .codex-list-desc {
   transform: translateY(-50%);
   pointer-events: none;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   line-height: 1;
   color: var(--text-muted);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--glass-border);
   border-radius: 5px;
-  padding: 0.28rem 0.45rem;
+  padding: 0.25rem 0.45rem;
 }
 
 .search-count {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--text-muted);
-  margin: 1.25rem 0 0.5rem;
+  margin: 1.25rem 0 0.65rem;
 }
 
 .search-result-cat {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-muted);
-  margin-right: 0.55rem;
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  margin-right: 0.5rem;
 }
 
 .section-eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   color: var(--text-muted);
-  margin: 0 0 0.9rem;
+  margin: 0 0 0.85rem;
 }
 
 .section-eyebrow::before {
@@ -475,13 +918,103 @@ p, li, .link-row-desc, .codex-list-desc {
   width: 3px;
   height: 1.05em;
   border-radius: 999px;
-  background: var(--accent-bright);
+  background: var(--grp-color, var(--accent));
   flex-shrink: 0;
 }
 
 .home-group {
-  margin-top: 2.75rem;
+  margin-top: 2rem;
 }
+
+.home-group[data-group="creation"] { --grp-color: var(--cat-creation); --grp-soft: var(--cat-creation-soft); --grp-border: var(--cat-creation-border); }
+.home-group[data-group="systems"] { --grp-color: var(--cat-systems); --grp-soft: var(--cat-systems-soft); --grp-border: var(--cat-systems-border); }
+.home-group[data-group="world"] { --grp-color: var(--cat-world); --grp-soft: var(--cat-world-soft); --grp-border: var(--cat-world-border); }
+.home-group[data-group="cosmos"] { --grp-color: var(--cat-cosmos); --grp-soft: var(--cat-cosmos-soft); --grp-border: var(--cat-cosmos-border); }
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.bento-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1rem 1.05rem;
+  background: linear-gradient(165deg, var(--surface) 55%, color-mix(in srgb, var(--grp-color, var(--accent)) 6%, var(--surface)) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--text);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.bento-card:hover {
+  border-color: var(--grp-border, var(--accent-border));
+  background: linear-gradient(165deg, var(--surface-hover) 45%, color-mix(in srgb, var(--grp-color, var(--accent)) 11%, var(--surface-hover)) 100%);
+  color: var(--text);
+  transform: translateY(-2px);
+}
+
+.bento-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bento-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.bento-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--grp-soft, var(--accent-soft));
+  color: var(--grp-color, var(--accent-bright));
+  flex-shrink: 0;
+}
+
+.bento-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bento-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bento-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--grp-color, var(--text-muted));
+  background: var(--grp-soft, var(--bg));
+  border: 1px solid var(--grp-border, var(--border));
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-card-desc {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Search Results & Codex Lists ────────────────────────────────────────── */
 
 .link-list,
 .codex-list {
@@ -490,79 +1023,96 @@ p, li, .link-row-desc, .codex-list-desc {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.45rem;
+}
+
+.codex-list-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .link-row,
 .codex-list-item {
+  display: block;
+}
+
+.codex-row-link {
   display: grid;
-  grid-template-columns: 168px 1fr;
+  grid-template-columns: 200px 1fr;
   align-items: center;
   gap: 0.4rem 1.25rem;
-  padding: 0.65rem 0.85rem;
-  margin-inline: -0.85rem;
-}
-
-.link-row-title,
-.codex-list-link,
-.directory-name {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  width: 100%;
-  min-height: 36px;
-  padding: 0.42rem 0.9rem;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  font-weight: 600;
-  font-size: 0.9rem;
-  line-height: 1.25;
+  padding: 0.8rem 1rem;
   color: var(--text);
-  overflow-wrap: break-word;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
-.link-row-title:hover,
-.codex-list-link:hover,
-.directory-name:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
+.codex-list-item:last-child .codex-row-link,
+.link-row:last-child .codex-row-link {
+  border-bottom: none;
+}
+
+.codex-row-link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.codex-row-link:hover .codex-row-title {
   color: var(--accent-bright);
 }
 
-.link-row-title:active,
-.codex-list-link:active,
-.directory-name:active {
-  transform: translateY(1px);
+.codex-row-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.codex-row-title {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text);
+  transition: color 0.14s ease;
+}
+
+.codex-list-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 .link-row-desc,
 .codex-list-desc {
-  font-size: 0.94rem;
-  line-height: 1.55;
+  font-size: 0.88rem;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
-/* ── Compact Borderless Stats (Shared Across Profile & Codex) ────────────── */
+.codex-filter-wrap {
+  margin-bottom: 1rem;
+}
+
+/* ── Compact Borderless Stats (Shared Across Codex & Relationships) ──────── */
 
 .profile-stats {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  margin-bottom: 0.5rem;
+  gap: 0.65rem;
+  margin-bottom: 0.25rem;
 }
 
 .stat-row {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 120px 1fr;
   align-items: baseline;
-  gap: 0.35rem 1.25rem;
+  gap: 0.35rem 1rem;
 }
 
 .stat-row-title {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -574,19 +1124,23 @@ p, li, .link-row-desc, .codex-list-desc {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.45rem 1.5rem;
+  gap: 0.5rem 1.35rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .stat-item {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.35rem;
+  gap: 0.4rem;
   min-width: 0;
 }
 
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -594,7 +1148,7 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .stat-value {
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -603,28 +1157,27 @@ p, li, .link-row-desc, .codex-list-desc {
 
 .relationship-value {
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .xp-text {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
 }
 
 .xp-track {
-  flex: 1;
-  min-width: 120px;
-  max-width: 240px;
-  height: 6px;
-  background: var(--surface);
+  width: 100%;
+  height: 7px;
+  background: var(--bg);
   border-radius: 999px;
   overflow: hidden;
+  border: 1px solid var(--border);
 }
 
 .xp-fill {
   height: 100%;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), var(--tier-gold));
   border-radius: 999px;
 }
 
@@ -633,20 +1186,64 @@ p, li, .link-row-desc, .codex-list-desc {
 .directory-controls {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  margin-bottom: 1.35rem;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.segmented-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.seg-tab:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.seg-tab.active {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.seg-tab-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
 }
 
 .search-input {
   width: 100%;
-  min-height: 44px;
+  min-height: 42px;
   background: var(--surface);
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  padding: 0.65rem 0.95rem;
+  font-size: 0.95rem;
+  padding: 0.55rem 0.9rem;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
@@ -658,32 +1255,32 @@ p, li, .link-row-desc, .codex-list-desc {
 .search-input:focus {
   background: var(--surface-hover);
   border-color: var(--accent-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .filter-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.4fr 1fr 1fr;
   gap: 0.65rem;
 }
 
 .filter-select {
   width: 100%;
-  min-height: 44px;
+  min-height: 42px;
   background: var(--surface);
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 0.92rem;
-  padding: 0.55rem 0.75rem;
+  font-size: 0.88rem;
+  padding: 0.5rem 0.75rem;
   outline: none;
   cursor: pointer;
 }
 
 .filter-select:focus {
   border-color: var(--accent-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 2px var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 .filter-select option {
@@ -693,50 +1290,105 @@ p, li, .link-row-desc, .codex-list-desc {
 
 .entity-count {
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.directory-table {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.directory-head {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.35fr) minmax(160px, 1.25fr) 64px 128px 124px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.directory-head-right {
+  text-align: right;
 }
 
 .directory-list {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
 }
 
 .directory-row {
   display: grid;
-  grid-template-columns: 168px 1fr auto;
+  grid-template-columns: minmax(170px, 1.35fr) minmax(160px, 1.25fr) 64px 128px 124px;
   align-items: center;
-  gap: 0.4rem 1.25rem;
-  padding: 0.55rem 0.85rem;
-  margin-inline: -0.85rem;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  transition: background 0.14s ease;
 }
 
-.directory-row-info {
+.directory-row:last-child {
+  border-bottom: none;
+}
+
+.directory-row:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.directory-row:hover .directory-name {
+  color: var(--accent-bright);
+}
+
+.directory-entity-cell {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem 0.6rem;
+  gap: 0.45rem;
   min-width: 0;
 }
 
-.directory-meta {
-  font-size: 0.92rem;
-  color: var(--text-secondary);
+.directory-name {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text);
+  transition: color 0.14s ease;
 }
 
-.directory-row-stats {
-  display: grid;
-  grid-template-columns: 64px 132px 128px;
-  align-items: baseline;
-  gap: 0.75rem;
-  flex-shrink: 0;
+.directory-meta {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.directory-region-sub {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.dir-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.28rem;
 }
 
 .dir-stat {
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--text);
   text-align: right;
@@ -744,12 +1396,36 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .dir-stat-label {
-  font-size: 0.7rem;
+  display: none;
+  font-size: 0.68rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
   margin-right: 0.3rem;
+}
+
+.dir-bar {
+  width: 100%;
+  max-width: 102px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.dir-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.dir-bar-hp > span {
+  background: linear-gradient(90deg, var(--tier-emerald), color-mix(in srgb, var(--tier-emerald) 70%, var(--tier-cyan)));
+}
+
+.dir-bar-dmg > span {
+  background: linear-gradient(90deg, var(--accent), var(--tier-gold));
 }
 
 .pagination-container {
@@ -758,19 +1434,19 @@ p, li, .link-row-desc, .codex-list-desc {
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .page-btn {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 38px;
+  min-height: 38px;
   padding: 0 0.75rem;
   background: var(--surface);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
@@ -797,39 +1473,30 @@ p, li, .link-row-desc, .codex-list-desc {
 
 .loading-message,
 .empty-state {
-  padding: 2rem 0;
+  padding: 2rem 1rem;
+  text-align: center;
   color: var(--text-muted);
 }
 
-/* ── Profile ─────────────────────────────────────────────────────────────── */
-
-.profile-header {
-  margin-bottom: 1.5rem;
-}
-
-.profile-header h1 {
-  font-size: var(--step-3);
-  letter-spacing: -0.035em;
-  margin: 0;
-}
+/* ── Badges & Chips ──────────────────────────────────────────────────────── */
 
 .chip {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
   line-height: 1.2;
-  padding: 0.3rem 0.7rem;
+  padding: 0.22rem 0.6rem;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text-secondary);
 }
 
 .chip-sm {
-  font-size: 0.76rem;
-  padding: 0.16rem 0.5rem;
+  font-size: 0.72rem;
+  padding: 0.14rem 0.48rem;
 }
 
 .chip-accent {
@@ -838,29 +1505,408 @@ p, li, .link-row-desc, .codex-list-desc {
   color: var(--accent-bright);
 }
 
+.chip-hero {
+  background: var(--tier-cyan-soft);
+  border-color: color-mix(in srgb, var(--tier-cyan) 38%, transparent);
+  color: var(--tier-cyan);
+}
+
+.chip-elite {
+  background: var(--tier-violet-soft);
+  border-color: color-mix(in srgb, var(--tier-violet) 38%, transparent);
+  color: var(--tier-violet);
+}
+
+/* ── Profile Dossier (Asymmetric 2-Column Layout) ────────────────────────── */
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: minmax(310px, 385px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.dossier-rail {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.dossier-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.dossier-id-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.dossier-name-wrap h1 {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.95rem);
+  letter-spacing: -0.035em;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.dossier-subtitle {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.dossier-subtitle a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+}
+
+.dossier-subtitle a:hover {
+  color: var(--accent-bright);
+  text-decoration-color: var(--accent-border);
+}
+
+.dossier-level-box {
+  flex-shrink: 0;
+  text-align: right;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.dossier-level-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.dossier-level-num {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--accent-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-xp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dossier-xp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.dossier-divider {
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+}
+
+.dossier-sec-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin: 0 0 0.65rem;
+}
+
+.dossier-radar-row {
+  display: grid;
+  grid-template-columns: 165px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.dossier-radar-svg {
+  width: 100%;
+  max-width: 165px;
+  display: block;
+  margin: 0 auto;
+}
+
+.dossier-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.dossier-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dossier-kv-k {
+  color: var(--text-muted);
+}
+
+.dossier-kv-v {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-kv-sep {
+  margin-top: 0.3rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.dossier-def-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 0.9rem;
+}
+
+.dossier-def-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dossier-def-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.dossier-def-head span:first-child {
+  color: var(--text-muted);
+}
+
+.dossier-def-head span:last-child {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.sb-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--bar-color, var(--accent));
+  border-radius: inherit;
+}
+
+.def-dodge { --bar-color: var(--tier-cyan); }
+.def-resist { --bar-color: var(--tier-violet); }
+.def-deflect { --bar-color: var(--tier-gold); }
+.def-armor { --bar-color: var(--tier-emerald); }
+
+.attr-int { color: var(--tier-violet) !important; }
+.attr-str { color: var(--accent-bright) !important; }
+.attr-vit { color: var(--tier-emerald) !important; }
+.attr-agi { color: var(--tier-cyan) !important; }
+
+.dossier-combat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.dossier-mini-cell {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--cell-accent, var(--border-strong));
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.combat-hp { --cell-accent: var(--tier-emerald); }
+.combat-wpn { --cell-accent: var(--accent); }
+.combat-rng { --cell-accent: var(--tier-gold); }
+.combat-rlc { --cell-accent: var(--tier-violet); }
+
+.dossier-mini-cell .sb-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.dossier-mini-cell .sb-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.dossier-gear-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.gear-tier-cell {
+  padding: 0.45rem 0.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  text-align: center;
+}
+
+.gear-tier-slot {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.gear-tier-val {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+
+.tier-legendary { background: var(--accent-soft); border-color: var(--accent-border); }
+.tier-legendary .gear-tier-val { color: var(--accent-bright); }
+.tier-ascended { background: var(--tier-gold-soft); border-color: color-mix(in srgb, var(--tier-gold) 38%, transparent); }
+.tier-ascended .gear-tier-val { color: var(--tier-gold); }
+.tier-exceptional { background: var(--tier-violet-soft); border-color: color-mix(in srgb, var(--tier-violet) 38%, transparent); }
+.tier-exceptional .gear-tier-val { color: var(--tier-violet); }
+.tier-noteworthy { background: var(--tier-cyan-soft); border-color: color-mix(in srgb, var(--tier-cyan) 38%, transparent); }
+.tier-noteworthy .gear-tier-val { color: var(--tier-cyan); }
+.tier-common .gear-tier-val { color: var(--text-secondary); }
+.tier-none .gear-tier-val { color: var(--text-muted); font-weight: 500; }
+
+/* Right Dossier Narrative Column */
+.dossier-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.dossier-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  padding: 1.25rem 1.35rem;
+}
+
+.dossier-section > .section-heading {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin: 0 0 0.9rem;
+}
+
+.equip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.equip-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.equip-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.equip-card h3 {
+  font-size: 0.94rem;
+  margin: 0;
+}
+
+.equip-card p {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.entry-note {
+  margin-top: 0.25rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
 .prose-section {
-  margin-top: 2.75rem;
+  margin-top: 2rem;
 }
 
 .section-heading {
   font-size: var(--step-1);
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
 }
 
 .prose-list {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.95rem;
+}
+
+.prose-entry {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose-entry:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .prose-entry h3 {
-  font-size: 0.98rem;
-  margin-bottom: 0.3rem;
+  font-size: 0.96rem;
+  margin-bottom: 0.25rem;
 }
 
 .entry-sublabel {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-muted);
   margin-left: 0.35rem;
@@ -869,7 +1915,7 @@ p, li, .link-row-desc, .codex-list-desc {
 .prose-entry p,
 .prose-body p {
   font-size: var(--step-0);
-  line-height: 1.72;
+  line-height: 1.7;
 }
 
 .prose-entry p:last-child,
@@ -877,27 +1923,28 @@ p, li, .link-row-desc, .codex-list-desc {
   margin-bottom: 0;
 }
 
-.entry-note {
-  margin-top: 0.35rem;
-  font-size: 0.86rem;
-  color: var(--text-muted);
-}
-
-/* ── Codex ───────────────────────────────────────────────────────────────── */
-
-.codex-list-head {
+.rel-pills {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.codex-list-meta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.rel-pill {
+  font-size: 0.84rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
 }
+
+.rel-pill strong {
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-right: 0.3rem;
+}
+
+/* ── Codex Detail & Tables ───────────────────────────────────────────────── */
 
 .codex-detail-header {
   display: flex;
@@ -905,7 +1952,7 @@ p, li, .link-row-desc, .codex-list-desc {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .codex-detail-header h1 {
@@ -915,7 +1962,7 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .codex-stat-strip {
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.25rem;
 }
 
 .codex-pager {
@@ -924,8 +1971,27 @@ p, li, .link-row-desc, .codex-list-desc {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 2.5rem;
-  font-size: 0.94rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.codex-pager a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.codex-pager a:hover {
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
+  background: var(--surface-hover);
 }
 
 .codex-pager-next {
@@ -937,7 +2003,7 @@ p, li, .link-row-desc, .codex-list-desc {
   line-height: 1.72;
   color: var(--text-secondary);
   overflow-wrap: break-word;
-  max-width: 68ch;
+  max-width: 70ch;
 }
 
 .codex-description ul,
@@ -959,7 +2025,7 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .prose-body {
-  max-width: 68ch;
+  max-width: 70ch;
 }
 
 .prose-body a,
@@ -972,11 +2038,12 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .region-meta-strip {
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.25rem;
 }
 
 .codex-location {
-  padding: 0.55rem 0;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .codex-location:first-child {
@@ -985,16 +2052,15 @@ p, li, .link-row-desc, .codex-list-desc {
 
 .codex-location:last-child {
   padding-bottom: 0;
+  border-bottom: none;
 }
 
 .codex-location-name {
   display: inline-block;
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.25rem;
 }
-
-/* Tables inside Codex Guides */
 
 .table-scroll-wrapper {
   width: 100%;
@@ -1030,10 +2096,11 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 .avoidance-caps-table th {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text);
+  background: var(--surface-2);
   white-space: nowrap;
 }
 
@@ -1108,179 +2175,124 @@ p, li, .link-row-desc, .codex-list-desc {
   color: var(--text-muted);
 }
 
-/* Profile stat block */
-.statblock {
-  border: 1px solid var(--border);
+/* ── Global Command Palette Dialog ───────────────────────────────────────── */
+
+.cmd-dialog {
+  width: min(92vw, 600px);
+  padding: 0;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
-  margin-bottom: 0.5rem;
-}
-
-.sb-band {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 1rem 1.1rem;
-}
-
-.sb-level {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-  gap: 0.3rem;
-}
-
-.sb-level-num {
-  font-size: var(--step-3);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  background: var(--surface-solid);
   color: var(--text);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
 }
 
-.sb-band-meta {
+.cmd-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.cmd-head {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.9rem;
-  font-weight: 600;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.sb-region .sb-label {
-  margin-right: 0.35rem;
+.cmd-head svg {
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
-.sb-xp {
-  grid-column: 1 / -1;
+.cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  outline: none;
+}
+
+.cmd-input::placeholder {
+  color: var(--text-muted);
+}
+
+.cmd-results {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 0.45rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 2px;
 }
 
-.sb-xp-head {
+.cmd-item {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  transition: background 0.12s ease;
 }
 
-.sb-xp .xp-track {
-  max-width: none;
+.cmd-item:hover,
+.cmd-item.selected {
   background: var(--surface-hover);
+  color: var(--text);
 }
 
-.sb-section {
-  border-top: 1px solid var(--border);
+.cmd-item.selected {
+  outline: 1px solid var(--accent-border);
 }
 
-.sb-title {
-  margin: 0;
-  padding: 0.55rem 1.1rem 0;
-  font-size: var(--step--1);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
-}
-
-.sb-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--border);
-  border-top: 1px solid var(--border);
-  margin-top: 0.45rem;
-}
-
-.sb-grid-6 {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.sb-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+.cmd-item-main {
   min-width: 0;
-  padding: 0.6rem 1.1rem 0.75rem;
-  background: var(--surface);
 }
 
-.sb-label {
-  font-size: 0.7rem;
+.cmd-item-title {
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-}
-
-.sb-value {
-  font-size: 1rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
   color: var(--text);
-  overflow-wrap: anywhere;
 }
 
-.sb-value a,
-.sb-band-meta a {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.sb-value a:hover,
-.sb-band-meta a:hover {
-  color: var(--accent-bright);
-  text-decoration-color: var(--accent-border);
-}
-
-.sb-dim {
+.cmd-item-sub {
+  font-size: 0.78rem;
   color: var(--text-muted);
-  font-weight: 500;
-}
-
-.sb-bar {
-  display: block;
-  height: 3px;
-  margin-top: 0.2rem;
-  border-radius: 999px;
-  background: var(--surface-hover);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sb-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: inherit;
+.cmd-item-cat {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.14rem 0.5rem;
+  flex-shrink: 0;
 }
 
-@media (max-width: 640px) {
-  .sb-band,
-  .sb-cell {
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
-  }
-
-  .sb-title {
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
-  }
-
-  .sb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sb-grid-6 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 /* Skip layout/paint for off-screen rows in long lists */
@@ -1293,20 +2305,6 @@ p, li, .link-row-desc, .codex-list-desc {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .link-row-title,
-  .codex-list-link,
-  .directory-name,
-  .page-btn,
-  .chip {
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-  }
-
-  .link-row-title:hover,
-  .codex-list-link:hover,
-  .directory-name:hover {
-    transform: translateY(-1px);
-  }
-
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 0.18s;
@@ -1323,127 +2321,98 @@ p, li, .link-row-desc, .codex-list-desc {
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
-@media (max-width: 768px) {
-  .directory-row {
-    grid-template-columns: 140px 1fr;
-    gap: 0.25rem 0.9rem;
+@media (max-width: 1024px) {
+  .almanac-shell {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 
-  .directory-name {
-    grid-row: 1 / 3;
-  }
-
-  .directory-row-stats {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.25rem 0.85rem;
-  }
-
-  .dir-stat {
-    text-align: left;
+  .almanac-rail {
+    display: none;
   }
 }
 
-@media (max-width: 640px) {
-  .site-header-inner,
-  .site-main,
-  .site-footer {
-    padding-left: max(1rem, env(safe-area-inset-left));
-    padding-right: max(1rem, env(safe-area-inset-right));
+@media (max-width: 900px) {
+  .dossier-grid {
+    grid-template-columns: 1fr;
   }
 
-  .site-main {
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
+  .dossier-rail {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .directory-head {
+    display: none;
   }
 
-  .hero-section {
-    padding: 0.25rem 0 0.5rem;
-  }
-
-  .profile-stats {
-    gap: 1.5rem;
-  }
-
-  .stat-row {
+  .directory-row {
     grid-template-columns: 1fr;
     gap: 0.45rem;
+  }
+
+  .dir-stat-col {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dir-stat-label {
+    display: inline;
+  }
+
+  .dir-bar {
+    max-width: 140px;
   }
 
   .filter-row {
     grid-template-columns: 1fr;
   }
 
-  .filter-select {
-    font-size: 1rem;
+  .codex-row-link {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header-inner,
+  .almanac-shell,
+  .site-footer {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
   }
 
-  .home-group {
-    margin-top: 1.35rem;
+  .almanac-shell {
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
   }
 
-  .link-list,
-  .codex-list {
-    gap: 0.15rem;
+  .hero-card {
+    padding: 1.15rem;
   }
 
-  .directory-row {
-    grid-template-columns: 118px 1fr;
-    gap: 0.2rem 0.75rem;
-    padding: 0.5rem 0.55rem;
-    margin-inline: -0.55rem;
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .directory-name {
-    min-height: 34px;
-    padding: 0.35rem 0.55rem;
-    font-size: 0.84rem;
-    line-height: 1.2;
-    border-radius: 18px;
-  }
-
-  .directory-meta {
-    font-size: 0.86rem;
-  }
-
-  .dir-stat {
-    font-size: 0.78rem;
-  }
-
-  .link-row,
-  .codex-list-item {
-    grid-template-columns: 118px 1fr;
-    align-items: center;
-    gap: 0.25rem 0.75rem;
-    padding: 0.5rem 0.55rem;
-    margin-inline: -0.55rem;
-  }
-
-  .link-row-title,
-  .codex-list-link {
-    width: 100%;
-    min-height: 34px;
-    padding: 0.35rem 0.55rem;
-    font-size: 0.84rem;
-    line-height: 1.2;
-    border-radius: 18px;
-  }
-
-  .link-row-desc,
-  .codex-list-desc {
-    font-size: 0.87rem;
-    line-height: 1.45;
-  }
-
-  .codex-list-head {
-    flex-direction: column;
-    align-items: center;
-    gap: 0.2rem;
-  }
-
+  .cmd-trigger-text,
   .search-kbd {
     display: none;
+  }
+
+  .dossier-radar-row {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .filter-select {
+    font-size: 1rem;
   }
 
   .page-btn {
@@ -1485,6 +2454,11 @@ p, li, .link-row-desc, .codex-list-desc {
       <nav class="site-nav" aria-label="Primary">
         <a href="#codex" class="site-nav-link" data-nav="codex">Codex</a>
         <a href="#directory" class="site-nav-link" data-nav="directory">Directory</a>
+        <button type="button" id="cmdTrigger" class="cmd-trigger" aria-label="Search Solaris archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="cmd-trigger-text">Search archive...</span>
+          <kbd class="cmd-kbd" aria-hidden="true">/</kbd>
+        </button>
         <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle theme">
           <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -1493,64 +2467,92 @@ p, li, .link-row-desc, .codex-list-desc {
     </div>
   </header>
 
-  <main id="app" class="site-main">
-    <section class="hero-section">
-      <h1 class="sr-only">Solaris RPG — Science-Fantasy Codex &amp; Character Archive</h1>
-      <p class="hero-lead">
-        A text-based science-fantasy roleplaying game and universe documented since 1996. Browse canonical character profiles, live combat stats, bestiary creatures, and core rules in one compact archive.
-      </p>
-      <div class="codex-search-wrap">
-        <input type="search" id="codexSearch" class="search-input" placeholder="Search codex, characters, creatures..." aria-label="Search Solaris archive" autocomplete="off" />
-        <kbd class="search-kbd" aria-hidden="true">/</kbd>
-      </div>
-    </section>
+  <div class="almanac-shell">
+    <aside id="almanacRail" class="almanac-rail" aria-label="Archive Navigation">
+      <details class="rail-group" name="almanac-rail" data-group="archive" open>
+        <summary class="rail-group-label">
+          <span class="rail-group-title"><span class="rail-group-dot" aria-hidden="true"></span>Archive</span>
+          <svg class="rail-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </summary>
+        <ul class="rail-list">
+          <li><a href="#codex" class="rail-link" data-rail="codex-home">Codex Home</a></li>
+          <li><a href="#directory" class="rail-link" data-rail="directory">Directory</a></li>
+        </ul>
+      </details>
+      <details class="rail-group" name="almanac-rail" data-group="creation">
+        <summary class="rail-group-label">
+          <span class="rail-group-title"><span class="rail-group-dot" aria-hidden="true"></span>Creation</span>
+          <svg class="rail-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </summary>
+        <ul class="rail-list">
+          <li><a href="#codex/races" class="rail-link" data-rail="tab-races">Races</a></li>
+          <li><a href="#codex/classes" class="rail-link" data-rail="tab-classes">Classes</a></li>
+          <li><a href="#codex/trades" class="rail-link" data-rail="tab-trades">Trades</a></li>
+          <li><a href="#codex/magic" class="rail-link" data-rail="tab-magic">Magic</a></li>
+          <li><a href="#codex/creatures" class="rail-link" data-rail="tab-creatures">Creatures</a></li>
+        </ul>
+      </details>
+      <details class="rail-group" name="almanac-rail" data-group="systems">
+        <summary class="rail-group-label">
+          <span class="rail-group-title"><span class="rail-group-dot" aria-hidden="true"></span>Systems</span>
+          <svg class="rail-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </summary>
+        <ul class="rail-list">
+          <li><a href="#codex/abilities" class="rail-link" data-rail="tab-abilities">Abilities</a></li>
+          <li><a href="#codex/equipment" class="rail-link" data-rail="tab-equipment">Equipment</a></li>
+          <li><a href="#codex/mechanics" class="rail-link" data-rail="tab-mechanics">Mechanics</a></li>
+          <li><a href="#codex/gameplay" class="rail-link" data-rail="tab-gameplay">Gameplay</a></li>
+        </ul>
+      </details>
+      <details class="rail-group" name="almanac-rail" data-group="world">
+        <summary class="rail-group-label">
+          <span class="rail-group-title"><span class="rail-group-dot" aria-hidden="true"></span>World</span>
+          <svg class="rail-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </summary>
+        <ul class="rail-list">
+          <li><a href="#codex/regions" class="rail-link" data-rail="tab-regions">Regions</a></li>
+          <li><a href="#codex/locations" class="rail-link" data-rail="tab-locations">Locations</a></li>
+          <li><a href="#codex/factions" class="rail-link" data-rail="tab-factions">Factions</a></li>
+          <li><a href="#codex/technology" class="rail-link" data-rail="tab-technology">Technology</a></li>
+        </ul>
+      </details>
+      <details class="rail-group" name="almanac-rail" data-group="cosmos">
+        <summary class="rail-group-label">
+          <span class="rail-group-title"><span class="rail-group-dot" aria-hidden="true"></span>Cosmos</span>
+          <svg class="rail-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </summary>
+        <ul class="rail-list">
+          <li><a href="#codex/deities" class="rail-link" data-rail="tab-deities">Deities</a></li>
+          <li><a href="#codex/lore" class="rail-link" data-rail="tab-lore">Lore</a></li>
+          <li><a href="#codex/nomaverse" class="rail-link" data-rail="tab-nomaverse">Nomaverse</a></li>
+        </ul>
+      </details>
+    </aside>
 
-    <div id="codexIndexBody">
-      <section class="home-group">
-        <h2 class="section-eyebrow">Creation</h2>
-        <ul class="link-list">
-          <li class="link-row"><a href="#codex/races" class="link-row-title">Races</a><span class="link-row-desc">Canonical species of Solaris and their base attribute modifiers.</span></li>
-          <li class="link-row"><a href="#codex/classes" class="link-row-title">Classes</a><span class="link-row-desc">Combat archetypes defining stat growth, primary attacks, and avoidance caps.</span></li>
-          <li class="link-row"><a href="#codex/trades" class="link-row-title">Trades</a><span class="link-row-desc">Professions and background specializations across the realm.</span></li>
-          <li class="link-row"><a href="#codex/magic" class="link-row-title">Magic</a><span class="link-row-desc">Elemental, arcane, and cosmic disciplines with their stat affinities.</span></li>
-          <li class="link-row"><a href="#codex/creatures" class="link-row-title">Creatures</a><span class="link-row-desc">Bestiary types and creature combat classifications.</span></li>
-        </ul>
-      </section>
-      <section class="home-group">
-        <h2 class="section-eyebrow">Systems</h2>
-        <ul class="link-list">
-          <li class="link-row"><a href="#codex/abilities" class="link-row-title">Abilities</a><span class="link-row-desc">Ability unlock thresholds and character skill structure.</span></li>
-          <li class="link-row"><a href="#codex/equipment" class="link-row-title">Equipment</a><span class="link-row-desc">Gear slots, quality tiers, and stat multipliers.</span></li>
-          <li class="link-row"><a href="#codex/mechanics" class="link-row-title">Mechanics</a><span class="link-row-desc">Level curve, XP table, avoidance caps, and combat formulas.</span></li>
-          <li class="link-row"><a href="#codex/gameplay" class="link-row-title">Gameplay</a><span class="link-row-desc">Core RPG rules, progression, and narrative guidelines.</span></li>
-        </ul>
-      </section>
-      <section class="home-group">
-        <h2 class="section-eyebrow">World</h2>
-        <ul class="link-list">
-          <li class="link-row"><a href="#codex/regions" class="link-row-title">Regions</a><span class="link-row-desc">The 25 canonical realms, regional leaders, and governing factions.</span></li>
-          <li class="link-row"><a href="#codex/locations" class="link-row-title">Locations</a><span class="link-row-desc">Cities, outposts, and landmarks within each region.</span></li>
-          <li class="link-row"><a href="#codex/factions" class="link-row-title">Factions</a><span class="link-row-desc">Major powers, orders, and alliances shaping the universe.</span></li>
-          <li class="link-row"><a href="#codex/technology" class="link-row-title">Technology</a><span class="link-row-desc">Ciedium engineering, constructs, and scientific advancements.</span></li>
-        </ul>
-      </section>
-      <section class="home-group">
-        <h2 class="section-eyebrow">Cosmos</h2>
-        <ul class="link-list">
-          <li class="link-row"><a href="#codex/deities" class="link-row-title">Deities</a><span class="link-row-desc">The gods, wardens, and primordial beings of Solaris.</span></li>
-          <li class="link-row"><a href="#codex/lore" class="link-row-title">Lore</a><span class="link-row-desc">Chronological history and major storylines since 1996.</span></li>
-          <li class="link-row"><a href="#codex/nomaverse" class="link-row-title">Nomaverse</a><span class="link-row-desc">Dimensional cosmology across the planes of creation.</span></li>
-        </ul>
-      </section>
-    </div>
-  </main>
+    <main id="app" class="site-main">
+      <div class="loading-message">Loading Solaris archive...</div>
+    </main>
+  </div>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <span>&copy; 1996</span>
+      <span>Solaris RPG &copy; 1996</span>
       <a href="#top" class="back-to-top" id="backToTop">Back to top &uarr;</a>
     </div>
   </footer>
+
+  <dialog id="cmdDialog" class="cmd-dialog" aria-label="Search Solaris Archive">
+    <div class="cmd-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="cmdInput" class="cmd-input" placeholder="Search characters, creatures, regions, races, lore..." autocomplete="off" />
+      <kbd class="cmd-kbd" aria-hidden="true">ESC</kbd>
+    </div>
+    <div id="cmdResults" class="cmd-results" role="listbox"></div>
+    <div class="cmd-foot">
+      <span>&uarr;&darr; navigate &middot; &crarr; open</span>
+      <span>100% canonical Solaris index</span>
+    </div>
+  </dialog>
 
   <script id="solaris-data" type="application/json">
 {
@@ -8328,41 +9330,90 @@ p, li, .link-row-desc, .codex-list-desc {
     return { view: "codex", tab: null, entryId: null };
   }
 
-  function updateNavHighlight(view) {
+  function updateNavHighlight(route) {
+    const view = typeof route === "string" ? route : route.view;
+    const tab = typeof route === "object" && route ? route.tab : null;
     document.querySelectorAll(".site-nav-link").forEach((link) => {
       const navKey = link.getAttribute("data-nav");
       const active =
         navKey === view || (navKey === "directory" && view === "profile");
       link.classList.toggle("active", active);
     });
+    let activeRailLink = null;
+    document.querySelectorAll(".rail-link").forEach((link) => {
+      const key = link.getAttribute("data-rail");
+      let active = false;
+      if (key === "codex-home") active = view === "codex" && !tab;
+      else if (key === "directory") active = view === "directory" || view === "profile";
+      else if (key && key.startsWith("tab-")) active = view === "codex" && tab === key.slice(4);
+      link.classList.toggle("active", active);
+      if (active) activeRailLink = link;
+    });
+    if (activeRailLink) {
+      const parentGroup = activeRailLink.closest("details.rail-group");
+      if (parentGroup) {
+        document.querySelectorAll("#almanacRail details.rail-group").forEach((g) => {
+          g.open = g === parentGroup;
+        });
+      }
+    }
   }
 
   // ── Codex Index Helper ───────────────────────────────────────────────────
 
-  let codexGroupsHTMLCache = null;
+  const CODEX_ICON_PATHS = {
+    races: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    classes: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    trades: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    magic: '<path d="M12 2 9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5Z"/>',
+    creatures: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+    abilities: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    equipment: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    mechanics: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+    gameplay: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    regions: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    locations: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    factions: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+    technology: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>',
+    deities: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/>',
+    lore: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    nomaverse: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  };
 
-  function renderCodexGroupsHTML() {
-    if (codexGroupsHTMLCache !== null) return codexGroupsHTMLCache;
-    codexGroupsHTMLCache = CODEX_GROUPS.map(
+  function getCodexIconSVG(tabId) {
+    const path = CODEX_ICON_PATHS[tabId] || CODEX_ICON_PATHS.magic;
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  }
+
+  let codexCountsCache = null;
+
+  function renderCodexGroupsHTML(counts) {
+    const c = counts || codexCountsCache || {};
+    return CODEX_GROUPS.map(
       (group) => `
-        <section class="home-group">
+        <section class="home-group" data-group="${escapeHTML(group.label.toLowerCase())}">
           <h2 class="section-eyebrow">${escapeHTML(group.label)}</h2>
-          <ul class="link-list">
+          <div class="bento-grid">
             ${group.tabs
               .map(
                 (t) => `
-                  <li class="link-row">
-                    <a href="#codex/${t.id}" class="link-row-title">${escapeHTML(t.name)}</a>
-                    <span class="link-row-desc">${escapeHTML(t.desc)}</span>
-                  </li>
+                  <a href="#codex/${t.id}" class="bento-card">
+                    <div class="bento-card-head">
+                      <span class="bento-card-title-wrap">
+                        <span class="bento-icon">${getCodexIconSVG(t.id)}</span>
+                        <span class="bento-card-title">${escapeHTML(t.name)}</span>
+                      </span>
+                      ${c[t.id] != null ? `<span class="bento-count">${escapeHTML(String(c[t.id]))}</span>` : ""}
+                    </div>
+                    <p class="bento-card-desc">${escapeHTML(t.desc)}</p>
+                  </a>
                 `
               )
               .join("")}
-          </ul>
+          </div>
         </section>
       `
     ).join("");
-    return codexGroupsHTMLCache;
   }
 
   // ── Directory View ────────────────────────────────────────────────────────
@@ -8439,9 +9490,17 @@ p, li, .link-row-desc, .codex-list-desc {
   }
 
   const DIRECTORY_HEADER_HTML = `
+      <div class="breadcrumb-bar">
+        <div class="breadcrumb-trail">
+          <a href="#codex">Codex</a>
+          <span>/</span>
+          <span class="breadcrumb-current">Directory</span>
+        </div>
+        <span class="breadcrumb-code">Entity Registry</span>
+      </div>
       <div class="page-header">
         <h1>Directory</h1>
-        <p class="page-subtitle">Canonical heroes, storyline characters, and creatures of Solaris with computed level and combat stats.</p>
+        <p class="page-subtitle">Canonical heroes, storyline characters, and bestiary creatures of Solaris with live computed level and combat stats.</p>
       </div>`;
 
   async function renderDirectory(app, token) {
@@ -8465,6 +9524,24 @@ p, li, .link-row-desc, .codex-list-desc {
     if (token !== routeToken) return;
 
     const { core, all } = data;
+    const catCounts = {
+      "all-characters": data.characters.length,
+      hero: data.characters.filter((c) => c.entity.isHero === true).length,
+      storyline: data.characters.filter((c) => c.entity.isStoryline === true && !c.entity.isHero).length,
+      villain: all.filter((c) => c.entity.villain === true).length,
+      creature: data.creatures.length,
+      all: all.length,
+    };
+
+    const segTabs = [
+      { id: "all-characters", label: "Characters" },
+      { id: "hero", label: "Heroes" },
+      { id: "storyline", label: "Storyline" },
+      { id: "villain", label: "Villains" },
+      { id: "creature", label: "Creatures" },
+      { id: "all", label: "All" },
+    ];
+
     const regionOptions = core.regionOrder
       .map(
         (key) =>
@@ -8475,27 +9552,30 @@ p, li, .link-row-desc, .codex-list-desc {
     app.innerHTML = `${DIRECTORY_HEADER_HTML}
 
       <section class="directory-controls" aria-label="Directory Filters">
-        <div class="dir-search-wrap">
-          <input type="text" id="dirSearch" class="search-input" placeholder="Search by name..." autocomplete="off" value="${escapeHTML(directoryState.search)}" />
-          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <div class="segmented-tabs" id="dirCategoryTabs" role="tablist" aria-label="Category filter">
+          ${segTabs
+            .map(
+              (t) => `
+                <button type="button" class="seg-tab ${directoryState.category === t.id ? "active" : ""}" data-cat="${t.id}" role="tab" aria-selected="${directoryState.category === t.id ? "true" : "false"}">
+                  <span>${escapeHTML(t.label)}</span>
+                  <span class="seg-tab-count">${catCounts[t.id]}</span>
+                </button>
+              `
+            )
+            .join("")}
         </div>
         <div class="filter-row">
-          <select id="dirCategory" class="filter-select" aria-label="Category">
-            <option value="all-characters">All Characters</option>
-            <option value="hero">Heroes Only</option>
-            <option value="storyline">Storyline Only</option>
-            <option value="villain">Villains Only</option>
-            <option value="creature">Creatures Only</option>
-            <option value="all">All Entities</option>
-          </select>
+          <div class="dir-search-wrap">
+            <input type="text" id="dirSearch" class="search-input" placeholder="Filter by name..." autocomplete="off" value="${escapeHTML(directoryState.search)}" />
+          </div>
           <select id="dirRegion" class="filter-select" aria-label="Region">
             <option value="">All Regions</option>
             ${regionOptions}
           </select>
           <select id="dirSort" class="filter-select" aria-label="Sort Order">
             <option value="name">Sort: Name (A-Z)</option>
-            <option value="level-asc">Sort: Level (Low-High)</option>
             <option value="level-desc">Sort: Level (High-Low)</option>
+            <option value="level-asc">Sort: Level (Low-High)</option>
             <option value="health-desc">Sort: Health (High-Low)</option>
             <option value="damage-desc">Sort: Damage (High-Low)</option>
             <option value="region">Sort: Region</option>
@@ -8504,19 +9584,27 @@ p, li, .link-row-desc, .codex-list-desc {
       </section>
 
       <div id="dirCount" class="entity-count"></div>
-      <div id="dirList" class="directory-list"></div>
+      <div class="directory-table">
+        <div class="directory-head" aria-hidden="true">
+          <div>Entity</div>
+          <div>Archetype &amp; Region</div>
+          <div class="directory-head-right">Lv</div>
+          <div class="directory-head-right">Health</div>
+          <div class="directory-head-right">Top DMG</div>
+        </div>
+        <div id="dirList" class="directory-list"></div>
+      </div>
       <div id="dirPagination" class="pagination-container"></div>
     `;
 
     const searchEl = document.getElementById("dirSearch");
-    const catEl = document.getElementById("dirCategory");
+    const catTabsEl = document.getElementById("dirCategoryTabs");
     const regionEl = document.getElementById("dirRegion");
     const sortEl = document.getElementById("dirSort");
     const countEl = document.getElementById("dirCount");
     const listEl = document.getElementById("dirList");
     const pageEl = document.getElementById("dirPagination");
 
-    catEl.value = directoryState.category;
     regionEl.value = directoryState.region;
     sortEl.value = directoryState.sort;
 
@@ -8535,6 +9623,14 @@ p, li, .link-row-desc, .codex-list-desc {
         return;
       }
 
+      let maxHP = 1;
+      let maxDMG = 1;
+      for (let i = 0; i < filtered.length; i++) {
+        const c = filtered[i].computed.combat;
+        if (c.HIT > maxHP) maxHP = c.HIT;
+        if (c.topDmg > maxDMG) maxDMG = c.topDmg;
+      }
+
       const start = (directoryState.page - 1) * ITEMS_PER_PAGE;
       const end = Math.min(start + ITEMS_PER_PAGE, total);
       const slice = filtered.slice(start, end);
@@ -8549,27 +9645,51 @@ p, li, .link-row-desc, .codex-list-desc {
           const isCreature = entity.entityType === "creature";
           const displayName = isCreature ? entity.name : entity.name.split(" ")[0];
           const href = getProfileHref(entity);
+          const regName = core.regionNames[entity.region] || "";
 
           let roleTag = "";
-          let isAccentRole = false;
+          let roleCls = "";
           if (isCreature) {
             roleTag = entity.trade || "";
-            isAccentRole = roleTag === "Boss" || roleTag === "Paragon";
+            if (roleTag === "Boss" || roleTag === "Paragon") roleCls = "chip-accent";
+            else if (roleTag === "Elite") roleCls = "chip-elite";
+          } else if (entity.villain === true) {
+            roleTag = "Villain";
+            roleCls = "chip-accent";
+          } else if (entity.isHero === true) {
+            roleTag = "Hero";
+            roleCls = "chip-hero";
           }
 
+          const logScale = (val, maxVal) => {
+            if (val <= 0 || maxVal <= 1) return 8;
+            const ratio = Math.log10(val + 1) / Math.log10(maxVal + 1);
+            return Math.max(8, Math.min(100, ratio * 100));
+          };
+          const hpPct = logScale(computed.combat.HIT, maxHP).toFixed(1);
+          const dmgPct = logScale(computed.combat.topDmg, maxDMG).toFixed(1);
+
           return `
-            <div class="directory-row">
-              <a href="${href}" class="directory-name">${escapeHTML(displayName)}</a>
-              <div class="directory-row-info">
-                ${roleTag ? `<span class="chip chip-sm ${isAccentRole ? "chip-accent" : ""}">${escapeHTML(roleTag)}</span>` : ""}
-                <span class="directory-meta">${escapeHTML(entity.race || "")} &middot; ${escapeHTML(entity.class || "")}</span>
+            <a href="${href}" class="directory-row">
+              <div class="directory-entity-cell">
+                <span class="directory-name">${escapeHTML(displayName)}</span>
+                ${roleTag ? `<span class="chip chip-sm ${roleCls}">${escapeHTML(roleTag)}</span>` : ""}
               </div>
-              <div class="directory-row-stats">
+              <div class="directory-meta">
+                ${escapeHTML(entity.race || "")} &middot; ${escapeHTML(entity.class || "")}${regName ? ` <span class="directory-region-sub">(${escapeHTML(regName)})</span>` : ""}
+              </div>
+              <div class="dir-stat-col">
                 <span class="dir-stat"><span class="dir-stat-label">Lv</span>${computed.level}</span>
-                <span class="dir-stat"><span class="dir-stat-label">HP</span>${computed.combat.HIT.toLocaleString()}</span>
-                <span class="dir-stat"><span class="dir-stat-label">DMG</span>${computed.combat.topDmg.toLocaleString()}</span>
               </div>
-            </div>
+              <div class="dir-stat-col">
+                <span class="dir-stat"><span class="dir-stat-label">HP</span>${computed.combat.HIT.toLocaleString()}</span>
+                <span class="dir-bar dir-bar-hp" aria-hidden="true"><span style="width:${hpPct}%"></span></span>
+              </div>
+              <div class="dir-stat-col">
+                <span class="dir-stat"><span class="dir-stat-label">DMG</span>${computed.combat.topDmg.toLocaleString()}</span>
+                <span class="dir-bar dir-bar-dmg" aria-hidden="true"><span style="width:${dmgPct}%"></span></span>
+              </div>
+            </a>
           `;
         })
         .join("");
@@ -8600,9 +9720,16 @@ p, li, .link-row-desc, .codex-list-desc {
       }, 180)
     );
 
-    catEl.addEventListener("change", () => {
-      directoryState.category = catEl.value;
+    catTabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-tab[data-cat]");
+      if (!btn) return;
+      directoryState.category = btn.getAttribute("data-cat");
       directoryState.page = 1;
+      catTabsEl.querySelectorAll(".seg-tab").forEach((b) => {
+        const isAct = b === btn;
+        b.classList.toggle("active", isAct);
+        b.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
       updateList();
     });
 
@@ -8753,22 +9880,64 @@ p, li, .link-row-desc, .codex-list-desc {
     if (rows.length === 0) return "";
 
     return `
-      <section class="prose-section">
+      <section class="dossier-section">
         <h2 class="section-heading">Relationships</h2>
-        <div class="profile-stats">
+        <div class="rel-pills">
           ${rows
             .map(
-              (r) => `
-                <div class="stat-row">
-                  <span class="stat-row-title">${escapeHTML(r.label)}</span>
-                  <span class="stat-value relationship-value">${r.value}</span>
-                </div>
-              `
+              (r) => `<span class="rel-pill"><strong>${escapeHTML(r.label)}:</strong> ${r.value}</span>`
             )
             .join("")}
         </div>
       </section>
     `;
+  }
+
+  function renderAttributeRadarSVG(stats) {
+    const intVal = Number(stats.INT) || 0;
+    const strVal = Number(stats.STR) || 0;
+    const vitVal = Number(stats.VIT) || 0;
+    const agiVal = Number(stats.AGI) || 0;
+    const maxVal = Math.max(intVal, strVal, vitVal, agiVal, 1);
+
+    const cx = 90;
+    const cy = 75;
+    const maxR = 50;
+    const minR = 10;
+    const scale = (v) => minR + ((v / maxVal) * (maxR - minR));
+
+    const pInt = `${cx},${(cy - scale(intVal)).toFixed(1)}`;
+    const pStr = `${(cx + scale(strVal)).toFixed(1)},${cy}`;
+    const pVit = `${cx},${(cy + scale(vitVal)).toFixed(1)}`;
+    const pAgi = `${(cx - scale(agiVal)).toFixed(1)},${cy}`;
+
+    return `
+      <svg viewBox="0 0 180 150" class="dossier-radar-svg" role="img" aria-label="Attribute distribution: INT ${intVal.toLocaleString()}, STR ${strVal.toLocaleString()}, VIT ${vitVal.toLocaleString()}, AGI ${agiVal.toLocaleString()}">
+        <polygon points="90,25 140,75 90,125 40,75" fill="none" stroke="var(--border-strong)" stroke-width="1" />
+        <polygon points="90,50 115,75 90,100 65,75" fill="none" stroke="var(--border)" stroke-width="1" />
+        <line x1="90" y1="25" x2="90" y2="125" stroke="var(--border)" stroke-width="1" />
+        <line x1="40" y1="75" x2="140" y2="75" stroke="var(--border)" stroke-width="1" />
+        <polygon points="${pInt} ${pStr} ${pVit} ${pAgi}" fill="var(--accent-soft)" stroke="var(--accent-bright)" stroke-width="2" />
+        <circle cx="${pInt.split(",")[0]}" cy="${pInt.split(",")[1]}" r="3.2" fill="var(--tier-violet)" />
+        <circle cx="${pStr.split(",")[0]}" cy="${pStr.split(",")[1]}" r="3.2" fill="var(--accent-bright)" />
+        <circle cx="${pVit.split(",")[0]}" cy="${pVit.split(",")[1]}" r="3.2" fill="var(--tier-emerald)" />
+        <circle cx="${pAgi.split(",")[0]}" cy="${pAgi.split(",")[1]}" r="3.2" fill="var(--tier-cyan)" />
+        <text x="90" y="15" text-anchor="middle" font-size="11" font-weight="600" fill="var(--tier-violet)" font-family="var(--font-mono)">INT</text>
+        <text x="157" y="79" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent-bright)" font-family="var(--font-mono)">STR</text>
+        <text x="90" y="143" text-anchor="middle" font-size="11" font-weight="600" fill="var(--tier-emerald)" font-family="var(--font-mono)">VIT</text>
+        <text x="22" y="79" text-anchor="middle" font-size="11" font-weight="600" fill="var(--tier-cyan)" font-family="var(--font-mono)">AGI</text>
+      </svg>
+    `;
+  }
+
+  function getGearTierClass(val) {
+    const v = String(val || "").toLowerCase();
+    if (v === "legendary") return "tier-legendary";
+    if (v === "ascended") return "tier-ascended";
+    if (v === "exceptional") return "tier-exceptional";
+    if (v === "noteworthy") return "tier-noteworthy";
+    if (v === "common") return "tier-common";
+    return "tier-none";
   }
 
   async function renderProfile(app, route, token) {
@@ -8834,77 +10003,53 @@ p, li, .link-row-desc, .codex-list-desc {
         ? `#codex/magic/magic-type-${encodeURIComponent(slugify(entity.magic))}`
         : "";
 
-    const overviewBlock = renderStatSection("Overview", [
-      { label: isCreature ? "Type" : "Race", value: raceDisplay, href: raceHref },
-      { label: "Class", value: entity.class || "--", href: classHref },
-      { label: isCreature ? "Rarity" : "Trade", value: entity.trade || "--", href: tradeHref },
-      { label: "Magic", value: entity.magic || "--", href: magicHref },
-    ]);
+    const linkOrText = (val, href) =>
+      val ? (href ? `<a href="${href}">${escapeHTML(val)}</a>` : escapeHTML(val)) : "";
 
-    const detailsBlock = renderStatSection("Details", [
-      { label: "Height", value: heightDisplay },
-      { label: "Weight", value: weightDisplay },
-      { label: "Power", value: computed.exp.toLocaleString() },
-      { label: isCreature ? "Bounty" : "Gold", value: `${computed.gold.toLocaleString()}g` },
-    ]);
+    const subtitleParts = [
+      linkOrText(raceDisplay, raceHref),
+      linkOrText(entity.class, classHref),
+      !isCreature ? linkOrText(entity.trade, tradeHref) : "",
+      linkOrText(entity.magic, magicHref),
+    ].filter(Boolean);
 
     let regionVal = "";
+    let regionPlain = "";
     if (entity.region) {
       const regionName = core.regionNames[entity.region] || entity.region;
+      regionPlain = regionName;
       const hasRegionPage = core.regions && core.regions[entity.region] && core.regions[entity.region].description;
       regionVal = hasRegionPage
         ? `<a href="#codex/regions/region-${encodeURIComponent(entity.region)}">${escapeHTML(regionName)}</a>`
         : escapeHTML(regionName);
     }
 
-    const attributesBlock = renderStatSection("Attributes", [
-      { label: "AGI", value: computed.stats.AGI.toLocaleString() },
-      { label: "INT", value: computed.stats.INT.toLocaleString() },
-      { label: "STR", value: computed.stats.STR.toLocaleString() },
-      { label: "VIT", value: computed.stats.VIT.toLocaleString() },
-    ]);
-
-    const defensesBlock = renderStatSection("Defenses", [
-      { label: "Dodge", value: `${computed.avoidance.DOD}%`, bar: computed.avoidance.DOD },
-      { label: "Resist", value: `${computed.avoidance.RES}%`, bar: computed.avoidance.RES },
-      { label: "Deflect", value: `${computed.avoidance.DEF}%`, bar: computed.avoidance.DEF },
-      { label: "Armor", value: `${computed.avoidance.ARM}%`, bar: computed.avoidance.ARM },
-    ]);
-
-    const combatBlock = renderStatSection("Combat", [
-      { label: "Ranged", value: computed.combat.RAP.toLocaleString() },
-      { label: "Relic", value: computed.combat.MAP.toLocaleString() },
-      { label: "Weapon", value: computed.combat.WAP.toLocaleString() },
-      { label: "Health", value: computed.combat.HIT.toLocaleString() },
-    ]);
+    let badgeHTML = "";
+    if (isCreature) {
+      const r = entity.trade || "Creature";
+      const cls = r === "Boss" || r === "Paragon" ? "chip-accent" : r === "Elite" ? "chip-elite" : "";
+      badgeHTML = `<span class="chip chip-sm ${cls}">${escapeHTML(r)}</span>`;
+    } else if (entity.villain === true) {
+      badgeHTML = `<span class="chip chip-sm chip-accent">Villain</span>`;
+    } else if (entity.isHero === true) {
+      badgeHTML = `<span class="chip chip-sm chip-hero">Canonical Hero</span>`;
+    } else {
+      badgeHTML = `<span class="chip chip-sm">Storyline Character</span>`;
+    }
 
     const hasXP = computed.xpProgress && computed.xpProgress.type !== "none";
-    const bandHTML = `
-      <div class="sb-band">
-        <div class="sb-level">
-          <span class="sb-label">Level</span>
-          <span class="sb-level-num">${escapeHTML(String(computed.level))}</span>
-        </div>
-        <div class="sb-band-meta">
-          ${regionVal ? `<span class="sb-region"><span class="sb-label">Region</span> ${regionVal}</span>` : ""}
-          ${entity.villain === true ? `<span class="chip chip-sm chip-accent">Villain</span>` : ""}
-        </div>
-        ${
-          hasXP
-            ? `<div class="sb-xp">
-                <div class="sb-xp-head">
-                  <span class="sb-label">${escapeHTML(computed.xpProgress.label)}</span>
-                  <span class="xp-text">${escapeHTML(computed.xpProgress.text)}</span>
-                </div>
-                <div class="xp-track">
-                  <div class="xp-fill" style="width:${Math.min(100, Math.max(0, computed.xpProgress.percentage)).toFixed(2)}%"></div>
-                </div>
-              </div>`
-            : ""
-        }
-      </div>
-    `;
-
+    const defenses = [
+      { label: "Dodge", val: computed.avoidance.DOD, cls: "def-dodge" },
+      { label: "Resist", val: computed.avoidance.RES, cls: "def-resist" },
+      { label: "Deflect", val: computed.avoidance.DEF, cls: "def-deflect" },
+      { label: "Armor", val: computed.avoidance.ARM, cls: "def-armor" },
+    ];
+    const combatCells = [
+      { label: "Health", val: computed.combat.HIT.toLocaleString(), cls: "combat-hp" },
+      { label: "Weapon", val: computed.combat.WAP.toLocaleString(), cls: "combat-wpn" },
+      { label: "Ranged", val: computed.combat.RAP.toLocaleString(), cls: "combat-rng" },
+      { label: "Relic", val: computed.combat.MAP.toLocaleString(), cls: "combat-rlc" },
+    ];
     const gradeEntries = [
       { label: "ACC", title: "Accessory", val: computed.grades.acc },
       { label: "RNG", title: "Ranged", val: computed.grades.rng },
@@ -8913,30 +10058,23 @@ p, li, .link-row-desc, .codex-list-desc {
       { label: "RLC", title: "Relic", val: computed.grades.rlc },
       { label: "SHD", title: "Shield", val: computed.grades.shd },
     ];
-    const gearBlock = renderStatSection(
-      "Gear Quality",
-      gradeEntries.map((g) => ({
-        label: g.label,
-        title: g.title,
-        value: g.val || "None",
-        valueClass: g.val ? "" : "sb-dim",
-      })),
-      6
-    );
 
     let equipmentHTML = "";
     if (!isCreature && Array.isArray(entity.equipment) && entity.equipment.length > 0) {
       equipmentHTML = `
-        <section class="prose-section">
-          <h2 class="section-heading">Equipment</h2>
-          <div class="prose-list">
+        <section class="dossier-section">
+          <h2 class="section-heading">Signature Equipment</h2>
+          <div class="equip-grid">
             ${entity.equipment
               .map(
                 (item) => `
-                  <article class="prose-entry">
-                    <h3>${escapeHTML(item.name)}${item.type ? ` <span class="entry-sublabel">${escapeHTML(item.type)}</span>` : ""}</h3>
+                  <article class="equip-card">
+                    <div class="equip-card-head">
+                      <h3>${escapeHTML(item.name)}</h3>
+                      ${item.type ? `<span class="chip chip-sm chip-accent">${escapeHTML(item.type)}</span>` : ""}
+                    </div>
                     <p>${escapeHTML(item.description)}</p>
-                    ${item.enchants ? `<p class="entry-note"><strong>Enchants:</strong> ${escapeHTML(item.enchants)}</p>` : ""}
+                    ${item.enchants ? `<div class="entry-note">${escapeHTML(item.enchants)}</div>` : ""}
                   </article>
                 `
               )
@@ -8949,7 +10087,7 @@ p, li, .link-row-desc, .codex-list-desc {
     let abilitiesHTML = "";
     if (Array.isArray(computed.abilities) && computed.abilities.length > 0) {
       abilitiesHTML = `
-        <section class="prose-section">
+        <section class="dossier-section">
           <h2 class="section-heading">Abilities</h2>
           <div class="prose-list">
             ${computed.abilities
@@ -8970,8 +10108,8 @@ p, li, .link-row-desc, .codex-list-desc {
     let descriptionHTML = "";
     if (entity.description) {
       descriptionHTML = `
-        <section class="prose-section">
-          <h2 class="section-heading">Description</h2>
+        <section class="dossier-section">
+          <h2 class="section-heading">${isCreature ? "Field Notes" : "Biography"}</h2>
           <div class="prose-body">${formatParagraphsHTML(entity.description)}</div>
         </section>
       `;
@@ -9002,23 +10140,121 @@ p, li, .link-row-desc, .codex-list-desc {
         : "";
 
     app.innerHTML = `
-      <header class="profile-header">
-        <h1>${escapeHTML(entity.name)}</h1>
-      </header>
+      <div class="breadcrumb-bar">
+        <div class="breadcrumb-trail">
+          <a href="#codex">Codex</a>
+          <span>/</span>
+          <a href="#directory">Directory</a>
+          <span>/</span>
+          <span class="breadcrumb-current">${escapeHTML(entity.name)}</span>
+        </div>
+        <span class="breadcrumb-code">${isCreature ? "Bestiary Dossier" : "Character Dossier"}${regionPlain ? ` // ${escapeHTML(regionPlain)}` : ""}</span>
+      </div>
 
-      <section class="statblock" aria-label="${isCreature ? "Creature" : "Character"} Stats">
-        ${bandHTML}
-        ${overviewBlock}
-        ${detailsBlock}
-        ${attributesBlock}
-        ${defensesBlock}
-        ${combatBlock}
-        ${gearBlock}
-      </section>
-      ${equipmentHTML}
-      ${abilitiesHTML}
-      ${descriptionHTML}
-      ${relationshipsHTML}
+      <div class="dossier-grid">
+        <aside class="dossier-rail" aria-label="${isCreature ? "Creature" : "Character"} Stats">
+          <div class="dossier-card">
+            <div class="dossier-id-top">
+              <div class="dossier-name-wrap">
+                ${badgeHTML}
+                <h1>${escapeHTML(entity.name)}</h1>
+                <p class="dossier-subtitle">${subtitleParts.join(" &middot; ")}</p>
+              </div>
+              <div class="dossier-level-box">
+                <div class="dossier-level-label">Level</div>
+                <div class="dossier-level-num">${escapeHTML(String(computed.level))}</div>
+              </div>
+            </div>
+
+            ${
+              hasXP
+                ? `<div class="dossier-xp">
+                    <div class="dossier-xp-head">
+                      <span class="dossier-sec-title" style="margin:0">${escapeHTML(computed.xpProgress.label)}</span>
+                      <span class="xp-text">${escapeHTML(computed.xpProgress.text)}</span>
+                    </div>
+                    <div class="xp-track">
+                      <div class="xp-fill" style="width:${Math.min(100, Math.max(0, computed.xpProgress.percentage)).toFixed(2)}%"></div>
+                    </div>
+                  </div>`
+                : ""
+            }
+
+            <div class="dossier-divider">
+              <h2 class="dossier-sec-title">Attributes &amp; Vitals</h2>
+              <div class="dossier-radar-row">
+                ${renderAttributeRadarSVG(computed.stats)}
+                <div class="dossier-kv-list">
+                  <div class="dossier-kv"><span class="dossier-kv-k attr-int">INT</span><span class="dossier-kv-v">${computed.stats.INT.toLocaleString()}</span></div>
+                  <div class="dossier-kv"><span class="dossier-kv-k attr-str">STR</span><span class="dossier-kv-v">${computed.stats.STR.toLocaleString()}</span></div>
+                  <div class="dossier-kv"><span class="dossier-kv-k attr-vit">VIT</span><span class="dossier-kv-v">${computed.stats.VIT.toLocaleString()}</span></div>
+                  <div class="dossier-kv"><span class="dossier-kv-k attr-agi">AGI</span><span class="dossier-kv-v">${computed.stats.AGI.toLocaleString()}</span></div>
+                  <div class="dossier-kv dossier-kv-sep"><span class="dossier-kv-k">Height</span><span class="dossier-kv-v">${escapeHTML(heightDisplay)}</span></div>
+                  <div class="dossier-kv"><span class="dossier-kv-k">Weight</span><span class="dossier-kv-v">${escapeHTML(weightDisplay)}</span></div>
+                  <div class="dossier-kv"><span class="dossier-kv-k">${isCreature ? "Bounty" : "Gold"}</span><span class="dossier-kv-v">${computed.gold.toLocaleString()}g</span></div>
+                  ${regionVal ? `<div class="dossier-kv"><span class="dossier-kv-k">Region</span><span class="dossier-kv-v">${regionVal}</span></div>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-divider">
+              <h2 class="dossier-sec-title">Defenses</h2>
+              <div class="dossier-def-grid">
+                ${defenses
+                  .map(
+                    (d) => `
+                      <div class="dossier-def-item ${d.cls}">
+                        <div class="dossier-def-head"><span>${d.label}</span><span>${d.val}%</span></div>
+                        <span class="sb-bar"><span style="width:${Math.min(100, Math.max(0, Number(d.val) || 0)).toFixed(1)}%"></span></span>
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="dossier-divider">
+              <h2 class="dossier-sec-title">Combat Output</h2>
+              <div class="dossier-combat-grid">
+                ${combatCells
+                  .map(
+                    (c) => `
+                      <div class="dossier-mini-cell ${c.cls}">
+                        <span class="sb-label">${c.label}</span>
+                        <span class="sb-value">${c.val}</span>
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="dossier-divider">
+              <h2 class="dossier-sec-title">Gear Quality</h2>
+              <div class="dossier-gear-grid">
+                ${gradeEntries
+                  .map(
+                    (g) => `
+                      <div class="gear-tier-cell ${getGearTierClass(g.val)}" title="${escapeHTML(g.title)}">
+                        <div class="gear-tier-slot">${g.label}</div>
+                        <div class="gear-tier-val">${escapeHTML(g.val || "None")}</div>
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="dossier-main">
+          ${equipmentHTML}
+          ${abilitiesHTML}
+          ${descriptionHTML}
+          ${relationshipsHTML}
+        </div>
+      </div>
+
       ${profilePagerHTML}
     `;
   }
@@ -9511,11 +10747,38 @@ p, li, .link-row-desc, .codex-list-desc {
     if (!route.tab) {
       setPageMeta("Solaris RPG — Science-Fantasy Codex & Character Archive", DEFAULT_META_DESC);
       app.innerHTML = `
-        <section class="hero-section">
-          <h1 class="sr-only">Solaris RPG — Science-Fantasy Codex &amp; Character Archive</h1>
-          <p class="hero-lead">
-            A text-based science-fantasy roleplaying game and universe documented since 1996. Browse canonical character profiles, live combat stats, bestiary creatures, and core rules in one compact archive.
-          </p>
+        <section class="hero-card">
+          <div class="hero-top">
+            <div class="hero-copy">
+              <div class="hero-eyebrow"><span class="hero-dot" aria-hidden="true"></span>Science-Fantasy RPG Codex &amp; Archive</div>
+              <h1 class="hero-title">The Solaris Universe, Documented Since 1996</h1>
+              <p class="hero-lead">
+                Explore canonical character dossiers, live combat calculations, bestiary creatures, and core rules across 25 realms in one self-contained archive.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <a href="#directory" class="btn btn-primary">Browse Directory &rarr;</a>
+              <button type="button" id="heroCmdBtn" class="btn btn-secondary">Quick Search</button>
+            </div>
+          </div>
+          <div class="hero-stats" aria-label="Archive overview">
+            <div class="hero-stat-box stat-cyan">
+              <div class="hero-stat-label">Characters</div>
+              <div class="hero-stat-val" id="heroStatChars">--</div>
+            </div>
+            <div class="hero-stat-box stat-gold">
+              <div class="hero-stat-label">Creatures</div>
+              <div class="hero-stat-val" id="heroStatCreatures">--</div>
+            </div>
+            <div class="hero-stat-box stat-emerald">
+              <div class="hero-stat-label">Regions</div>
+              <div class="hero-stat-val" id="heroStatRegions">25</div>
+            </div>
+            <div class="hero-stat-box stat-crimson">
+              <div class="hero-stat-label">Established</div>
+              <div class="hero-stat-val">1996</div>
+            </div>
+          </div>
           <div class="codex-search-wrap">
             <input type="search" id="codexSearch" class="search-input" placeholder="Search codex, characters, creatures..." aria-label="Search Solaris archive" autocomplete="off" />
             <kbd class="search-kbd" aria-hidden="true">/</kbd>
@@ -9524,6 +10787,41 @@ p, li, .link-row-desc, .codex-list-desc {
 
         <div id="codexIndexBody">${renderCodexGroupsHTML()}</div>
       `;
+
+      const heroCmdBtn = document.getElementById("heroCmdBtn");
+      if (heroCmdBtn) {
+        heroCmdBtn.addEventListener("click", () => {
+          if (typeof window.__openSolarisCmd === "function") window.__openSolarisCmd();
+        });
+      }
+
+      loadCodexBundle()
+        .then((bundle) => {
+          if (token !== routeToken) return;
+          const counts = {};
+          ORDERED_CODEX_TABS.forEach((t) => {
+            counts[t.id] = getCodexEntries(t.id, bundle).length;
+          });
+          codexCountsCache = counts;
+
+          const charCount = (bundle.entities && bundle.entities.characters && bundle.entities.characters.length) || 0;
+          const creatureCount = (bundle.entities && bundle.entities.creatures && bundle.entities.creatures.length) || 0;
+          const regionCount = Object.keys((bundle.core && bundle.core.regions) || {}).length;
+
+          const cEl = document.getElementById("heroStatChars");
+          const crEl = document.getElementById("heroStatCreatures");
+          const rEl = document.getElementById("heroStatRegions");
+          if (cEl) cEl.textContent = charCount.toLocaleString();
+          if (crEl) crEl.textContent = creatureCount.toLocaleString();
+          if (rEl && regionCount) rEl.textContent = regionCount.toLocaleString();
+
+          const searchEl = document.getElementById("codexSearch");
+          const idxBody = document.getElementById("codexIndexBody");
+          if (idxBody && (!searchEl || !searchEl.value.trim())) {
+            idxBody.innerHTML = renderCodexGroupsHTML(counts);
+          }
+        })
+        .catch(() => {});
 
       const searchInput = document.getElementById("codexSearch");
       const bodyEl = document.getElementById("codexIndexBody");
@@ -9581,18 +10879,22 @@ p, li, .link-row-desc, .codex-list-desc {
 
           bodyEl.innerHTML = `
             <div class="search-count">${countLabel}</div>
-            <ul class="link-list">
-              ${shown
-                .map(
-                  ({ item }) => `
-                    <li class="link-row">
-                      <a href="${item.href}" class="link-row-title">${escapeHTML(item.title)}</a>
-                      <span class="link-row-desc"><span class="search-result-cat">${escapeHTML(item.category)}</span>${escapeHTML(item.summary)}</span>
-                    </li>
-                  `
-                )
-                .join("")}
-            </ul>
+            <div class="codex-list-card">
+              <ul class="link-list">
+                ${shown
+                  .map(
+                    ({ item }) => `
+                      <li class="link-row">
+                        <a href="${item.href}" class="codex-row-link">
+                          <span class="codex-row-title">${escapeHTML(item.title)}</span>
+                          <span class="link-row-desc"><span class="search-result-cat">${escapeHTML(item.category)}</span>${escapeHTML(item.summary)}</span>
+                        </a>
+                      </li>
+                    `
+                  )
+                  .join("")}
+              </ul>
+            </div>
           `;
         }, 100);
 
@@ -9627,27 +10929,67 @@ p, li, .link-row-desc, .codex-list-desc {
     const entries = getCodexEntries(tab, bundle);
 
     if (!route.entryId) {
-      const listHTML = entries
-        .map(
-          (entry) => `
-            <li class="codex-list-item">
-              <div class="codex-list-head">
-                <a href="#codex/${encodeURIComponent(tab)}/${encodeURIComponent(entry.id)}" class="codex-list-link">${escapeHTML(entry.title)}</a>
-                ${entry.meta ? `<span class="codex-list-meta">${escapeHTML(entry.meta)}</span>` : ""}
-              </div>
-              ${entry.summary ? `<span class="codex-list-desc">${escapeHTML(entry.summary)}</span>` : ""}
-            </li>
-          `
-        )
-        .join("");
+      const renderItemsHTML = (items) =>
+        items.length
+          ? `<div class="codex-list-card"><ul class="codex-list">${items
+              .map(
+                (entry) => `
+                  <li class="codex-list-item">
+                    <a href="#codex/${encodeURIComponent(tab)}/${encodeURIComponent(entry.id)}" class="codex-row-link">
+                      <span class="codex-row-head">
+                        <span class="codex-row-title">${escapeHTML(entry.title)}</span>
+                        ${entry.meta ? `<span class="codex-list-meta">${escapeHTML(entry.meta)}</span>` : ""}
+                      </span>
+                      ${entry.summary ? `<span class="codex-list-desc">${escapeHTML(entry.summary)}</span>` : ""}
+                    </a>
+                  </li>
+                `
+              )
+              .join("")}</ul></div>`
+          : `<div class="empty-state">No matching entries found.</div>`;
 
       app.innerHTML = `
+        <div class="breadcrumb-bar">
+          <div class="breadcrumb-trail">
+            <a href="#codex">Codex</a>
+            <span>/</span>
+            <span class="breadcrumb-current">${escapeHTML(tabMeta.name)}</span>
+          </div>
+          <span class="breadcrumb-code">${entries.length} ${entries.length === 1 ? "entry" : "entries"}</span>
+        </div>
         <div class="page-header">
           <h1>${escapeHTML(tabMeta.name)}</h1>
           ${tabMeta.desc ? `<p class="page-subtitle">${escapeHTML(tabMeta.desc)}</p>` : ""}
         </div>
-        ${entries.length ? `<ul class="codex-list">${listHTML}</ul>` : `<div class="empty-state">No entries found.</div>`}
+        ${
+          entries.length > 6
+            ? `<div class="codex-filter-wrap">
+                <input type="search" id="codexTabFilter" class="search-input" placeholder="Filter ${escapeHTML(tabMeta.name.toLowerCase())}..." autocomplete="off" />
+              </div>`
+            : ""
+        }
+        <div id="codexTabListWrap">${renderItemsHTML(entries)}</div>
       `;
+
+      const filterEl = document.getElementById("codexTabFilter");
+      const wrapEl = document.getElementById("codexTabListWrap");
+      if (filterEl && wrapEl) {
+        filterEl.addEventListener(
+          "input",
+          debounce(() => {
+            const q = filterEl.value.trim().toLowerCase();
+            const filtered = q
+              ? entries.filter(
+                  (e) =>
+                    (e.title || "").toLowerCase().includes(q) ||
+                    (e.summary || "").toLowerCase().includes(q) ||
+                    (e.meta || "").toLowerCase().includes(q)
+                )
+              : entries;
+            wrapEl.innerHTML = renderItemsHTML(filtered);
+          }, 120)
+        );
+      }
       return;
     }
 
@@ -9706,6 +11048,16 @@ p, li, .link-row-desc, .codex-list-desc {
         : "";
 
     app.innerHTML = `
+      <div class="breadcrumb-bar">
+        <div class="breadcrumb-trail">
+          <a href="#codex">Codex</a>
+          <span>/</span>
+          <a href="#codex/${encodeURIComponent(tab)}">${escapeHTML(tabMeta.name)}</a>
+          <span>/</span>
+          <span class="breadcrumb-current">${escapeHTML(entry.title)}</span>
+        </div>
+        <span class="breadcrumb-code">${escapeHTML(tabMeta.name)}</span>
+      </div>
       <header class="codex-detail-header">
         <h1>${escapeHTML(entry.title)}</h1>
         ${entry.meta ? `<span class="chip">${escapeHTML(entry.meta)}</span>` : ""}
@@ -9724,7 +11076,7 @@ p, li, .link-row-desc, .codex-list-desc {
     const app = document.getElementById("app");
     if (!app) return;
 
-    updateNavHighlight(route.view);
+    updateNavHighlight(route);
     window.scrollTo(0, 0);
 
     if (route.view === "directory") {
@@ -9848,8 +11200,175 @@ p, li, .link-row-desc, .codex-list-desc {
       return true;
     }
 
+    const almanacRail = document.getElementById("almanacRail");
+    if (almanacRail) {
+      almanacRail.addEventListener(
+        "toggle",
+        (e) => {
+          const opened = e.target;
+          if (opened && opened.tagName === "DETAILS" && opened.open) {
+            almanacRail.querySelectorAll("details.rail-group").forEach((g) => {
+              if (g !== opened && g.open) g.open = false;
+            });
+          }
+        },
+        true
+      );
+    }
+
+    // Global Command Palette
+    const cmdDialog = document.getElementById("cmdDialog");
+    const cmdTrigger = document.getElementById("cmdTrigger");
+    const cmdInput = document.getElementById("cmdInput");
+    const cmdResults = document.getElementById("cmdResults");
+    let cmdItemsShown = [];
+    let cmdSelectedIdx = 0;
+
+    function updateCmdSelection() {
+      if (!cmdResults) return;
+      const nodes = cmdResults.querySelectorAll(".cmd-item");
+      nodes.forEach((el, idx) => {
+        const sel = idx === cmdSelectedIdx;
+        el.classList.toggle("selected", sel);
+        el.setAttribute("aria-selected", sel ? "true" : "false");
+        if (sel && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    async function renderCmdResults(query) {
+      if (!cmdResults) return;
+      let indexItems;
+      try {
+        indexItems = await loadGlobalSearchIndex();
+      } catch (_e) {
+        cmdResults.innerHTML = `<div class="empty-state">Search unavailable.</div>`;
+        return;
+      }
+
+      const raw = String(query || "").trim();
+      const qLower = raw.toLowerCase();
+      const terms = qLower ? qLower.split(/\s+/).filter(Boolean) : [];
+
+      let matched = [];
+      if (!terms.length) {
+        // Default quick-jump suggestions: top canonical heroes + key codex tabs
+        matched = [
+          ...ORDERED_CODEX_TABS.slice(0, 6).map((t) => ({
+            title: t.name,
+            category: "Codex",
+            summary: t.desc,
+            href: `#codex/${t.id}`,
+          })),
+          ...indexItems.filter((i) => i.category === "Character").slice(0, 6),
+        ];
+      } else {
+        const scored = [];
+        for (let i = 0; i < indexItems.length; i++) {
+          const item = indexItems[i];
+          let ok = true;
+          for (let t = 0; t < terms.length; t++) {
+            if (!item.haystack.includes(terms[t])) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) {
+            let rank = 2;
+            if (item.titleLower.startsWith(qLower)) rank = 0;
+            else if (item.titleLower.includes(qLower)) rank = 1;
+            scored.push({ item, rank });
+          }
+        }
+        scored.sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title));
+        matched = scored.slice(0, 24).map((s) => s.item);
+      }
+
+      cmdItemsShown = matched;
+      cmdSelectedIdx = 0;
+
+      if (!matched.length) {
+        cmdResults.innerHTML = `<div class="empty-state">No matches found for &ldquo;${escapeHTML(raw)}&rdquo;.</div>`;
+        return;
+      }
+
+      cmdResults.innerHTML = matched
+        .map(
+          (item, idx) => `
+            <a href="${item.href}" class="cmd-item${idx === 0 ? " selected" : ""}" role="option" aria-selected="${idx === 0 ? "true" : "false"}" data-cmd-idx="${idx}">
+              <div class="cmd-item-main">
+                <div class="cmd-item-title">${escapeHTML(item.title)}</div>
+                ${item.summary ? `<div class="cmd-item-sub">${escapeHTML(item.summary)}</div>` : ""}
+              </div>
+              <span class="cmd-item-cat">${escapeHTML(item.category)}</span>
+            </a>
+          `
+        )
+        .join("");
+    }
+
+    function openCmdPalette() {
+      if (!cmdDialog || !cmdInput) return;
+      cmdInput.value = "";
+      if (typeof cmdDialog.showModal === "function") {
+        if (!cmdDialog.open) cmdDialog.showModal();
+      } else {
+        cmdDialog.setAttribute("open", "");
+      }
+      cmdInput.focus();
+      renderCmdResults("");
+    }
+
+    window.__openSolarisCmd = openCmdPalette;
+
+    if (cmdTrigger) {
+      cmdTrigger.addEventListener("click", openCmdPalette);
+    }
+    if (cmdInput) {
+      cmdInput.addEventListener(
+        "input",
+        debounce(() => renderCmdResults(cmdInput.value), 90)
+      );
+      cmdInput.addEventListener("keydown", (e) => {
+        if (!cmdItemsShown.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          cmdSelectedIdx = (cmdSelectedIdx + 1) % cmdItemsShown.length;
+          updateCmdSelection();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          cmdSelectedIdx = (cmdSelectedIdx - 1 + cmdItemsShown.length) % cmdItemsShown.length;
+          updateCmdSelection();
+        } else if (e.key === "Enter") {
+          const chosen = cmdItemsShown[cmdSelectedIdx];
+          if (chosen && chosen.href) {
+            e.preventDefault();
+            cmdDialog.close();
+            window.location.hash = chosen.href;
+          }
+        }
+      });
+    }
+    if (cmdResults) {
+      cmdResults.addEventListener("click", (e) => {
+        if (e.target.closest(".cmd-item")) {
+          cmdDialog.close();
+        }
+      });
+    }
+    if (cmdDialog) {
+      cmdDialog.addEventListener("click", (e) => {
+        if (e.target === cmdDialog) cmdDialog.close();
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmdPalette();
+        return;
+      }
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (cmdDialog && cmdDialog.open) return;
       const target = e.target;
       if (
         target &&
@@ -9861,13 +11380,9 @@ p, li, .link-row-desc, .codex-list-desc {
         return;
       }
       if (e.key === "/") {
-        const searchField = document.getElementById("codexSearch") || document.getElementById("dirSearch");
-        if (searchField) {
-          e.preventDefault();
-          searchField.focus();
-          searchField.select();
-          return;
-        }
+        e.preventDefault();
+        openCmdPalette();
+        return;
       }
       if (e.key === "ArrowLeft") {
         if (navigatePager("prev")) e.preventDefault();
