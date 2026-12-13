@@ -4789,9 +4789,8 @@ class SolitaireApp {
   }
 
   registerServiceWorker() {
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
+    // Standalone single-file build: intentionally skips SW registration
+    // so it never interferes with sibling pages hosted on the same domain.
   }
 }
 
