@@ -1523,6 +1523,104 @@
     const RIGHT_ORBIT_SENSOR = { x: 398, y: 246, r: 20 };
     const KICKBACK_SENSOR = { x: 38, y: 726, r: 16 };
 
+    function buildSplineTrack(ctrl, segs) {
+      const out = [];
+      const n = ctrl.length;
+      const cr = (p0, p1, p2, p3, t) => {
+        const t2 = t * t, t3 = t2 * t;
+        return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+      };
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = ctrl[Math.max(0, i - 1)];
+        const p1 = ctrl[i];
+        const p2 = ctrl[i + 1];
+        const p3 = ctrl[Math.min(n - 1, i + 2)];
+        for (let s = 0; s < segs; s++) {
+          const t = s / segs;
+          out.push({
+            x: cr(p0.x, p1.x, p2.x, p3.x, t),
+            y: cr(p0.y, p1.y, p2.y, p3.y, t),
+            z: Math.max(2, cr(p0.z, p1.z, p2.z, p3.z, t))
+          });
+        }
+      }
+      out.push({ ...ctrl[n - 1] });
+      for (let i = 0; i < out.length; i++) {
+        const prev = out[Math.max(0, i - 1)];
+        const next = out[Math.min(out.length - 1, i + 1)];
+        const dx = next.x - prev.x;
+        const dy = next.y - prev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        out[i].nx = -dy / len;
+        out[i].ny = dx / len;
+      }
+      return out;
+    }
+
+    // Track 1: Solid 3D Skyway Hyperloop (Upper-Right Entry -> Back Arch -> Left Inlane)
+    const SKYWAY_PTS = buildSplineTrack([
+      { x: 332, y: 358, z: 3 },
+      { x: 348, y: 252, z: 22 },
+      { x: 332, y: 158, z: 34 },
+      { x: 236, y: 122, z: 38 },
+      { x: 124, y: 152, z: 36 },
+      { x: 64,  y: 238, z: 31 },
+      { x: 56,  y: 386, z: 26 },
+      { x: 64,  y: 536, z: 20 },
+      { x: 70,  y: 638, z: 3 }
+    ], 10);
+    const SKYWAY_ENTRY = { x: 332, y: 358, r: 22 };
+
+    // Track 2: Solid 3D Nova Corkscrew Loop (Upper-Left Entry -> True Circular 360° Loop + Power-Up -> Right Inlane!)
+    const LOOP_PTS = (() => {
+      const cx = 172, cy = 248, rx = 46, ry = 46;
+      const ctrl = [
+        { x: 108, y: 358, z: 3 },
+        { x: 118, y: 302, z: 16 }
+      ];
+      // 15 evenly-spaced true circular points covering 435° (full 360° loop + smooth tangent exit to right)
+      const loopSteps = 15;
+      const startA = Math.PI;          // 180° (left side, heading straight UP)
+      const endA = Math.PI * 3.42;     // 615° (exits cleanly tangent at top heading right)
+      for (let i = 0; i <= loopSteps; i++) {
+        const u = i / loopSteps;
+        const a = startA + (endA - startA) * u;
+        // Smooth helical height: rises to 50 at apex, stays elevated as it crosses over entry
+        const z = 25 + 22 * Math.sin(u * Math.PI * 0.85) + 6 * u;
+        ctrl.push({
+          x: cx + Math.cos(a) * rx,
+          y: cy + Math.sin(a) * ry,
+          z
+        });
+      }
+      // Smooth return bridge across upper-right and down into Right Inlane
+      ctrl.push(
+        { x: 266, y: 204, z: 38 },
+        { x: 358, y: 254, z: 31 },
+        { x: 384, y: 390, z: 25 },
+        { x: 376, y: 536, z: 19 },
+        { x: 370, y: 638, z: 3 }
+      );
+      return buildSplineTrack(ctrl, 6);
+    })();
+    const LOOP_ENTRY = { x: 108, y: 358, r: 22 };
+    const LOOP_POWERUP_IDX = 30; // Exact top apex of the circular 360° loop
+
+    const POWERUP_DEFS = [
+      { id: 'OVERDRIVE', name: 'OVERDRIVE 2X', desc: 'DOUBLE SCORING FOR 15s!', color: '#fbbf24' },
+      { id: 'SUPER_BUMP', name: 'HYPER BUMPERS', desc: 'MAX BUMPERS + KICKBACK!', color: '#f472b6' },
+      { id: 'SHIELD_SURGE', name: 'SHIELD SURGE', desc: '+12s BALL SAVE + 10K BONUS!', color: '#34d399' }
+    ];
+
+    let rampCombo = 0;
+    let rampComboTimer = 0;
+    let rampFlash = 0;
+    let loopCombo = 0;
+    let loopComboTimer = 0;
+    let loopFlash = 0;
+    let powerUpIdx = 0;
+    let activePowerUp = null; // { id, name, color, timer }
+
     // Pre-generate static decorative stars for the playfield background
     const STARS = [];
     const starRng = mulberry32(90210);
@@ -1630,12 +1728,30 @@
     function addScore(pts, x, y, color, raw) {
       const rankMult = RANKS[rankIndex].mult;
       const mbMult = multiballActive ? 2 : 1;
-      const total = Math.round(pts * (raw ? 1 : multiplier * rankMult * mbMult));
+      const puMult = (activePowerUp && activePowerUp.id === 'OVERDRIVE') ? 2 : 1;
+      const total = Math.round(pts * (raw ? 1 : multiplier * rankMult * mbMult * puMult));
       score += total;
       if (x !== undefined && y !== undefined && total >= 150) {
         addFloatText(x, y, '+' + total.toLocaleString(), color || THEMES[settings.theme].gold);
       }
       return total;
+    }
+
+    function activateLoopPowerUp(x, y) {
+      const def = POWERUP_DEFS[powerUpIdx % POWERUP_DEFS.length];
+      powerUpIdx++;
+      activePowerUp = { id: def.id, name: def.name, color: def.color, timer: 15 };
+      strobeTimer = 1.0;
+      AudioEngine.fanfare(true);
+      addParticles(x, y, def.color, 26, 260);
+      if (def.id === 'SUPER_BUMP') {
+        BUMPERS.forEach((bm) => { bm.tier = 2; bm.hits = Math.max(bm.hits, 14); bm.pulse = 1; });
+        kickbackArmed = true;
+      } else if (def.id === 'SHIELD_SURGE') {
+        ballSaveTimer = Math.max(ballSaveTimer, 12);
+        addScore(10000, x, y - 16, def.color);
+      }
+      showDmd('POWER-UP: ' + def.name + '!', def.desc, 2.8);
     }
 
     function updateRank() {
@@ -1699,6 +1815,12 @@
         inPlay: !!inPlay,
         capturedBy: null, // 'wormhole' | 'gravity' | null
         captureTimer: 0,
+        onRamp: false,
+        rampType: null, // 'skyway' | 'loop'
+        rampT: 0,
+        rampZ: 0,
+        rampCd: 0,
+        rampPuGiven: false,
         stuckTimer: 0,
         trail: []
       };
@@ -1768,6 +1890,13 @@
       jackpotReady = false;
       orbitCombo = 0;
       orbitComboTimer = 0;
+      rampCombo = 0;
+      rampComboTimer = 0;
+      rampFlash = 0;
+      loopCombo = 0;
+      loopComboTimer = 0;
+      loopFlash = 0;
+      activePowerUp = null;
       bumperCombo = 0;
       bumperComboTimer = 0;
       tiltWarnings = 0;
@@ -2035,7 +2164,7 @@
 
         for (let bi = 0; bi < balls.length; bi++) {
           const b = balls[bi];
-          if (b.capturedBy) continue;
+          if (b.capturedBy || b.onRamp) continue;
 
           // Gravity
           b.vy += GRAVITY * subDt;
@@ -2170,7 +2299,7 @@
         for (let i = 0; i < balls.length; i++) {
           for (let j = i + 1; j < balls.length; j++) {
             const a = balls[i], b = balls[j];
-            if (a.capturedBy || b.capturedBy) continue;
+            if (a.capturedBy || b.capturedBy || a.onRamp || b.onRamp) continue;
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const minD = BALL_R * 2;
@@ -2217,6 +2346,22 @@
       if (orbitComboTimer > 0) {
         orbitComboTimer -= dt;
         if (orbitComboTimer <= 0) { orbitCombo = 0; lastOrbitSide = ''; }
+      }
+      if (rampComboTimer > 0) {
+        rampComboTimer -= dt;
+        if (rampComboTimer <= 0) rampCombo = 0;
+      }
+      if (rampFlash > 0) rampFlash = Math.max(0, rampFlash - dt * 2.2);
+      if (loopComboTimer > 0) {
+        loopComboTimer -= dt;
+        if (loopComboTimer <= 0) loopCombo = 0;
+      }
+      if (loopFlash > 0) loopFlash = Math.max(0, loopFlash - dt * 2.2);
+      if (activePowerUp) {
+        activePowerUp.timer -= dt;
+        if (activePowerUp.timer <= 0) {
+          activePowerUp = null;
+        }
       }
       if (bumperComboTimer > 0) {
         bumperComboTimer -= dt;
@@ -2293,8 +2438,48 @@
         const b = balls[i];
 
         // Trail
-        b.trail.push({ x: b.x, y: b.y });
+        b.trail.push({ x: b.x, y: b.y, z: b.onRamp ? b.rampZ : 0 });
         if (b.trail.length > 9) b.trail.shift();
+
+        if (b.rampCd > 0) b.rampCd = Math.max(0, b.rampCd - dt);
+
+        // Elevated Skyway & Nova Loop Ramp traversal
+        if (b.onRamp) {
+          const isLoop = b.rampType === 'loop';
+          const trackPts = isLoop ? LOOP_PTS : SKYWAY_PTS;
+          b.rampT += dt * (isLoop ? 0.56 : 0.72);
+          if (b.rampT >= 1) {
+            const endPt = trackPts[trackPts.length - 1];
+            b.onRamp = false;
+            b.rampType = null;
+            b.rampT = 0;
+            b.rampZ = 0;
+            b.rampCd = 1.0;
+            b.rampPuGiven = false;
+            b.x = endPt.x;
+            b.y = endPt.y;
+            b.vx = isLoop ? -14 : 14;
+            b.vy = 250;
+            addParticles(b.x, b.y, isLoop ? THEMES[settings.theme].gold : THEMES[settings.theme].accent, 12, 150);
+          } else {
+            const fIdx = b.rampT * (trackPts.length - 1);
+            const i0 = Math.floor(fIdx);
+            const i1 = Math.min(trackPts.length - 1, i0 + 1);
+            const frac = fIdx - i0;
+            const p0 = trackPts[i0], p1 = trackPts[i1];
+            b.x = p0.x + (p1.x - p0.x) * frac;
+            b.y = p0.y + (p1.y - p0.y) * frac;
+            b.rampZ = p0.z + (p1.z - p0.z) * frac;
+            b.vx = 0;
+            b.vy = 0;
+            // Trigger Power-Up as ball passes through the apex ring of the 360° Nova Loop!
+            if (isLoop && !b.rampPuGiven && i0 >= LOOP_POWERUP_IDX) {
+              b.rampPuGiven = true;
+              activateLoopPowerUp(b.x, b.y);
+            }
+          }
+          continue;
+        }
 
         // Captured ball countdown (Wormhole / Gravity Well)
         if (b.capturedBy) {
@@ -2381,6 +2566,60 @@
             triggerOrbitShot('RIGHT', b.x - 30, b.y);
           }
           if (b._orbCd > 0) b._orbCd = Math.max(0, b._orbCd - dt);
+
+          // 3b. Track 1: Elevated Skyway Ramp Entry (upward shot through upper-right gate!)
+          if (b.rampCd <= 0 && b.vy < -260 && Math.hypot(b.x - SKYWAY_ENTRY.x, b.y - SKYWAY_ENTRY.y) < SKYWAY_ENTRY.r) {
+            b.onRamp = true;
+            b.rampType = 'skyway';
+            b.rampT = 0;
+            b.rampZ = SKYWAY_PTS[0].z;
+            b.rampPuGiven = false;
+            b.vx = 0;
+            b.vy = 0;
+            rampCombo++;
+            rampComboTimer = 8.0;
+            rampFlash = 1;
+            const basePts = multiballActive ? 20000 : 5000 * rampCombo;
+            const pts = addScore(basePts, SKYWAY_ENTRY.x - 18, SKYWAY_ENTRY.y - 10, THEMES[settings.theme].accent);
+            AudioEngine.orbitLoop(rampCombo + 2);
+            addParticles(SKYWAY_ENTRY.x, SKYWAY_ENTRY.y, THEMES[settings.theme].accent, 18, 220);
+            if (multiballActive) {
+              showDmd('SKYWAY JACKPOT!', '+' + pts.toLocaleString() + ' PTS', 2.4);
+            } else if (rampCombo > 1) {
+              showDmd(`SKYWAY COMBO x${rampCombo}!`, '+' + pts.toLocaleString() + ' PTS', 2.2);
+            } else {
+              showDmd('SKYWAY HYPERLOOP!', '+' + pts.toLocaleString() + ' PTS', 2.0);
+            }
+            advanceMission('orbit', 1);
+            continue;
+          }
+
+          // 3c. Track 2: Elevated 360° Nova Corkscrew Loop + Power-Up Entry (upper-left gate!)
+          if (b.rampCd <= 0 && b.vy < -260 && Math.hypot(b.x - LOOP_ENTRY.x, b.y - LOOP_ENTRY.y) < LOOP_ENTRY.r) {
+            b.onRamp = true;
+            b.rampType = 'loop';
+            b.rampT = 0;
+            b.rampZ = LOOP_PTS[0].z;
+            b.rampPuGiven = false;
+            b.vx = 0;
+            b.vy = 0;
+            loopCombo++;
+            loopComboTimer = 8.5;
+            loopFlash = 1;
+            const basePts = multiballActive ? 24000 : 6500 * loopCombo;
+            const pts = addScore(basePts, LOOP_ENTRY.x + 22, LOOP_ENTRY.y - 10, THEMES[settings.theme].gold);
+            AudioEngine.orbitLoop(loopCombo + 4);
+            addParticles(LOOP_ENTRY.x, LOOP_ENTRY.y, THEMES[settings.theme].gold, 20, 240);
+            if (multiballActive) {
+              showDmd('NOVA LOOP JACKPOT!', '+' + pts.toLocaleString() + ' PTS', 2.4);
+            } else if (loopCombo > 1) {
+              showDmd(`NOVA LOOP x${loopCombo}!`, '+' + pts.toLocaleString() + ' PTS', 2.2);
+            } else {
+              showDmd('NOVA 360° LOOP!', '+' + pts.toLocaleString() + ' PTS', 2.0);
+            }
+            advanceMission('orbit', 1);
+            continue;
+          }
 
           // 4. Wormhole Saucer
           if (WORMHOLE.cooldown <= 0 && Math.hypot(b.x - WORMHOLE.x, b.y - WORMHOLE.y) < WORMHOLE.r) {
@@ -2808,7 +3047,9 @@
       let mainText = dmdMsg;
       let subText = dmdSub;
       if (dmdTimer <= 0) {
-        if (multiballActive) {
+        if (activePowerUp) {
+          mainText = `${activePowerUp.name} ACTIVE (${Math.ceil(activePowerUp.timer)}s)`;
+        } else if (multiballActive) {
           mainText = 'HYPERSPACE MULTIBALL — 2X SCORING';
         } else if (activeMission) {
           mainText = `${activeMission.def.name}: ${activeMission.progress}/${activeMission.goal} (${activeMission.def.hint})`;
@@ -3111,8 +3352,11 @@
       drawFlipper(FLIPPERS.left, t);
       drawFlipper(FLIPPERS.right, t);
 
-      // 9. 3D Steel Balls
-      balls.forEach((b) => drawBall(b, t));
+      // 9. Lower-Level 3D Steel Balls
+      balls.forEach((b) => { if (!b.onRamp) drawBall(b, t); });
+
+      // 9b. Elevated 3D Skyway Wireform Ramp + Ramp-Riding Balls (soars OVER bumpers & upper arch!)
+      drawSkywayRamp(t, nowSec);
 
       // 10. Particles (projected at z = 12)
       particles.forEach((p) => {
@@ -3697,14 +3941,214 @@
       ctx.restore();
     }
 
+    function drawSolid3DTrack(pts, rampKey, deckTint, wallColor, railColor, chevColor, flash, powerUpIdxAt, t, nowSec) {
+      const is3d = settings.camera !== 'flat';
+      const railOffset = 10.5;
+      const wallH = is3d ? 7.5 : 0;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 1. Dark cast shadow projected down onto playfield floor (z = 0)
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = proj(pts[i].x + 6, pts[i].y + 9, 0);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.lineWidth = 23;
+      ctx.stroke();
+
+      // 2. Vertical metallic support stanchions from floor (z = 0) up to track deck
+      if (is3d) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.62)';
+        ctx.lineWidth = 2.4;
+        const step = Math.max(8, Math.floor(pts.length / 8));
+        for (let idx = 6; idx < pts.length - 4; idx += step) {
+          const pt = pts[idx];
+          const bL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, 0);
+          const tL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, pt.z);
+          const bR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, 0);
+          const tR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, pt.z);
+          ctx.beginPath();
+          ctx.moveTo(bL.x, bL.y); ctx.lineTo(tL.x, tL.y);
+          ctx.moveTo(bR.x, bR.y); ctx.lineTo(tR.x, tR.y);
+          ctx.stroke();
+        }
+      }
+
+      // 3. Solid 3D Track Deck Ribbon (dark brushed steel bed so it NEVER blends with outer walls!)
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = proj(pts[i].x + pts[i].nx * railOffset, pts[i].y + pts[i].ny * railOffset, pts[i].z);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const p = proj(pts[i].x - pts[i].nx * railOffset, pts[i].y - pts[i].ny * railOffset, pts[i].z);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = flash > 0 ? wallColor : deckTint;
+      ctx.fill();
+
+      // 4. Illuminated center speed-strip LEDs along the solid deck
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = proj(pts[i].x, pts[i].y, pts[i].z + 0.6);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = railColor;
+      ctx.globalAlpha = flash > 0 ? 0.9 : 0.42;
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([7, 8]);
+      ctx.lineDashOffset = -nowSec * 42;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      // 5. Solid extruded 3D Side-Walls (quads from pt.z -> pt.z + wallH on both sides)
+      if (wallH > 0) {
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            const pt = pts[i];
+            const p = proj(pt.x + pt.nx * railOffset * side, pt.y + pt.ny * railOffset * side, pt.z);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          for (let i = pts.length - 1; i >= 0; i--) {
+            const pt = pts[i];
+            const p = proj(pt.x + pt.nx * railOffset * side, pt.y + pt.ny * railOffset * side, pt.z + wallH);
+            ctx.lineTo(p.x, p.y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = wallColor;
+          ctx.globalAlpha = side === 1 ? 0.85 : 0.68;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // 6. Pulsing Entry Chevrons
+      const e0 = pts[0], e2 = pts[3];
+      const eAng = Math.atan2(e2.y - e0.y, e2.x - e0.x);
+      const pulse = 0.45 + 0.55 * Math.abs(Math.sin(nowSec * 5.5));
+      for (let c = 0; c < 2; c++) {
+        const cp = pts[c * 3];
+        const ca = Math.cos(eAng), sa = Math.sin(eAng);
+        const chev = [{ x: 6.5, y: 0 }, { x: -4.5, y: -6.5 }, { x: -1, y: 0 }, { x: -4.5, y: 6.5 }].map((q) => ({
+          x: cp.x + q.x * ca - q.y * sa,
+          y: cp.y + q.x * sa + q.y * ca
+        }));
+        drawProjPoly(chev, cp.z + 1.5);
+        ctx.fillStyle = chevColor;
+        ctx.globalAlpha = c === 0 ? pulse : (1 - pulse * 0.45);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 7. Balls currently riding this track (nested inside the solid trough!)
+      balls.forEach((b) => { if (b.onRamp && b.rampType === rampKey) drawBall(b, t); });
+
+      // 8. Bright Specular Top Guard Rails on both side-walls
+      [-1, 1].forEach((side) => {
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const pt = pts[i];
+          const p = proj(pt.x + pt.nx * railOffset * side, pt.y + pt.ny * railOffset * side, pt.z + wallH);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = railColor;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      });
+
+      // 9. Optional Glowing Power-Up Gate Ring at the 360° Loop Apex!
+      if (powerUpIdxAt !== null && pts[powerUpIdxAt]) {
+        const pu = pts[powerUpIdxAt];
+        const nextDef = POWERUP_DEFS[powerUpIdx % POWERUP_DEFS.length];
+        const puColor = activePowerUp ? activePowerUp.color : nextDef.color;
+        const pCenter = proj(pu.x, pu.y, pu.z + 13);
+        const glowPulse = 0.65 + 0.35 * Math.sin(nowSec * 7);
+
+        // Glowing aura
+        ctx.beginPath();
+        ctx.arc(pCenter.x, pCenter.y, 17 * pCenter.s, 0, Math.PI * 2);
+        ctx.fillStyle = puColor;
+        ctx.globalAlpha = 0.22 * glowPulse;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Rotating power-up ring
+        ctx.beginPath();
+        ctx.arc(pCenter.x, pCenter.y, 11.5 * pCenter.s, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(7, 11, 24, 0.88)';
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = puColor;
+        ctx.stroke();
+
+        // Crisp icon badge inside ring
+        ctx.font = `900 ${Math.round(9.5 * pCenter.s)}px ui-monospace, Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = puColor;
+        const sym = nextDef.id === 'OVERDRIVE' ? '2X' : (nextDef.id === 'SUPER_BUMP' ? '★' : '⚡');
+        ctx.fillText(sym, pCenter.x, pCenter.y + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSkywayRamp(t, nowSec) {
+      // Track 1: Solid Cyan Skyway Hyperloop (Upper-Right -> Back Arch -> Left Inlane)
+      drawSolid3DTrack(
+        SKYWAY_PTS,
+        'skyway',
+        'rgba(12, 24, 52, 0.84)',
+        'rgba(30, 64, 112, 0.92)',
+        t.accent,
+        t.accent,
+        rampFlash,
+        null,
+        t,
+        nowSec
+      );
+
+      // Track 2: Solid Gold/Magenta 360° Nova Corkscrew Loop + Power-Up (Upper-Left -> Loop -> Right Inlane)
+      drawSolid3DTrack(
+        LOOP_PTS,
+        'loop',
+        'rgba(34, 14, 44, 0.84)',
+        'rgba(124, 45, 92, 0.92)',
+        t.gold,
+        t.accent2,
+        loopFlash,
+        LOOP_POWERUP_IDX,
+        t,
+        nowSec
+      );
+    }
+
     function drawBall(b, t) {
-      const ballZ = settings.camera === 'flat' ? 0 : BALL_R;
+      const ballZ = settings.camera === 'flat' ? 0 : (b.onRamp ? b.rampZ + BALL_R : BALL_R);
 
       // Motion trail projected at z = ballZ
       for (let i = 0; i < b.trail.length - 1; i++) {
-        const pt = proj(b.trail[i].x, b.trail[i].y, ballZ);
-        const a = (i / b.trail.length) * 0.24;
-        ctx.fillStyle = multiballActive ? t.accent2 : t.accent;
+        const tz = settings.camera === 'flat' ? 0 : ((b.trail[i].z || 0) + BALL_R);
+        const pt = proj(b.trail[i].x, b.trail[i].y, tz);
+        const a = (i / b.trail.length) * (b.onRamp ? 0.38 : 0.24);
+        ctx.fillStyle = (multiballActive || b.onRamp) ? t.accent2 : t.accent;
         ctx.globalAlpha = a;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, BALL_R * pt.s * (0.45 + 0.45 * (i / b.trail.length)), 0, Math.PI * 2);
@@ -3712,11 +4156,12 @@
       }
       ctx.globalAlpha = 1;
 
-      // Offset directional shadow directly on playfield floor (z = 0)
-      const sh = proj(b.x + 3.5, b.y + 4.5, 0);
+      // Offset directional shadow directly on playfield floor (z = 0) — shifts further when high on ramp!
+      const shOff = b.onRamp ? (4 + b.rampZ * 0.25) : 3.5;
+      const sh = proj(b.x + shOff, b.y + shOff + 1, 0);
       ctx.beginPath();
       ctx.ellipse(sh.x, sh.y, BALL_R * sh.s * 1.04, BALL_R * sh.sy * 0.92, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+      ctx.fillStyle = b.onRamp ? 'rgba(0, 0, 0, 0.34)' : 'rgba(0, 0, 0, 0.52)';
       ctx.fill();
 
       // Glossy 3D chrome steel sphere at z = ballZ
