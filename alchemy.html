@@ -348,10 +348,53 @@
     .danger-btn:hover {
       background: rgba(239, 68, 68, 0.16);
     }
+
+    .arcade-back-btn {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      left: calc(env(safe-area-inset-left, 0px) + 12px);
+      z-index: 40;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.52);
+      color: #f8fafc;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .arcade-back-btn[hidden] {
+      display: none !important;
+    }
+
+    .arcade-back-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .arcade-back-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas" aria-label="Alchemy Potion Sorting Game"></canvas>
+  <a id="arcadeBackBtn" class="arcade-back-btn" href="arcade.html" title="Back to Arcade" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    <span>Arcade</span>
+  </a>
 
   <!-- Settings Modal -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -806,6 +849,13 @@
       stopMusic() {
         this.musicDesired = false;
         this._stopSchedulerOnly();
+      }
+
+      suspend() {
+        this._stopSchedulerOnly();
+        if (this.ctx && this.ctx.state === 'running') {
+          this.ctx.suspend().catch(() => {});
+        }
       }
 
       _startSchedulerWithFade() {
@@ -1722,8 +1772,54 @@
     // =========================================================================
     // CANVAS RENDERER & INTERACTION CONTROLLER
     // =========================================================================
+    const FROM_ARCADE = (() => {
+      try {
+        if (new URLSearchParams(window.location.search).get('from') === 'arcade') return true;
+        if (/(?:^|\/)arcade\.html(?:$|[?#])/i.test(document.referrer || '')) return true;
+      } catch (_) {}
+      return false;
+    })();
+    const IS_CABINET = (() => {
+      try {
+        if (window.self !== window.top) return true;
+        if (new URLSearchParams(window.location.search).get('cabinet') === '1') return true;
+      } catch (_) { return true; }
+      return false;
+    })();
+    const arcadeBackBtn = document.getElementById('arcadeBackBtn');
+    function exitToArcade() {
+      try {
+        if (typeof sound !== 'undefined') {
+          if (sound.pauseMusic) sound.pauseMusic();
+          if (sound.stopMusic) sound.stopMusic();
+          if (sound.suspend) sound.suspend();
+          else if (sound.ctx && sound.ctx.suspend) sound.ctx.suspend().catch(() => {});
+        }
+      } catch (_) {}
+      if (IS_CABINET) {
+        try { window.parent.postMessage({ type: 'solaris-arcade-exit' }, '*'); } catch (_) {}
+      } else {
+        window.location.href = 'arcade.html';
+      }
+    }
+    if (arcadeBackBtn && IS_CABINET) {
+      arcadeBackBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        exitToArcade();
+      });
+    }
+
     const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
+    let ctx = canvas.getContext('2d', { alpha: false });
+    const mainCtx = ctx;
+
+    function withCtx(targetCtx, fn) {
+      const prev = ctx;
+      ctx = targetCtx;
+      try { return fn(); } finally { ctx = prev; }
+    }
+
+    const backdropCache = { canvas: null, ctx: null, key: '' };
 
     const sound = new SoundEngine();
     loadSettings();
@@ -1797,6 +1893,7 @@
       canvas.height = Math.round(viewH * dpr);
       canvas.style.width = viewW + 'px';
       canvas.style.height = viewH + 'px';
+      backdropCache.key = '';
       computeLayout();
     }
 
@@ -1982,56 +2079,108 @@
       return Math.max(0, engine.level - 1) % 4;
     }
 
-    function drawScenicBackdrop(w, h, biome) {
-      if (settings.theme === 'midnight') {
+    function ensureBackdropCache(w, h, midnight, idx) {
+      const key = `${canvas.width}x${canvas.height}:${midnight ? 'midnight' : 'scenic'}:${idx}`;
+      if (backdropCache.key === key && backdropCache.canvas) return backdropCache.canvas;
+      if (!backdropCache.canvas) {
+        backdropCache.canvas = document.createElement('canvas');
+        backdropCache.ctx = backdropCache.canvas.getContext('2d', { alpha: false });
+      }
+      const oc = backdropCache.canvas;
+      const octx = backdropCache.ctx;
+      oc.width = Math.max(1, canvas.width);
+      oc.height = Math.max(1, canvas.height);
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      withCtx(octx, () => {
+        if (midnight) {
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#09090b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#111827');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          const glow = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, Math.max(w, h) * 0.55);
+          glow.addColorStop(0, 'rgba(38, 166, 154, 0.10)');
+          glow.addColorStop(1, 'rgba(38, 166, 154, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+          return;
+        }
+
         const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#09090b');
-        grad.addColorStop(0.55, '#0f172a');
-        grad.addColorStop(1, '#111827');
+        if (idx === 0) {
+          grad.addColorStop(0, '#00609C');
+          grad.addColorStop(0.50, '#00ACC1');
+          grad.addColorStop(1, '#00897B');
+        } else if (idx === 1) {
+          grad.addColorStop(0, '#004D40');
+          grad.addColorStop(0.50, '#00897B');
+          grad.addColorStop(1, '#26A69A');
+        } else if (idx === 2) {
+          grad.addColorStop(0, '#091833');
+          grad.addColorStop(0.52, '#133E7C');
+          grad.addColorStop(1, '#0ABDC6');
+        } else {
+          grad.addColorStop(0, '#0E1338');
+          grad.addColorStop(0.54, '#4A148C');
+          grad.addColorStop(1, '#C2185B');
+        }
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // Subtle ambient stars & faint aurora glow
+        if (idx === 0) {
+          const sunX = w * 0.80, sunY = h * 0.13;
+          ctx.fillStyle = 'rgba(255,245,180,0.22)';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 58, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,252,220,0.47)';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 30, 0, Math.PI * 2); ctx.fill();
+        } else if (idx === 1) {
+          const sunX = w * 0.24, sunY = h * 0.15;
+          ctx.fillStyle = 'rgba(255,248,200,0.20)';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 62, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,252,228,0.45)';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 32, 0, Math.PI * 2); ctx.fill();
+
+          drawHillWave(w, h, h * 0.74, 24, 0.9, 'rgba(128,203,196,0.45)');
+          drawHillWave(w, h, h * 0.82, 20, 2.4, 'rgba(77,182,172,0.53)');
+          drawHillWave(w, h, h * 0.90, 16, 3.8, 'rgba(38,166,154,0.61)');
+        } else if (idx === 2) {
+          drawHillWave(w, h, h * 0.78, 20, 0.5, 'rgba(14,52,82,0.59)');
+          drawHillWave(w, h, h * 0.87, 16, 2.2, 'rgba(10,34,58,0.70)');
+        } else {
+          const moonX = w * 0.80, moonY = h * 0.13;
+          ctx.fillStyle = 'rgba(255,236,179,0.17)';
+          ctx.beginPath(); ctx.arc(moonX, moonY, 52, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFF8E1';
+          ctx.beginPath(); ctx.arc(moonX, moonY, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1A234E';
+          ctx.beginPath(); ctx.arc(moonX + 8, moonY - 4, 19, 0, Math.PI * 2); ctx.fill();
+
+          drawHillWave(w, h, h * 0.78, 22, 1.1, 'rgba(36,30,78,0.63)');
+          drawHillWave(w, h, h * 0.88, 15, 2.8, 'rgba(22,20,52,0.73)');
+        }
+      });
+
+      backdropCache.key = key;
+      return oc;
+    }
+
+    function drawScenicBackdrop(w, h, biome) {
+      const midnight = settings.theme === 'midnight';
+      const idx = midnight ? 0 : (((biome % 4) + 4) % 4);
+      const cached = ensureBackdropCache(w, h, midnight, idx);
+      ctx.drawImage(cached, 0, 0, w, h);
+
+      if (midnight) {
         drawTwinklingStars(w, h * 0.65, 32, 0.55);
-        const glow = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, Math.max(w, h) * 0.55);
-        glow.addColorStop(0, 'rgba(38, 166, 154, 0.10)');
-        glow.addColorStop(1, 'rgba(38, 166, 154, 0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, w, h);
         return;
       }
-
-      const idx = ((biome % 4) + 4) % 4;
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      if (idx === 0) {
-        grad.addColorStop(0, '#00609C');
-        grad.addColorStop(0.50, '#00ACC1');
-        grad.addColorStop(1, '#00897B');
-      } else if (idx === 1) {
-        grad.addColorStop(0, '#004D40');
-        grad.addColorStop(0.50, '#00897B');
-        grad.addColorStop(1, '#26A69A');
-      } else if (idx === 2) {
-        grad.addColorStop(0, '#091833');
-        grad.addColorStop(0.52, '#133E7C');
-        grad.addColorStop(1, '#0ABDC6');
-      } else {
-        grad.addColorStop(0, '#0E1338');
-        grad.addColorStop(0.54, '#4A148C');
-        grad.addColorStop(1, '#C2185B');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
 
       const t = animTimeSec;
       if (idx === 0) {
         // Coral Lagoon
-        const sunX = w * 0.80, sunY = h * 0.13;
-        ctx.fillStyle = 'rgba(255,245,180,0.22)';
-        ctx.beginPath(); ctx.arc(sunX, sunY, 58, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,252,220,0.47)';
-        ctx.beginPath(); ctx.arc(sunX, sunY, 30, 0, Math.PI * 2); ctx.fill();
-
         drawSoftCloud(((w * 0.20 + t * 7.5) % (w + 150)) - 75, h * 0.11, 34, 0.55);
         drawSoftCloud(((w * 0.66 + t * 4.5) % (w + 150)) - 75, h * 0.20, 24, 0.39);
 
@@ -2051,17 +2200,7 @@
         }
       } else if (idx === 1) {
         // Bamboo Zen Garden
-        const sunX = w * 0.24, sunY = h * 0.15;
-        ctx.fillStyle = 'rgba(255,248,200,0.20)';
-        ctx.beginPath(); ctx.arc(sunX, sunY, 62, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,252,228,0.45)';
-        ctx.beginPath(); ctx.arc(sunX, sunY, 32, 0, Math.PI * 2); ctx.fill();
-
         drawSoftCloud(((w * 0.72 + t * 5) % (w + 150)) - 75, h * 0.12, 32, 0.49);
-
-        drawHillWave(w, h, h * 0.74, 24, 0.9, 'rgba(128,203,196,0.45)');
-        drawHillWave(w, h, h * 0.82, 20, 2.4, 'rgba(77,182,172,0.53)');
-        drawHillWave(w, h, h * 0.90, 16, 3.8, 'rgba(38,166,154,0.61)');
 
         ctx.strokeStyle = 'rgba(0,105,92,0.30)';
         ctx.lineWidth = 5;
@@ -2100,8 +2239,6 @@
           ctx.lineCap = 'round';
           ctx.stroke();
         }
-        drawHillWave(w, h, h * 0.78, 20, 0.5, 'rgba(14,52,82,0.59)');
-        drawHillWave(w, h, h * 0.87, 16, 2.2, 'rgba(10,34,58,0.70)');
 
         for (let i = 0; i < 12; i++) {
           const bx = w * (0.06 + i * 0.082) + Math.sin(t * 1.0 + i) * 12;
@@ -2114,16 +2251,6 @@
       } else {
         // Starlit Waterfall
         drawTwinklingStars(w, h * 0.52, 28, 0.86);
-        const moonX = w * 0.80, moonY = h * 0.13;
-        ctx.fillStyle = 'rgba(255,236,179,0.17)';
-        ctx.beginPath(); ctx.arc(moonX, moonY, 52, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFF8E1';
-        ctx.beginPath(); ctx.arc(moonX, moonY, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1A234E';
-        ctx.beginPath(); ctx.arc(moonX + 8, moonY - 4, 19, 0, Math.PI * 2); ctx.fill();
-
-        drawHillWave(w, h, h * 0.78, 22, 1.1, 'rgba(36,30,78,0.63)');
-        drawHillWave(w, h, h * 0.88, 15, 2.8, 'rgba(22,20,52,0.73)');
 
         for (let i = 0; i < 14; i++) {
           const fx = w * (0.06 + i * 0.072) + Math.sin(t * (0.8 + i * 0.09) + i * 1.4) * 16;
@@ -2300,21 +2427,74 @@
       drawFullscreenIcon(R.fsBtn.x + R.fsBtn.w / 2, R.fsBtn.y + R.fsBtn.h / 2, 8.5, dark ? '#CBD5E1' : '#2B3A55');
     }
 
-    function isFullscreen() {
+    let parentFullscreen = false;
+    let fsWasActive = false;
+    let fsUserDismissed = false;
+    let lastAutoFsMs = 0;
+
+    function isNativeFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function isFullscreen() {
+      return isNativeFullscreen() || parentFullscreen;
+    }
+    function requestGameFullscreen() {
+      try {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) Promise.resolve(req.call(el)).catch(() => {});
+      } catch (_) {}
     }
     function toggleFullscreen() {
       try {
         if (isFullscreen()) {
-          const ex = document.exitFullscreen || document.webkitExitFullscreen;
-          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+          if (performance.now() - lastAutoFsMs < 400) return;
+          fsUserDismissed = true;
+          if (parentFullscreen && IS_CABINET && !isNativeFullscreen()) {
+            window.parent.postMessage({ type: 'solaris-arcade-exit-fs' }, '*');
+          } else {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+          }
         } else {
-          const el = document.documentElement;
-          const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) Promise.resolve(req.call(el)).catch(() => {});
+          fsUserDismissed = false;
+          requestGameFullscreen();
         }
       } catch (_) {}
     }
+    function onFullscreenChange() {
+      if (isNativeFullscreen()) {
+        fsWasActive = true;
+      } else if (fsWasActive) {
+        fsWasActive = false;
+        fsUserDismissed = true;
+      }
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    if (IS_CABINET) {
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'solaris-fs-state') {
+          parentFullscreen = !!e.data.active;
+          if (e.data.dismissed) fsUserDismissed = true;
+        }
+      });
+      try { window.parent.postMessage({ type: 'solaris-arcade-ready' }, '*'); } catch (_) {}
+    }
+    function tryAutoFullscreen(e) {
+      if (isFullscreen() || fsUserDismissed) return;
+      if (e.type === 'keydown') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Escape' || e.key === 'F11' || e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+      } else if (e.type === 'pointerdown') {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest('#arcadeBackBtn, #arcadeBackLink, #btn-arcade, #btnFullscreen, #btn-fullscreen, a[href]')) return;
+      }
+      lastAutoFsMs = performance.now();
+      requestGameFullscreen();
+    }
+    window.addEventListener('pointerdown', tryAutoFullscreen, true);
+    window.addEventListener('keydown', tryAutoFullscreen, true);
     function drawFullscreenIcon(cx, cy, r, col) {
       const fs = isFullscreen();
       const s = r * 0.86, arm = r * 0.44;
@@ -2867,6 +3047,9 @@
     }
 
     function render() {
+      if (arcadeBackBtn) {
+        arcadeBackBtn.hidden = !(FROM_ARCADE && engine.phase !== PHASE.PLAYING && !isAnyModalOpen());
+      }
       ctx.save();
       ctx.scale(dpr, dpr);
 
@@ -2889,14 +3072,33 @@
       ctx.restore();
     }
 
+    let rafId = 0;
     function frame(ts) {
+      rafId = 0;
+      if (document.hidden) {
+        lastFrameTs = 0;
+        return;
+      }
       const dt = lastFrameTs === 0 ? 0.016 : Math.min(0.045, (ts - lastFrameTs) / 1000);
       lastFrameTs = ts;
       animTimeSec += dt;
       pollGamepad(ts);
       engine.update(dt);
       render();
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
+    }
+    function startLoop() {
+      if (!rafId && !document.hidden) {
+        lastFrameTs = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastFrameTs = 0;
     }
 
     // =========================================================================
@@ -3247,6 +3449,8 @@
     const GP_REPEAT_INITIAL_MS = 170;
     const GP_REPEAT_RATE_MS = 85;
 
+    let gpPrimed = false;
+
     function resetGamepadState(hideCursor = false) {
       gpState.connected = false;
       gpState.prevButtons.fill(false);
@@ -3260,6 +3464,7 @@
       gpState.dirNextAt.down = 0;
       gpState.dirNextAt.left = 0;
       gpState.dirNextAt.right = 0;
+      gpPrimed = false;
       if (hideCursor) gpActive = false;
     }
 
@@ -3332,6 +3537,9 @@
           engine.resumeSavedRun();
           computeLayout();
           gpTubeIdx = 0;
+        } else if (FROM_ARCADE && btnIdx === 1) {
+          sound.playButton();
+          exitToArcade();
         }
         return;
       }
@@ -3421,11 +3629,21 @@
 
       if (!anyConnected) {
         if (gpState.connected) resetGamepadState(true);
+        else if (!gpPrimed) gpPrimed = true;
         return;
       }
 
       gpState.connected = true;
       const isPressed = idx => Boolean(mergedBtns[idx]);
+
+      if (!gpPrimed) {
+        gpPrimed = true;
+        const actionButtons0 = [0, 1, 2, 3, 4, 5, 9];
+        for (const bIdx of actionButtons0) gpState.prevButtons[bIdx] = isPressed(bIdx);
+        gpState.stickX = updateAxisHysteresis(ax0, 0);
+        gpState.stickY = updateAxisHysteresis(ax1, 0);
+        return;
+      }
 
       // Edge-triggered action buttons (A=0, B=1, X=2, Y=3, LB=4, RB=5, Start=9)
       const actionButtons = [0, 1, 2, 3, 4, 5, 9];
@@ -3470,8 +3688,13 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         engine.persistRun();
-      } else if (engine.phase === PHASE.PLAYING && settings.musicEnabled && !settings.muted) {
-        sound.startMusic();
+        sound.suspend();
+        stopLoop();
+      } else {
+        startLoop();
+        if (engine.phase === PHASE.PLAYING && settings.musicEnabled && !settings.muted) {
+          sound.startMusic();
+        }
       }
     });
 
@@ -3479,7 +3702,7 @@
     window.addEventListener('resize', resize);
 
     resize();
-    requestAnimationFrame(frame);
+    startLoop();
   })();
   </script>
 </body>

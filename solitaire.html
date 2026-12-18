@@ -1154,6 +1154,10 @@ button:focus-visible {
     <!-- Top HUD -->
     <header class="hud">
       <div class="hud-left">
+        <a class="icon-btn" id="btn-arcade" href="arcade.html" title="Back to Arcade" aria-label="Back to Arcade" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="btn-label-desktop">Arcade</span>
+        </a>
         <button type="button" class="brand-btn" id="btn-new-game" title="New Game (N)">
           <svg class="brand-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
@@ -2285,6 +2289,18 @@ class SoundEngine {
     if (!this.enabled) return null;
     const ctx = this.unlock();
     return ctx;
+  }
+
+  suspend() {
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  resumeIfNeeded() {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
   }
 
   playCardPlace() {
@@ -3883,6 +3899,8 @@ class ModalManager {
   renderNewGame({ prefs, currentSeed }) {
     let drawCount = prefs.drawCount;
     let dealType = prefs.dealType;
+    const arcadeBtnEl = document.getElementById('btn-arcade');
+    const showArcadeBtn = !!(arcadeBtnEl && !arcadeBtnEl.hidden);
 
     this.content.innerHTML = `
       <div class="modal-header">
@@ -3910,6 +3928,7 @@ class ModalManager {
         <button type="button" class="btn-primary" id="btn-start-new">Deal New Game</button>
         <button type="button" class="btn-secondary" id="btn-replay-deal">Replay Current Deal (#${currentSeed})</button>
         <button type="button" class="btn-secondary" id="btn-open-daily">Today's Daily Challenge</button>
+        ${showArcadeBtn ? '<button type="button" class="btn-secondary" id="btn-back-arcade">&larr; Back to Arcade</button>' : ''}
       </div>
 
       <div class="modal-section">
@@ -3951,6 +3970,14 @@ class ModalManager {
       this.close();
       this.handlers.onStartDaily(formatDateKey(new Date()));
     };
+
+    const backArcBtn = this.content.querySelector('#btn-back-arcade');
+    if (backArcBtn && arcadeBtnEl) {
+      backArcBtn.onclick = () => {
+        this.close();
+        arcadeBtnEl.click();
+      };
+    }
 
     this.content.querySelector('#btn-play-seed').onclick = () => {
       const val = Number(this.content.querySelector('#custom-seed-input').value);
@@ -4329,6 +4356,7 @@ class GamepadController {
     this.heldDir = null;
     this.nextRepeatAt = 0;
     this.prevButtons = Object.create(null);
+    this.primed = false;
 
     this.poll = this.poll.bind(this);
     this.onConnected = this.onConnected.bind(this);
@@ -4414,6 +4442,7 @@ class GamepadController {
     this.heldDir = null;
     this.nextRepeatAt = 0;
     this.prevButtons = Object.create(null);
+    this.primed = false;
   }
 
   startPolling() {
@@ -4526,9 +4555,21 @@ class GamepadController {
         this.resetInputState();
         this.setActive(false);
       }
+      this.primed = true;
       return;
     }
     this.hasConnectedPad = true;
+
+    if (!this.primed) {
+      this.primed = true;
+      const tracked0 = [0, 1, 2, 3, 4, 5, 8, 9];
+      for (let i = 0; i < tracked0.length; i++) {
+        this.prevButtons[tracked0[i]] = Boolean(state.buttons[tracked0[i]]);
+      }
+      this.stickDir.x = this.updateStickHysteresis(state.axX, 0);
+      this.stickDir.y = this.updateStickHysteresis(state.axY, 0);
+      return;
+    }
 
     const modalOpen = Boolean(this.app.modals && this.app.modals.isOpen());
     if (modalOpen !== this.lastModalOpen) {
@@ -4808,6 +4849,21 @@ class SolitaireApp {
     this.startClock();
     this.bootGame();
     this.registerServiceWorker();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (this.state && !this.state.won) {
+          saveActiveGame(this.state);
+        }
+        sound.suspend();
+        if (this.gamepad) this.gamepad.stopPolling();
+      } else {
+        if (this.prefs.sound || (this.prefs.musicEnabled && music.playing)) {
+          sound.resumeIfNeeded();
+        }
+        if (this.gamepad) this.gamepad.startPolling();
+      }
+    });
 
     // Expose read-only helper for diagnostics/testing
     window.__solitaire = {
@@ -5277,30 +5333,106 @@ class SolitaireApp {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  const fromArcade = (() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('from') === 'arcade') return true;
+      if (/(?:^|\/)arcade\.html(?:$|[?#])/i.test(document.referrer || '')) return true;
+    } catch (_) {}
+    return false;
+  })();
+  const isCabinet = (() => {
+    try {
+      if (window.self !== window.top) return true;
+      if (new URLSearchParams(window.location.search).get('cabinet') === '1') return true;
+    } catch (_) { return true; }
+    return false;
+  })();
+  const arcadeBtn = document.getElementById('btn-arcade');
+  if (fromArcade && arcadeBtn) {
+    arcadeBtn.hidden = false;
+  }
+  if (arcadeBtn && isCabinet) {
+    arcadeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      try { if (typeof sound !== 'undefined' && sound.suspend) sound.suspend(); } catch (_) {}
+      try { window.parent.postMessage({ type: 'solaris-arcade-exit' }, '*'); } catch (_) {}
+    });
+  }
   new SolitaireApp();
 
   const fsBtn = document.getElementById('btn-fullscreen');
   const fsIcon = document.getElementById('fs-icon');
   const FS_IN = '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/>';
   const FS_OUT = '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><polyline points="14 20 14 14 20 14"/><polyline points="10 4 10 10 4 10"/>';
-  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  let parentFullscreen = false;
+  let fsWasActive = false;
+  let fsUserDismissed = false;
+  let lastAutoFsMs = 0;
+
+  const isNativeFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const isFs = () => isNativeFs() || parentFullscreen;
   const syncFs = () => { if (fsIcon) fsIcon.innerHTML = isFs() ? FS_OUT : FS_IN; };
+  const requestGameFs = () => {
+    try {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) Promise.resolve(req.call(el)).catch(() => {});
+    } catch (_) {}
+  };
   if (fsBtn) {
     fsBtn.addEventListener('click', () => {
       try {
         if (isFs()) {
-          const ex = document.exitFullscreen || document.webkitExitFullscreen;
-          if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+          if (performance.now() - lastAutoFsMs < 400) return;
+          fsUserDismissed = true;
+          if (parentFullscreen && isCabinet && !isNativeFs()) {
+            window.parent.postMessage({ type: 'solaris-arcade-exit-fs' }, '*');
+          } else {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+          }
         } else {
-          const el = document.documentElement;
-          const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) Promise.resolve(req.call(el)).catch(() => {});
+          fsUserDismissed = false;
+          requestGameFs();
         }
       } catch (_) {}
     });
   }
-  document.addEventListener('fullscreenchange', syncFs);
-  document.addEventListener('webkitfullscreenchange', syncFs);
+  const onFsChange = () => {
+    if (isNativeFs()) {
+      fsWasActive = true;
+    } else if (fsWasActive) {
+      fsWasActive = false;
+      fsUserDismissed = true;
+    }
+    syncFs();
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  if (isCabinet) {
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'solaris-fs-state') {
+        parentFullscreen = !!e.data.active;
+        if (e.data.dismissed) fsUserDismissed = true;
+        syncFs();
+      }
+    });
+    try { window.parent.postMessage({ type: 'solaris-arcade-ready' }, '*'); } catch (_) {}
+  }
+  const tryAutoFullscreen = (e) => {
+    if (isFs() || fsUserDismissed) return;
+    if (e.type === 'keydown') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' || e.key === 'F11' || e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+    } else if (e.type === 'pointerdown') {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('#btn-arcade, #btn-fullscreen, a[href]')) return;
+    }
+    lastAutoFsMs = performance.now();
+    requestGameFs();
+  };
+  window.addEventListener('pointerdown', tryAutoFullscreen, true);
+  window.addEventListener('keydown', tryAutoFullscreen, true);
 });
 
 })();

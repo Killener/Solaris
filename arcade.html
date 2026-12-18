@@ -434,6 +434,26 @@
       text-decoration: underline;
     }
 
+    .cabinet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      display: none;
+    }
+
+    .cabinet-overlay.open {
+      display: block;
+    }
+
+    .cabinet-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
     @media (max-width: 520px) {
       .shell {
         padding: 20px 14px 32px;
@@ -485,6 +505,10 @@
           </svg>
           <span class="btn-label">Solaris</span>
         </a>
+        <button id="fsToggle" class="icon-btn" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen (F)">
+          <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          <span class="btn-label" id="fsLabel">Fullscreen</span>
+        </button>
         <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle theme (T)">
           <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
           <span class="btn-label" id="themeLabel">Light</span>
@@ -505,6 +529,10 @@
     </footer>
   </div>
 
+  <div id="cabinetOverlay" class="cabinet-overlay" aria-hidden="true">
+    <iframe id="cabinetFrame" class="cabinet-frame" allow="fullscreen *; gamepad *; autoplay *" title="Arcade Game"></iframe>
+  </div>
+
   <script>
   (() => {
     'use strict';
@@ -520,8 +548,8 @@
         category: 'Falling Blocks',
         accent: '#38bdf8',
         accentSoft: 'rgba(56, 189, 248, 0.32)',
-        description: 'Classic falling-block puzzle action with glossy 3D blocks, 4 scenic biomes, procedural chiptune tracks, and Gravity cascade mode.',
-        tags: ['4 Modes', 'Gravity Cascade', 'Audio'],
+        description: 'Falling-block puzzle action with glossy 3D blocks, 4 scenic biomes, Gravity cascade mode, and 2P Versus couch battles.',
+        tags: ['5 Modes', '2P Versus', 'Gravity Cascade'],
         art: `
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -772,8 +800,8 @@
         category: 'Bubble Shooter',
         accent: '#f472b6',
         accentSoft: 'rgba(244, 114, 182, 0.30)',
-        description: 'Aim bank shots off the walls, pop cascading bubble clusters, and unleash 5 power-ups including Rainbow, Nova Bomb, and Fireball.',
-        tags: ['Wall Bank', '5 Power-Ups', '2 Modes'],
+        description: 'Aim bank shots off the walls, pop cascading bubble clusters, unleash 5 power-ups, or battle in 2P Versus couch mode.',
+        tags: ['2P Versus', 'Wall Bank', '5 Power-Ups'],
         art: `
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -821,8 +849,8 @@
         category: 'Match-3',
         accent: '#a855f7',
         accentSoft: 'rgba(168, 85, 247, 0.30)',
-        description: 'Swap faceted gemstones, fuse rainbow prisms and supernova combos, and explore Journey Map, Endless, and 90s Blitz modes.',
-        tags: ['Journey Map', 'Endless', '90s Blitz'],
+        description: 'Swap faceted gemstones, fuse rainbow prisms and supernova combos, or battle in 2P Versus frost duels.',
+        tags: ['2P Versus', 'Journey Map', '90s Blitz'],
         art: `
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -872,8 +900,8 @@
         category: 'Arcade Platformer',
         accent: '#2dd4bf',
         accentSoft: 'rgba(45, 212, 191, 0.30)',
-        description: 'Trap critters in floating bubbles, chain aerial stomp combos, collect bonus fruit, and clear endless arcade stages.',
-        tags: ['Kid & Arcade', 'Gamepad', 'Chiptune'],
+        description: 'Trap critters in floating bubbles, chain aerial stomp combos, team up in 2P Co-op, or send enemies at your rival in 2P Versus.',
+        tags: ['2P Co-op & VS', 'Kid & Arcade', 'Chiptune'],
         art: `
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -1000,7 +1028,7 @@
         const status = game.readStatus ? game.readStatus() : { stat: '', resumable: false };
         const a = document.createElement('a');
         a.className = 'card';
-        a.href = game.href;
+        a.href = game.href + '?from=arcade';
         a.dataset.index = String(idx + 1);
         a.style.setProperty('--card-accent', game.accent);
         a.style.setProperty('--card-accent-soft', game.accentSoft);
@@ -1031,6 +1059,12 @@
             </div>
           </div>
         `;
+        a.addEventListener('click', (e) => {
+          if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+            e.preventDefault();
+            launchGame(game, true);
+          }
+        });
         grid.appendChild(a);
       });
       gameCount.textContent = `${GAMES.length} ${GAMES.length === 1 ? 'game' : 'games'} ready`;
@@ -1064,15 +1098,148 @@
       applyTheme(next);
     });
 
-    // Keyboard shortcuts: 'T' toggles theme, '1'-'9' launches the corresponding game
+    // =========================================================================
+    // PERSISTENT FULLSCREEN CABINET CONTROLLER
+    // =========================================================================
+    const fsToggle = document.getElementById('fsToggle');
+    const fsIcon = document.getElementById('fsIcon');
+    const fsLabel = document.getElementById('fsLabel');
+    const cabinetOverlay = document.getElementById('cabinetOverlay');
+    const cabinetFrame = document.getElementById('cabinetFrame');
+
+    const FS_ENTER_PATH = '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><polyline points="21 15 21 21 15 21"/><polyline points="3 9 3 3 9 3"/>';
+    const FS_EXIT_PATH = '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><polyline points="14 20 14 14 20 14"/><polyline points="10 4 10 10 4 10"/>';
+
+    let arcadeFsWasActive = false;
+    let arcadeFsDismissed = false;
+    let cabinetOpen = false;
+
+    function isArcadeFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function requestArcadeFullscreen() {
+      try {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) Promise.resolve(req.call(el)).catch(() => {});
+      } catch (_) {}
+    }
+
+    function exitArcadeFullscreen() {
+      try {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) Promise.resolve(ex.call(document)).catch(() => {});
+      } catch (_) {}
+    }
+
+    function toggleArcadeFullscreen() {
+      if (isArcadeFullscreen()) {
+        arcadeFsDismissed = true;
+        exitArcadeFullscreen();
+      } else {
+        arcadeFsDismissed = false;
+        requestArcadeFullscreen();
+      }
+    }
+
+    function syncArcadeFsUI() {
+      const active = isArcadeFullscreen();
+      if (fsIcon) fsIcon.innerHTML = active ? FS_EXIT_PATH : FS_ENTER_PATH;
+      if (fsLabel) fsLabel.textContent = active ? 'Exit FS' : 'Fullscreen';
+    }
+
+    function postFsStateToCabinet() {
+      if (!cabinetOpen || !cabinetFrame || !cabinetFrame.contentWindow) return;
+      try {
+        cabinetFrame.contentWindow.postMessage({
+          type: 'solaris-fs-state',
+          active: isArcadeFullscreen(),
+          dismissed: arcadeFsDismissed
+        }, '*');
+      } catch (_) {}
+    }
+
+    function onArcadeFsChange() {
+      if (isArcadeFullscreen()) {
+        arcadeFsWasActive = true;
+      } else if (arcadeFsWasActive) {
+        arcadeFsWasActive = false;
+        arcadeFsDismissed = true;
+      }
+      syncArcadeFsUI();
+      if (cabinetOpen) {
+        postFsStateToCabinet();
+        try { cabinetFrame.focus(); } catch (_) {}
+      }
+    }
+
+    document.addEventListener('fullscreenchange', onArcadeFsChange);
+    document.addEventListener('webkitfullscreenchange', onArcadeFsChange);
+    if (fsToggle) fsToggle.addEventListener('click', toggleArcadeFullscreen);
+    syncArcadeFsUI();
+
+    function launchGame(game, withGesture) {
+      if (!game) return;
+      if (withGesture && !isArcadeFullscreen() && !arcadeFsDismissed) {
+        requestArcadeFullscreen();
+      }
+      cabinetOpen = true;
+      cabinetOverlay.classList.add('open');
+      cabinetOverlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      clearGpState();
+      stopGamepadPolling();
+      cabinetFrame.src = game.href + '?from=arcade&cabinet=1';
+    }
+
+    function closeCabinet() {
+      if (!cabinetOpen) return;
+      cabinetOpen = false;
+      cabinetOverlay.classList.remove('open');
+      cabinetOverlay.setAttribute('aria-hidden', 'true');
+      cabinetFrame.src = 'about:blank';
+      document.body.style.overflow = '';
+      renderGames();
+      try { window.focus(); } catch (_) {}
+      syncGpPrevFromCurrentPads();
+      startGamepadPolling();
+    }
+
+    cabinetFrame.addEventListener('load', () => {
+      if (!cabinetOpen) return;
+      postFsStateToCabinet();
+      try {
+        cabinetFrame.focus();
+        if (cabinetFrame.contentWindow) cabinetFrame.contentWindow.focus();
+      } catch (_) {}
+    });
+
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'solaris-arcade-exit') {
+        closeCabinet();
+      } else if (msg.type === 'solaris-arcade-exit-fs') {
+        arcadeFsDismissed = true;
+        exitArcadeFullscreen();
+      } else if (msg.type === 'solaris-arcade-ready') {
+        if (cabinetOpen) postFsStateToCabinet();
+      }
+    });
+
+    // Keyboard shortcuts: 'T' toggles theme, 'F' toggles fullscreen, '1'-'9' launches the corresponding game
     window.addEventListener('keydown', (e) => {
+      if (cabinetOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 't' || e.key === 'T') {
         const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         applyTheme(next);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleArcadeFullscreen();
       } else if (e.key >= '1' && e.key <= '9') {
         const idx = parseInt(e.key, 10) - 1;
-        if (GAMES[idx]) window.location.href = GAMES[idx].href;
+        if (GAMES[idx]) launchGame(GAMES[idx], true);
       }
     });
 
@@ -1086,10 +1253,53 @@
     let gpFocusIdx = -1;
     const gpPrev = { left: false, right: false, up: false, down: false, a: false, y: false, start: false };
     let gpRepDir = null, gpRepTimer = 0, gpRepStarted = false, gpLastMs = 0;
+    let gpRafId = 0;
+
+    function clearGpState() {
+      gpRepDir = null;
+      gpRepTimer = 0;
+      gpRepStarted = false;
+      gpLastMs = 0;
+      gpPrev.left = gpPrev.right = gpPrev.up = gpPrev.down = gpPrev.a = gpPrev.y = gpPrev.start = false;
+    }
+
+    function syncGpPrevFromCurrentPads() {
+      clearGpState();
+      const gp = readMergedGamepad();
+      if (!gp) return;
+      const b = gp.btns;
+      gpPrev.left = !!b[14] || gp.axX < -0.28;
+      gpPrev.right = !!b[15] || gp.axX > 0.28;
+      gpPrev.up = !!b[12] || gp.axY < -0.28;
+      gpPrev.down = !!b[13] || gp.axY > 0.28;
+      gpPrev.a = !!b[0];
+      gpPrev.y = !!b[3];
+      gpPrev.start = !!b[9];
+    }
+
+    function stopGamepadPolling() {
+      if (gpRafId) {
+        cancelAnimationFrame(gpRafId);
+        gpRafId = 0;
+      }
+      gpLastMs = 0;
+    }
+
+    function startGamepadPolling() {
+      if (gpRafId || document.hidden || cabinetOpen) return;
+      if (!readMergedGamepad()) return;
+      gpLastMs = 0;
+      gpRafId = requestAnimationFrame(pollArcadeGamepad);
+    }
 
     function readMergedGamepad() {
       if (!navigator.getGamepads) return null;
-      const pads = navigator.getGamepads();
+      let pads;
+      try {
+        pads = navigator.getGamepads();
+      } catch (_) {
+        return null;
+      }
       if (!pads) return null;
       let any = false, axX = 0, axY = 0;
       const btns = new Uint8Array(18);
@@ -1141,6 +1351,24 @@
     }, { passive: true });
     window.addEventListener('gamepadconnected', () => {
       if (gpFocusIdx === -1) setGpFocus(0);
+      startGamepadPolling();
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      if (!readMergedGamepad()) {
+        clearGpState();
+        setGpFocus(-1);
+        stopGamepadPolling();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopGamepadPolling();
+      } else {
+        startGamepadPolling();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      startGamepadPolling();
     });
 
     function stepGpFocus(dir) {
@@ -1165,6 +1393,11 @@
     }
 
     function pollArcadeGamepad(now) {
+      gpRafId = 0;
+      if (document.hidden || cabinetOpen) {
+        gpLastMs = 0;
+        return;
+      }
       const dtMs = gpLastMs ? Math.min(50, now - gpLastMs) : 16;
       gpLastMs = now;
       const gp = readMergedGamepad();
@@ -1200,7 +1433,7 @@
 
         if ((a && !gpPrev.a) || (start && !gpPrev.start)) {
           const idx = gpFocusIdx >= 0 && gpFocusIdx < GAMES.length ? gpFocusIdx : 0;
-          if (GAMES[idx]) window.location.href = GAMES[idx].href;
+          if (GAMES[idx]) launchGame(GAMES[idx], false);
         }
         if (y && !gpPrev.y) {
           const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -1209,13 +1442,12 @@
 
         gpPrev.left = left; gpPrev.right = right; gpPrev.up = up; gpPrev.down = down;
         gpPrev.a = a; gpPrev.y = y; gpPrev.start = start;
+        gpRafId = requestAnimationFrame(pollArcadeGamepad);
       } else {
-        gpRepDir = null;
-        gpPrev.left = gpPrev.right = gpPrev.up = gpPrev.down = gpPrev.a = gpPrev.y = gpPrev.start = false;
+        clearGpState();
       }
-      requestAnimationFrame(pollArcadeGamepad);
     }
-    requestAnimationFrame(pollArcadeGamepad);
+    startGamepadPolling();
   })();
   </script>
 </body>
