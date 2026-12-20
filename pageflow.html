@@ -1,0 +1,3254 @@
+<!doctype html>
+<html lang="en-US" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF9F7" />
+  <meta name="description" content="Pageflow — 100% offline single-file RSS, OPML, and article reader." />
+  <title>Pageflow — Offline Reader</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B5B4C'/%3E%3Cpath d='M18 18h18c6 0 10 4 10 9.5S42 37 36 37H26v9h-8V18zm8 7v5h9c2.2 0 3.5-1 3.5-2.5S37.2 25 35 25h-9z' fill='%23FAF9F7'/%3E%3Crect x='34' y='41' width='12' height='5' rx='2.5' fill='%237BB39E'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("pageflow_web_v1_prefs");
+        if (raw) {
+          var prefs = JSON.parse(raw);
+          if (prefs && (prefs.theme === "light" || prefs.theme === "sepia" || prefs.theme === "dark")) {
+            document.documentElement.setAttribute("data-theme", prefs.theme);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+              meta.setAttribute("content", prefs.theme === "sepia" ? "#F4ECD8" : prefs.theme === "dark" ? "#1E1F22" : "#FAF9F7");
+            }
+          }
+        }
+      } catch (_e) {}
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #FAF9F7;
+      --surface: #F2F0EC;
+      --surface-high: #EBE8E2;
+      --border: #E5E1DA;
+      --fg: #1A1918;
+      --muted: #66625E;
+      --accent: #2B5B4C;
+      --accent-soft: rgba(43, 91, 76, 0.11);
+      --accent-hl: rgba(43, 91, 76, 0.16);
+      --on-accent: #FAF9F7;
+      --danger: #B42318;
+      --danger-soft: rgba(180, 35, 24, 0.1);
+      --star: #C27B12;
+      --shadow: 0 10px 30px rgba(26, 25, 24, 0.08);
+    }
+
+    [data-theme="sepia"] {
+      color-scheme: light;
+      --bg: #F4ECD8;
+      --surface: #EAE0C8;
+      --surface-high: #E1D5B9;
+      --border: #D9CCA9;
+      --fg: #3B2F23;
+      --muted: #786652;
+      --accent: #9A5024;
+      --accent-soft: rgba(154, 80, 36, 0.12);
+      --accent-hl: rgba(154, 80, 36, 0.19);
+      --on-accent: #F4ECD8;
+      --danger: #A6341B;
+      --danger-soft: rgba(166, 52, 27, 0.12);
+      --star: #A86A0E;
+      --shadow: 0 10px 30px rgba(59, 47, 35, 0.12);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #1E1F22;
+      --surface: #282A2E;
+      --surface-high: #31343A;
+      --border: #36393F;
+      --fg: #E2E0DC;
+      --muted: #9A9894;
+      --accent: #7BB39E;
+      --accent-soft: rgba(123, 179, 158, 0.14);
+      --accent-hl: rgba(123, 179, 158, 0.22);
+      --on-accent: #1E1F22;
+      --danger: #F07167;
+      --danger-soft: rgba(240, 113, 103, 0.14);
+      --star: #E6B450;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    :root {
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --reader-font: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --reader-size: 18px;
+      --reader-lh: 1.65;
+      --reader-measure: 68ch;
+      --sidebar-w: 256px;
+      --stream-w: 360px;
+      --topbar-h: 54px;
+      --radius: 10px;
+      --radius-sm: 7px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Shell ─────────────────────────────────────────────────────────── */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) var(--stream-w) minmax(0, 1fr);
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 0px var(--stream-w) minmax(0, 1fr);
+    }
+
+    .app-shell.sidebar-collapsed .sidebar {
+      visibility: hidden;
+      border-right-color: transparent;
+      pointer-events: none;
+    }
+
+    /* ── Sidebar ───────────────────────────────────────────────────────── */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      min-width: 0;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      z-index: 30;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--topbar-h);
+      padding: 0 14px 0 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .offline-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 7px;
+      border-radius: 99px;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      color: var(--fg);
+      font-size: 0.9rem;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-high);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-count {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .source-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--accent);
+    }
+
+    .source-del {
+      opacity: 0;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover .source-del,
+    .nav-item:focus-within .source-del {
+      opacity: 1;
+    }
+
+    .source-del:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ── Buttons ───────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-high);
+      border-color: var(--muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger-soft);
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 0.78rem;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      transition: background 0.12s ease, color 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-high);
+      color: var(--fg);
+    }
+
+    .icon-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .icon-btn.starred {
+      color: var(--star);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* ── Stream Column ─────────────────────────────────────────────────── */
+    .stream-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      min-width: 0;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .stream-header {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .stream-title {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+
+    .stream-tools {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 31px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      color: var(--fg);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .chip {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .chip:hover {
+      background: var(--surface);
+      color: var(--fg);
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .sort-select {
+      height: 26px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.75rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .stream-list {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .article-row {
+      position: relative;
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      transition: background 0.12s ease;
+    }
+
+    .article-row:hover {
+      background: var(--surface);
+    }
+
+    .article-row.selected {
+      background: var(--accent-soft);
+    }
+
+    .article-row.selected::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent);
+    }
+
+    .article-row.is-read .row-title {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .row-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .row-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .unread-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .row-title {
+      font-size: 0.94rem;
+      font-weight: 650;
+      line-height: 1.32;
+      color: var(--fg);
+      margin: 0 0 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .row-excerpt {
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: var(--muted);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .row-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+
+    .badge-star {
+      color: var(--star);
+    }
+
+    .badge-hl {
+      color: var(--accent);
+    }
+
+    .stream-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .stream-empty h3 {
+      margin: 0 0 6px;
+      color: var(--fg);
+      font-size: 1rem;
+    }
+
+    .stream-empty p {
+      margin: 0 0 14px;
+    }
+
+    /* ── Reader Pane ───────────────────────────────────────────────────── */
+    .reader-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .reader-topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px 0 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+    }
+
+    .reader-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .reader-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    .reader-top-left,
+    .reader-top-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .reader-top-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-left: 4px;
+    }
+
+    .back-btn {
+      display: none;
+    }
+
+    .reader-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 80px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .reader-empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      padding: 32px;
+    }
+
+    .reader-empty-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .reader-empty h2 {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      color: var(--fg);
+    }
+
+    .reader-empty p {
+      margin: 0 0 18px;
+      max-width: 38ch;
+      font-size: 0.9rem;
+    }
+
+    .reader-article {
+      max-width: var(--reader-measure);
+      margin: 0 auto;
+    }
+
+    .reader-header {
+      margin-bottom: 26px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reader-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .reader-kicker span.sep {
+      color: var(--border);
+    }
+
+    .reader-kicker span.muted {
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .reader-title {
+      font-family: var(--reader-font);
+      font-size: clamp(1.55rem, 1.25rem + 1.1vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      color: var(--fg);
+      text-wrap: balance;
+    }
+
+    .reader-byline {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
+    }
+
+    .reader-url-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reader-body {
+      font-family: var(--reader-font);
+      font-size: var(--reader-size);
+      line-height: var(--reader-lh);
+      color: var(--fg);
+      overflow-wrap: break-word;
+    }
+
+    .reader-body > * {
+      position: relative;
+      margin: 0 0 1.15em;
+      border-radius: 6px;
+      transition: background 0.14s ease;
+    }
+
+    .reader-body h1,
+    .reader-body h2,
+    .reader-body h3,
+    .reader-body h4 {
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      margin-top: 1.65em;
+      margin-bottom: 0.55em;
+      color: var(--fg);
+    }
+
+    .reader-body h1 { font-size: 1.5em; }
+    .reader-body h2 { font-size: 1.3em; }
+    .reader-body h3 { font-size: 1.14em; }
+    .reader-body h4 { font-size: 1em; }
+
+    .reader-body blockquote {
+      margin-left: 0;
+      margin-right: 0;
+      padding: 0.2em 0 0.2em 1.1em;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .reader-body ul,
+    .reader-body ol {
+      padding-left: 1.45em;
+    }
+
+    .reader-body li {
+      margin-bottom: 0.4em;
+    }
+
+    .reader-body pre {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      line-height: 1.55;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+    }
+
+    .reader-body code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .reader-body pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .reader-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 2em 0;
+    }
+
+    .reader-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .reader-body .block-hl {
+      background: var(--accent-hl);
+      padding: 6px 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .reader-body.hl-mode [data-block] {
+      cursor: pointer;
+    }
+
+    .reader-body.hl-mode [data-block]:hover {
+      background: var(--accent-soft);
+      box-shadow: -8px 0 0 var(--accent-soft), 8px 0 0 var(--accent-soft);
+    }
+
+    .hl-note-chip {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--muted);
+      font-style: normal;
+      border-left: 2px solid var(--accent);
+      padding-left: 8px;
+    }
+
+    .highlights-panel {
+      margin-top: 40px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-ui);
+    }
+
+    .highlights-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .highlights-panel h3 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .hl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    .hl-card p {
+      margin: 0;
+      color: var(--fg);
+    }
+
+    .hl-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hl-note-input {
+      flex: 1;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.8rem;
+    }
+
+    .reader-footer-nav {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ── Popover (Typography / Aa) ─────────────────────────────────────── */
+    .popover {
+      position: fixed;
+      top: calc(var(--topbar-h) + 6px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      width: 296px;
+      max-width: calc(100vw - 24px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      z-index: 60;
+      display: none;
+    }
+
+    .popover.open {
+      display: block;
+    }
+
+    .pop-section {
+      margin-bottom: 14px;
+    }
+
+    .pop-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .pop-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .seg-btn {
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--fg);
+    }
+
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .theme-swatch-btn {
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .theme-swatch-btn.light { background: #FAF9F7; color: #1A1918; }
+    .theme-swatch-btn.sepia { background: #F4ECD8; color: #3B2F23; }
+    .theme-swatch-btn.dark { background: #1E1F22; color: #E2E0DC; }
+    .theme-swatch-btn.active { border-color: var(--accent); }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .select-full {
+      width: 100%;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+    }
+
+    /* ── Modals ────────────────────────────────────────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 18, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .text-input,
+    .text-area {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      color: var(--fg);
+    }
+
+    .text-input:focus,
+    .text-area:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    .text-area {
+      min-height: 200px;
+      resize: vertical;
+      font-family: var(--font-ui);
+      line-height: 1.5;
+    }
+
+    .help-text {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .drop-banner {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: var(--surface);
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 14px;
+      font-size: 0.84rem;
+      align-items: center;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      text-align: center;
+    }
+
+    /* ── Drag Overlay & Toast ──────────────────────────────────────────── */
+    .drag-overlay {
+      position: fixed;
+      inset: 12px;
+      border: 2.5px dashed var(--accent);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 120;
+      pointer-events: none;
+    }
+
+    .drag-overlay.open {
+      display: flex;
+    }
+
+    .drag-overlay-card {
+      padding: 24px 32px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .drag-overlay-card h2 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .drag-overlay-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 140;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .drawer-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 18, 0.42);
+      z-index: 25;
+      display: none;
+    }
+
+    .drawer-scrim.open {
+      display: block;
+    }
+
+    /* ── Responsive ────────────────────────────────────────────────────── */
+    @media (max-width: 1020px) {
+      .app-shell,
+      .app-shell.sidebar-collapsed {
+        grid-template-columns: 320px minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(280px, 84vw);
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        box-shadow: var(--shadow);
+      }
+
+      .app-shell.drawer-open .sidebar {
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell,
+      .app-shell.sidebar-collapsed {
+        grid-template-columns: 1fr;
+      }
+
+      .reader-pane {
+        position: fixed;
+        inset: 0;
+        transform: translateX(100%);
+        transition: transform 0.2s ease;
+        z-index: 20;
+      }
+
+      .app-shell.mobile-reading .reader-pane {
+        transform: translateX(0);
+      }
+
+      .back-btn {
+        display: inline-flex;
+      }
+
+      .reader-scroll {
+        padding: 20px 18px 72px;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="drawer-scrim" id="drawerScrim"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Library navigation">
+      <div class="brand-row">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="var(--accent)"></rect>
+            <path d="M18 18h18c6 0 10 4 10 9.5S42 37 36 37H26v9h-8V18zm8 7v5h9c2.2 0 3.5-1 3.5-2.5S37.2 25 35 25h-9z" fill="var(--on-accent)"></path>
+            <rect x="34" y="41" width="12" height="5" rx="2.5" fill="var(--on-accent)" opacity="0.55"></rect>
+          </svg>
+          <span>Pageflow</span>
+        </div>
+        <span class="offline-pill" title="100% offline — zero network requests">Offline</span>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-group" id="smartViews">
+          <div class="nav-label">Library</div>
+          <button type="button" class="nav-item active" data-view="all">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              <span class="nav-item-name">All Items</span>
+            </span>
+            <span class="nav-count" id="countAll">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="unread">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/></svg>
+              <span class="nav-item-name">Unread</span>
+            </span>
+            <span class="nav-count" id="countUnread">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="starred">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+              <span class="nav-item-name">Starred</span>
+            </span>
+            <span class="nav-count" id="countStarred">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="archived">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>
+              <span class="nav-item-name">Archived</span>
+            </span>
+            <span class="nav-count" id="countArchived">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">
+            <span>Sources</span>
+            <button type="button" id="addSourceBtn" title="Import OPML, RSS, Atom, or JSON Feed" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--accent);">+ Import</button>
+          </div>
+          <div id="sourcesList"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="exportOpmlBtn" title="Export sources as OPML 2.0">Export OPML</button>
+        <button type="button" class="btn btn-sm" id="settingsBtn" title="Settings & backup">Settings</button>
+      </div>
+    </aside>
+
+    <!-- Stream Pane -->
+    <section class="stream-pane" aria-label="Article stream">
+      <header class="stream-header">
+        <button type="button" class="icon-btn" id="toggleSidebarBtn" title="Toggle library sidebar" aria-label="Toggle library sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="stream-title" id="streamTitle">All Items</div>
+        <button type="button" class="icon-btn" id="markAllReadBtn" title="Mark visible items read" aria-label="Mark visible items read">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l5 5L17 7"/><path d="M12 17l2 2 8-8"/></svg>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="newArticleBtn" title="Paste article or import file (N)">+ Add</button>
+      </header>
+
+      <div class="stream-tools">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search library... (/)" aria-label="Search library" autocomplete="off" />
+        </div>
+        <div class="filter-row">
+          <div class="chip-group" role="tablist" aria-label="Quick filter">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="unread">Unread</button>
+            <button type="button" class="chip" data-filter="hl">Highlights</button>
+          </div>
+          <select id="sortSelect" class="sort-select" aria-label="Sort articles">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="title">Title</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stream-list" id="streamList" role="list"></div>
+    </section>
+
+    <!-- Reader Pane -->
+    <main class="reader-pane" aria-label="Article reader">
+      <header class="reader-topbar">
+        <div class="reader-top-left">
+          <button type="button" class="icon-btn back-btn" id="backToListBtn" title="Back to list (Esc)" aria-label="Back to list">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="reader-top-meta" id="readerTopMeta"></span>
+        </div>
+        <div class="reader-top-right">
+          <button type="button" class="icon-btn" id="hlModeBtn" title="Toggle highlight mode (H)" aria-label="Toggle highlight mode" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-6 6v3h3l6-6"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="toggleReadBtn" title="Toggle read/unread (U)" aria-label="Toggle read/unread" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="toggleStarBtn" title="Star article (S)" aria-label="Star article" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="toggleArchiveBtn" title="Archive article (E)" aria-label="Archive article" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="deleteArticleBtn" title="Delete article" aria-label="Delete article" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="typoBtn" title="Appearance & typography (A)" aria-label="Appearance & typography" style="font-weight:700;font-family:var(--reader-font);font-size:0.95rem;">Aa</button>
+        </div>
+        <div class="reader-progress-track" aria-hidden="true">
+          <div class="reader-progress-fill" id="readerProgressFill"></div>
+        </div>
+      </header>
+
+      <div class="reader-scroll" id="readerScroll">
+        <div class="reader-empty" id="readerEmpty">
+          <div class="reader-empty-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <h2>Select an article to read</h2>
+          <p>Paste text, HTML, or Markdown—or drag and drop <code>.opml</code>, <code>.xml</code>, <code>.rss</code>, <code>.atom</code>, <code>.json</code>, <code>.md</code>, or <code>.html</code> files anywhere.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="btn btn-primary" id="emptyAddBtn">Paste Article</button>
+            <button type="button" class="btn" id="emptyImportBtn">Import File</button>
+          </div>
+        </div>
+        <article class="reader-article" id="readerArticle" hidden></article>
+      </div>
+    </main>
+  </div>
+
+  <!-- Appearance Popover -->
+  <div class="popover" id="typoPopover" role="dialog" aria-label="Reader appearance">
+    <div class="pop-section">
+      <div class="pop-label"><span>Theme</span></div>
+      <div class="seg-row">
+        <button type="button" class="theme-swatch-btn light" data-set-theme="light">Light</button>
+        <button type="button" class="theme-swatch-btn sepia" data-set-theme="sepia">Sepia</button>
+        <button type="button" class="theme-swatch-btn dark" data-set-theme="dark">Dark Grey</button>
+      </div>
+    </div>
+    <div class="pop-section">
+      <div class="pop-label"><span>Font</span></div>
+      <select id="fontSelect" class="select-full" aria-label="Reader font">
+        <option value="serif">Serif (Georgia / Book)</option>
+        <option value="editorial">Editorial (Palatino)</option>
+        <option value="sans">Sans (System UI)</option>
+        <option value="humanist">Humanist (Segoe / Clean)</option>
+        <option value="mono">Monospace</option>
+      </select>
+    </div>
+    <div class="pop-section">
+      <div class="pop-label"><span>Text Size</span><span class="tabular" id="fontSizeVal">18px</span></div>
+      <input type="range" id="fontSizeRange" class="range-input" min="14" max="28" step="1" value="18" />
+    </div>
+    <div class="pop-section">
+      <div class="pop-label"><span>Line Height</span><span class="tabular" id="lineHeightVal">1.65</span></div>
+      <input type="range" id="lineHeightRange" class="range-input" min="1.35" max="2.1" step="0.05" value="1.65" />
+    </div>
+    <div class="pop-section">
+      <div class="pop-label"><span>Margins</span></div>
+      <div class="seg-row">
+        <button type="button" class="seg-btn" data-set-margin="compact">Compact</button>
+        <button type="button" class="seg-btn" data-set-margin="comfortable">Comfy</button>
+        <button type="button" class="seg-btn" data-set-margin="wide">Wide</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Paste Article Modal -->
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="addModalTitle">Add Article or Import File</h2>
+        <button type="button" class="icon-btn" data-close="addModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="drop-banner">
+          Import offline <strong>OPML, RSS, Atom, JSON Feed, HTML, Markdown, or TXT</strong> files:
+          <button type="button" class="btn btn-sm" id="modalFileBtn" style="margin-left:8px;">Choose Files…</button>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="addTitle">Title (optional)</label>
+            <input type="text" id="addTitle" class="text-input" placeholder="Auto-detected from content" />
+          </div>
+          <div>
+            <label class="field-label" for="addSource">Source / Feed</label>
+            <input type="text" id="addSource" class="text-input" placeholder="Clipped Articles" list="sourceSuggestions" />
+            <datalist id="sourceSuggestions"></datalist>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="addAuthor">Author (optional)</label>
+            <input type="text" id="addAuthor" class="text-input" placeholder="Unknown" />
+          </div>
+          <div>
+            <label class="field-label" for="addUrl">Reference URL (stored locally only)</label>
+            <input type="text" id="addUrl" class="text-input" placeholder="https://…" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="addContent">Content (Article, Markdown, HTML, OPML, RSS, Atom, or JSON Feed)</label>
+          <textarea id="addContent" class="text-area" placeholder="Paste an article, essay, Markdown, HTML, or raw RSS / Atom / OPML / JSON Feed XML…"></textarea>
+        </div>
+        <p class="help-text">Pageflow runs 100% offline: nothing is fetched or uploaded. Scripts, embeds, and remote images are stripped safely before saving to your browser.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="addModal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveArticleBtn">Save to Library</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsModalTitle">Settings &amp; Backup</h2>
+        <button type="button" class="icon-btn" data-close="settingsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="retentionSelect">Auto-clean unstarred read articles older than</label>
+          <select id="retentionSelect" class="select-full">
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="30">30 days</option>
+            <option value="never">Never</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <button type="button" class="btn" id="backupExportBtn">Export JSON Backup</button>
+          <button type="button" class="btn" id="backupImportBtn">Restore JSON Backup</button>
+        </div>
+        <div class="field-row">
+          <button type="button" class="btn" id="settingsExportOpmlBtn">Export OPML 2.0</button>
+          <button type="button" class="btn btn-danger" id="clearAllBtn">Reset Local Library</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <div class="field-label" style="margin-bottom:8px;">Keyboard Shortcuts</div>
+          <div class="kbd-grid">
+            <kbd>J / K</kbd><span>Next / previous article</span>
+            <kbd>U</kbd><span>Toggle read / unread</span>
+            <kbd>S</kbd><span>Star / unstar</span>
+            <kbd>E</kbd><span>Archive / unarchive</span>
+            <kbd>H</kbd><span>Toggle highlight mode</span>
+            <kbd>N</kbd><span>Paste new article</span>
+            <kbd>/</kbd><span>Search library</span>
+            <kbd>A</kbd><span>Appearance menu</span>
+            <kbd>T</kbd><span>Cycle theme (Light / Sepia / Dark)</span>
+            <kbd>Esc</kbd><span>Close dialog / back to list</span>
+          </div>
+        </div>
+        <p class="help-text" id="storageStats"></p>
+      </div>
+      <div class="modal-foot">
+        <span class="help-text">100% local · Zero network requests</span>
+        <button type="button" class="btn btn-primary" data-close="settingsModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="hiddenFileInput" multiple accept=".opml,.xml,.rss,.atom,.json,.html,.htm,.md,.markdown,.txt" hidden />
+  <input type="file" id="hiddenBackupInput" accept=".json" hidden />
+
+  <div class="drag-overlay" id="dragOverlay" aria-hidden="true">
+    <div class="drag-overlay-card">
+      <h2>Drop files to import</h2>
+      <p>OPML · RSS · Atom · JSON Feed · HTML · Markdown · TXT</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const KEYS = {
+        PREFS: "pageflow_web_v1_prefs",
+        ARTICLES: "pageflow_web_v1_articles",
+        SOURCES: "pageflow_web_v1_sources"
+      };
+
+      const FONTS = {
+        serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
+        editorial: '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif',
+        sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        humanist: '"Segoe UI", "Trebuchet MS", system-ui, sans-serif',
+        mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+      };
+
+      const MEASURES = {
+        compact: "58ch",
+        comfortable: "70ch",
+        wide: "84ch"
+      };
+
+      const SOURCE_COLORS = [
+        "#2B5B4C", "#9A5024", "#3B6C9C", "#7C4F8E",
+        "#A14D4A", "#4A7A68", "#8A6D2F", "#4E5D94"
+      ];
+
+      const DEFAULT_PREFS = {
+        theme: "light",
+        font: "serif",
+        fontSize: 18,
+        lineHeight: 1.65,
+        margin: "comfortable",
+        retentionDays: 14,
+        sidebarCollapsed: false
+      };
+
+      const state = {
+        prefs: { ...DEFAULT_PREFS },
+        sources: [],
+        articles: [],
+        view: "all",       // all | unread | starred | archived | source:<id>
+        filter: "all",     // all | unread | hl
+        sort: "newest",    // newest | oldest | title
+        query: "",
+        selectedId: null,
+        hlMode: false,
+        gamepadActive: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        shell: $("appShell"),
+        scrim: $("drawerScrim"),
+        sourcesList: $("sourcesList"),
+        sourceSuggestions: $("sourceSuggestions"),
+        streamTitle: $("streamTitle"),
+        streamList: $("streamList"),
+        searchInput: $("searchInput"),
+        sortSelect: $("sortSelect"),
+        readerScroll: $("readerScroll"),
+        readerEmpty: $("readerEmpty"),
+        readerArticle: $("readerArticle"),
+        readerTopMeta: $("readerTopMeta"),
+        readerProgressFill: $("readerProgressFill"),
+        hlModeBtn: $("hlModeBtn"),
+        toggleReadBtn: $("toggleReadBtn"),
+        toggleStarBtn: $("toggleStarBtn"),
+        toggleArchiveBtn: $("toggleArchiveBtn"),
+        deleteArticleBtn: $("deleteArticleBtn"),
+        typoPopover: $("typoPopover"),
+        fontSelect: $("fontSelect"),
+        fontSizeRange: $("fontSizeRange"),
+        fontSizeVal: $("fontSizeVal"),
+        lineHeightRange: $("lineHeightRange"),
+        lineHeightVal: $("lineHeightVal"),
+        retentionSelect: $("retentionSelect"),
+        storageStats: $("storageStats"),
+        toast: $("toast"),
+        dragOverlay: $("dragOverlay"),
+        hiddenFileInput: $("hiddenFileInput"),
+        hiddenBackupInput: $("hiddenBackupInput")
+      };
+
+      // ── Storage helpers ──────────────────────────────────────────────────
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_e) {
+          showToast("Storage full — export a backup or clean old articles.");
+        }
+      }
+
+      function saveAll() {
+        saveJSON(KEYS.PREFS, state.prefs);
+        saveJSON(KEYS.SOURCES, state.sources);
+        saveJSON(KEYS.ARTICLES, state.articles);
+      }
+
+      // ── Utility helpers ──────────────────────────────────────────────────
+      function uid(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      }
+
+      function hashColor(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+        return SOURCE_COLORS[h % SOURCE_COLORS.length];
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      function stripTags(html) {
+        const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+        return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+      }
+
+      function wordCount(text) {
+        const trimmed = String(text || "").trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      }
+
+      function readTimeLabel(words) {
+        const mins = Math.max(1, Math.round(words / 225));
+        return mins + " min read";
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts || Date.now());
+        if (isNaN(d.getTime())) return "";
+        const now = new Date();
+        const diffDays = Math.floor((now - d) / 86400000);
+        if (diffDays === 0) return "Today";
+        if (diffDays === 1) return "Yesterday";
+        if (diffDays > 1 && diffDays < 7) return diffDays + "d ago";
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined });
+      }
+
+      function safeExcerpt(text, max = 140) {
+        const clean = String(text || "").replace(/\s+/g, " ").trim();
+        return clean.length > max ? clean.slice(0, max - 1).trimEnd() + "…" : clean;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+      }
+
+      function ensureSource(name, extra = {}) {
+        const clean = String(name || "Clipped Articles").trim() || "Clipped Articles";
+        const existing = state.sources.find((s) =>
+          (extra.xmlUrl && s.xmlUrl && s.xmlUrl === extra.xmlUrl) ||
+          s.name.toLowerCase() === clean.toLowerCase()
+        );
+        if (existing) {
+          if (extra.xmlUrl && !existing.xmlUrl) existing.xmlUrl = extra.xmlUrl;
+          if (extra.htmlUrl && !existing.htmlUrl) existing.htmlUrl = extra.htmlUrl;
+          if (extra.category && !existing.category) existing.category = extra.category;
+          return existing;
+        }
+        const src = {
+          id: uid("src"),
+          name: clean,
+          color: hashColor(clean),
+          xmlUrl: extra.xmlUrl || "",
+          htmlUrl: extra.htmlUrl || "",
+          category: extra.category || ""
+        };
+        state.sources.push(src);
+        return src;
+      }
+
+      // ── Safe Offline HTML / Markdown / Text Block Parser ─────────────────
+      const ALLOWED_TAGS = new Set([
+        "P", "H1", "H2", "H3", "H4", "H5", "H6",
+        "BLOCKQUOTE", "UL", "OL", "LI", "PRE", "CODE",
+        "STRONG", "B", "EM", "I", "HR", "BR", "A", "MARK"
+      ]);
+
+      function sanitizeNode(node, outDoc) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return outDoc.createTextNode(node.nodeValue || "");
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return null;
+        const tag = node.tagName.toUpperCase();
+        if (["SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "OBJECT", "EMBED", "SVG", "IMG", "VIDEO", "AUDIO", "FORM", "INPUT", "BUTTON", "NAV", "FOOTER", "ASIDE"].includes(tag)) {
+          return null;
+        }
+        if (!ALLOWED_TAGS.has(tag)) {
+          const frag = outDoc.createDocumentFragment();
+          node.childNodes.forEach((child) => {
+            const cleanChild = sanitizeNode(child, outDoc);
+            if (cleanChild) frag.appendChild(cleanChild);
+          });
+          return frag;
+        }
+        const mapped = tag === "H5" || tag === "H6" ? "h4" : tag === "B" ? "strong" : tag === "I" ? "em" : tag.toLowerCase();
+        const el = outDoc.createElement(mapped);
+        if (tag === "A") {
+          const href = node.getAttribute("href") || "";
+          if (/^https?:\/\//i.test(href) || /^mailto:/i.test(href)) {
+            el.setAttribute("href", href);
+            el.setAttribute("rel", "noopener noreferrer");
+            el.setAttribute("target", "_blank");
+          }
+        }
+        node.childNodes.forEach((child) => {
+          const cleanChild = sanitizeNode(child, outDoc);
+          if (cleanChild) el.appendChild(cleanChild);
+        });
+        return el;
+      }
+
+      function sanitizeHtmlToBlocks(rawHtml) {
+        const doc = new DOMParser().parseFromString(String(rawHtml || ""), "text/html");
+        const container = doc.querySelector("article") || doc.querySelector("main") || doc.body;
+        const outDoc = document.implementation.createHTMLDocument("");
+        const frag = outDoc.createDocumentFragment();
+        container.childNodes.forEach((child) => {
+          const clean = sanitizeNode(child, outDoc);
+          if (clean) frag.appendChild(clean);
+        });
+        const holder = outDoc.createElement("div");
+        holder.appendChild(frag);
+        const blocks = [];
+        const pushText = (t) => {
+          const s = t.replace(/\s+/g, " ").trim();
+          if (s) blocks.push("<p>" + escapeHtml(s) + "</p>");
+        };
+
+        // Flatten wrapper divs / inline nodes into clean top-level blocks
+        const collect = (parent) => {
+          let buf = [];
+          const flushBuf = () => {
+            if (!buf.length) return;
+            const joined = buf.map((n) => n.outerHTML || escapeHtml(n.nodeValue || "")).join("").trim();
+            if (joined) blocks.push("<p>" + joined + "</p>");
+            buf = [];
+          };
+          parent.childNodes.forEach((node) => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              if ((node.nodeValue || "").trim()) buf.push(node);
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+              const t = node.tagName.toUpperCase();
+              if (["P", "H1", "H2", "H3", "H4", "BLOCKQUOTE", "UL", "OL", "PRE", "HR"].includes(t)) {
+                flushBuf();
+                const text = (node.textContent || "").trim();
+                if (t === "HR" || text) blocks.push(node.outerHTML);
+              } else if (["DIV", "SECTION", "ARTICLE", "MAIN", "HEADER"].includes(t)) {
+                flushBuf();
+                collect(node);
+              } else {
+                buf.push(node);
+              }
+            }
+          });
+          flushBuf();
+        };
+
+        collect(holder);
+        if (!blocks.length) {
+          pushText(container.textContent || "");
+        }
+        return blocks;
+      }
+
+      function inlineMarkdown(text) {
+        let s = escapeHtml(text);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener noreferrer" target="_blank">$1</a>');
+        return s;
+      }
+
+      function markdownToBlocks(raw) {
+        const lines = String(raw || "").replace(/\r\n?/g, "\n").split("\n");
+        const blocks = [];
+        let i = 0;
+        while (i < lines.length) {
+          const line = lines[i];
+          if (!line.trim()) { i++; continue; }
+
+          if (/^```/.test(line.trim())) {
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !/^```/.test(lines[i].trim())) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            i++;
+            blocks.push("<pre><code>" + escapeHtml(codeLines.join("\n")) + "</code></pre>");
+            continue;
+          }
+
+          if (/^(---+|\*\*\*+)$/.test(line.trim())) {
+            blocks.push("<hr>");
+            i++;
+            continue;
+          }
+
+          const hMatch = line.match(/^(#{1,4})\s+(.*)$/);
+          if (hMatch) {
+            const lvl = hMatch[1].length;
+            blocks.push(`<h${lvl}>${inlineMarkdown(hMatch[2].trim())}</h${lvl}>`);
+            i++;
+            continue;
+          }
+
+          if (/^>\s?/.test(line)) {
+            const q = [];
+            while (i < lines.length && /^>\s?/.test(lines[i])) {
+              q.push(lines[i].replace(/^>\s?/, ""));
+              i++;
+            }
+            blocks.push("<blockquote>" + inlineMarkdown(q.join(" ")) + "</blockquote>");
+            continue;
+          }
+
+          if (/^\s*[-*•]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+              items.push("<li>" + inlineMarkdown(lines[i].replace(/^\s*[-*•]\s+/, "")) + "</li>");
+              i++;
+            }
+            blocks.push("<ul>" + items.join("") + "</ul>");
+            continue;
+          }
+
+          if (/^\s*\d+[.)]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+              items.push("<li>" + inlineMarkdown(lines[i].replace(/^\s*\d+[.)]\s+/, "")) + "</li>");
+              i++;
+            }
+            blocks.push("<ol>" + items.join("") + "</ol>");
+            continue;
+          }
+
+          const p = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() &&
+            !/^```/.test(lines[i].trim()) &&
+            !/^#{1,4}\s+/.test(lines[i]) &&
+            !/^>\s?/.test(lines[i]) &&
+            !/^\s*[-*•]\s+/.test(lines[i]) &&
+            !/^\s*\d+[.)]\s+/.test(lines[i]) &&
+            !/^(---+|\*\*\*+)$/.test(lines[i].trim())
+          ) {
+            p.push(lines[i].trim());
+            i++;
+          }
+          blocks.push("<p>" + inlineMarkdown(p.join(" ")) + "</p>");
+        }
+        return blocks;
+      }
+
+      function parseContentToBlocks(raw, hintHtml = false) {
+        const str = String(raw || "").trim();
+        if (!str) return [];
+        const looksHtml = hintHtml || /<(p|div|article|h[1-6]|blockquote|ul|ol|br|section)\b[^>]*>/i.test(str);
+        return looksHtml ? sanitizeHtmlToBlocks(str) : markdownToBlocks(str);
+      }
+
+      function detectTitle(raw, fallback = "Untitled Article") {
+        const doc = new DOMParser().parseFromString(String(raw || ""), "text/html");
+        const htmlTitle = doc.querySelector("title, h1");
+        if (htmlTitle && htmlTitle.textContent.trim()) return htmlTitle.textContent.trim().slice(0, 140);
+        const firstLine = String(raw || "").replace(/\r/g, "").split("\n").map((l) => l.trim()).find(Boolean) || "";
+        return firstLine.replace(/^#+\s*/, "").slice(0, 120) || fallback;
+      }
+
+      // ── Feed / OPML Parsers (100% offline XML & JSON) ────────────────────
+      function importOPML(xmlText) {
+        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+        if (doc.querySelector("parsererror")) {
+          showToast("Could not parse OPML XML.");
+          return 0;
+        }
+        let added = 0;
+        const walk = (node, category) => {
+          node.childNodes.forEach((child) => {
+            if (child.nodeType !== Node.ELEMENT_NODE || child.tagName.toLowerCase() !== "outline") return;
+            const xmlUrl = child.getAttribute("xmlUrl") || child.getAttribute("xmlurl") || "";
+            const title = child.getAttribute("title") || child.getAttribute("text") || "";
+            const htmlUrl = child.getAttribute("htmlUrl") || child.getAttribute("htmlurl") || "";
+            if (xmlUrl) {
+              const before = state.sources.length;
+              ensureSource(title || xmlUrl, { xmlUrl, htmlUrl, category });
+              if (state.sources.length > before) added++;
+            } else {
+              walk(child, title || category);
+            }
+          });
+        };
+        const body = doc.querySelector("body") || doc.documentElement;
+        walk(body, "");
+        return added;
+      }
+
+      function addImportedArticle(data) {
+        const key = data.externalId || data.url || (data.sourceId + ":" + data.title);
+        if (state.articles.some((a) => a.externalKey && a.externalKey === key)) return false;
+        const blocks = parseContentToBlocks(data.content || data.summary || "", true);
+        const plain = stripTags(blocks.join(" "));
+        const words = wordCount(plain);
+        state.articles.push({
+          id: uid("art"),
+          externalKey: key,
+          sourceId: data.sourceId,
+          title: (data.title || "Untitled").trim(),
+          author: (data.author || "").trim(),
+          url: (data.url || "").trim(),
+          publishedAt: data.publishedAt || Date.now(),
+          blocks,
+          excerpt: safeExcerpt(plain),
+          words,
+          read: false,
+          starred: false,
+          archived: false,
+          progress: 0,
+          highlights: {} // { [blockIdx]: noteString }
+        });
+        return true;
+      }
+
+      function importRSSOrAtom(xmlText, fallbackName) {
+        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+        if (doc.querySelector("parsererror")) return { added: 0, ok: false };
+        const root = doc.documentElement.tagName.toLowerCase();
+        let added = 0;
+
+        if (root === "feed") {
+          // Atom
+          const feedTitle = (doc.querySelector("feed > title") || {}).textContent || fallbackName || "Atom Feed";
+          const linkEl = doc.querySelector('feed > link[rel="alternate"]') || doc.querySelector("feed > link");
+          const src = ensureSource(feedTitle.trim(), { htmlUrl: linkEl ? linkEl.getAttribute("href") || "" : "" });
+          doc.querySelectorAll("feed > entry").forEach((entry) => {
+            const title = (entry.querySelector("title") || {}).textContent || "Untitled";
+            const id = (entry.querySelector("id") || {}).textContent || "";
+            const eLink = entry.querySelector('link[rel="alternate"]') || entry.querySelector("link");
+            const url = eLink ? eLink.getAttribute("href") || "" : "";
+            const author = (entry.querySelector("author > name") || {}).textContent || "";
+            const dateStr = (entry.querySelector("published, updated") || {}).textContent || "";
+            const content = (entry.querySelector("content") || entry.querySelector("summary") || {}).textContent || "";
+            if (addImportedArticle({
+              sourceId: src.id,
+              externalId: id || url,
+              title, author, url,
+              publishedAt: dateStr ? Date.parse(dateStr) || Date.now() : Date.now(),
+              content
+            })) added++;
+          });
+          return { added, ok: true, feedTitle: feedTitle.trim() };
+        }
+
+        if (root === "rss" || root === "rdf:rdf" || doc.querySelector("channel > item")) {
+          // RSS 2.0
+          const feedTitle = (doc.querySelector("channel > title") || {}).textContent || fallbackName || "RSS Feed";
+          const feedLink = (doc.querySelector("channel > link") || {}).textContent || "";
+          const src = ensureSource(feedTitle.trim(), { htmlUrl: feedLink.trim() });
+          doc.querySelectorAll("item").forEach((item) => {
+            const title = (item.querySelector("title") || {}).textContent || "Untitled";
+            const guid = (item.querySelector("guid") || {}).textContent || "";
+            const url = (item.querySelector("link") || {}).textContent || "";
+            const author = (item.getElementsByTagName("dc:creator")[0] || item.querySelector("author") || {}).textContent || "";
+            const dateStr = (item.querySelector("pubDate") || item.getElementsByTagName("dc:date")[0] || {}).textContent || "";
+            const encoded = item.getElementsByTagName("content:encoded")[0];
+            const desc = item.querySelector("description");
+            const content = (encoded && encoded.textContent) || (desc && desc.textContent) || "";
+            if (addImportedArticle({
+              sourceId: src.id,
+              externalId: guid || url,
+              title, author, url,
+              publishedAt: dateStr ? Date.parse(dateStr) || Date.now() : Date.now(),
+              content
+            })) added++;
+          });
+          return { added, ok: true, feedTitle: feedTitle.trim() };
+        }
+
+        return { added: 0, ok: false };
+      }
+
+      function importJsonFeed(jsonText, fallbackName) {
+        const data = JSON.parse(jsonText);
+        if (data && Array.isArray(data.articles) && Array.isArray(data.sources)) {
+          // Pageflow backup restore
+          return { backup: data };
+        }
+        if (!data || !Array.isArray(data.items)) return { added: 0, ok: false };
+        const src = ensureSource(data.title || fallbackName || "JSON Feed", {
+          htmlUrl: data.home_page_url || "",
+          xmlUrl: data.feed_url || ""
+        });
+        let added = 0;
+        data.items.forEach((item) => {
+          const content = item.content_html || item.content_text || item.summary || "";
+          if (addImportedArticle({
+            sourceId: src.id,
+            externalId: item.id || item.url,
+            title: item.title || "Untitled",
+            author: (item.authors && item.authors[0] && item.authors[0].name) || (item.author && item.author.name) || "",
+            url: item.url || "",
+            publishedAt: item.date_published ? Date.parse(item.date_published) || Date.now() : Date.now(),
+            content
+          })) added++;
+        });
+        return { added, ok: true, feedTitle: src.name };
+      }
+
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        let articlesAdded = 0;
+        let sourcesAdded = 0;
+
+        for (const file of files) {
+          const text = await file.text();
+          const lower = file.name.toLowerCase();
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+
+          try {
+            if (lower.endsWith(".opml") || (lower.endsWith(".xml") && /<opml\b/i.test(text))) {
+              sourcesAdded += importOPML(text);
+            } else if (lower.endsWith(".rss") || lower.endsWith(".atom") || lower.endsWith(".xml")) {
+              const res = importRSSOrAtom(text, baseName);
+              if (res.ok) articlesAdded += res.added;
+              else showToast("Unsupported XML in " + file.name);
+            } else if (lower.endsWith(".json")) {
+              const res = importJsonFeed(text, baseName);
+              if (res.backup) {
+                restoreBackup(res.backup);
+                return;
+              }
+              if (res.ok) articlesAdded += res.added;
+              else showToast("Unsupported JSON in " + file.name);
+            } else {
+              const isHtml = lower.endsWith(".html") || lower.endsWith(".htm");
+              const src = ensureSource(isHtml ? "Saved Web Pages" : "Local Documents");
+              const title = detectTitle(text, baseName);
+              if (addImportedArticle({
+                sourceId: src.id,
+                title,
+                content: text,
+                publishedAt: file.lastModified || Date.now()
+              })) {
+                articlesAdded++;
+                state.selectedId = state.articles[state.articles.length - 1].id;
+              }
+            }
+          } catch (_e) {
+            showToast("Failed to import " + file.name);
+          }
+        }
+
+        saveAll();
+        renderAll();
+        if (articlesAdded && sourcesAdded) {
+          showToast(`Imported ${articlesAdded} articles and ${sourcesAdded} sources`);
+        } else if (articlesAdded) {
+          showToast(`Imported ${articlesAdded} article${articlesAdded === 1 ? "" : "s"}`);
+        } else if (sourcesAdded) {
+          showToast(`Imported ${sourcesAdded} feed source${sourcesAdded === 1 ? "" : "s"}`);
+        } else {
+          showToast("No new items found to import");
+        }
+      }
+
+      // ── Export helpers ───────────────────────────────────────────────────
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportOPML() {
+        const escAttr = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const outlines = state.sources
+          .map((s) => `    <outline text="${escAttr(s.name)}" title="${escAttr(s.name)}" type="rss" xmlUrl="${escAttr(s.xmlUrl || "")}" htmlUrl="${escAttr(s.htmlUrl || "")}"${s.category ? ` category="${escAttr(s.category)}"` : ""} />`)
+          .join("\n");
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head>\n    <title>Pageflow Offline Feeds</title>\n    <dateCreated>${new Date().toUTCString()}</dateCreated>\n  </head>\n  <body>\n${outlines}\n  </body>\n</opml>\n`;
+        downloadFile("pageflow-feeds.opml", xml, "text/x-opml;charset=utf-8");
+        showToast("Exported pageflow-feeds.opml");
+      }
+
+      function exportBackup() {
+        const payload = {
+          app: "pageflow-web",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          prefs: state.prefs,
+          sources: state.sources,
+          articles: state.articles
+        };
+        downloadFile("pageflow-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(payload, null, 2), "application/json");
+        showToast("Exported JSON backup");
+      }
+
+      function restoreBackup(data) {
+        if (!data || !Array.isArray(data.articles) || !Array.isArray(data.sources)) {
+          showToast("Invalid backup file.");
+          return;
+        }
+        state.sources = data.sources;
+        state.articles = data.articles;
+        if (data.prefs) state.prefs = { ...DEFAULT_PREFS, ...data.prefs };
+        state.selectedId = state.articles[0] ? state.articles[0].id : null;
+        applyPrefs();
+        saveAll();
+        renderAll();
+        showToast(`Restored ${state.articles.length} articles`);
+      }
+
+      // ── Seed Welcome Articles (first run only) ───────────────────────────
+      function seedInitialLibrary() {
+        const guideSrc = ensureSource("Pageflow Guide", { category: "Offline" });
+        const now = Date.now();
+        state.articles = [
+          {
+            id: uid("art"),
+            sourceId: guideSrc.id,
+            title: "Welcome to Pageflow Offline",
+            author: "Local Guide",
+            url: "",
+            publishedAt: now,
+            read: false,
+            starred: true,
+            archived: false,
+            progress: 0,
+            highlights: {},
+            blocks: [
+              "<p>Pageflow is a calm, single-file reading room that runs <strong>100% offline</strong>. It never contacts external servers, never tracks you, and stores everything locally in your browser.</p>",
+              "<h2>Bring your own reading</h2>",
+              "<ul><li><strong>Paste any article</strong> with the <strong>+ Add</strong> button (or press <code>N</code>). Plain text, Markdown, and raw HTML all work.</li><li><strong>Drag and drop files</strong> right onto this window: <code>.opml</code>, <code>.rss</code>, <code>.atom</code>, <code>.xml</code>, <code>.json</code>, <code>.html</code>, <code>.md</code>, or <code>.txt</code>.</li><li><strong>Sync feed lists</strong> with the Android Pageflow app using <strong>Export OPML</strong> and <strong>+ Import</strong>.</li></ul>",
+              "<h2>Distraction-free reading</h2>",
+              "<p>Click <strong>Aa</strong> in the top-right corner to switch between <strong>Light</strong>, <strong>Sepia</strong>, and <strong>Dark Grey</strong> paper themes, change fonts, adjust text size, line height, and column margins.</p>",
+              "<blockquote>Tip: Press <code>H</code> (or click the highlighter icon) to toggle Highlight Mode, then tap any paragraph to save it with a personal note.</blockquote>",
+              "<p>When you're done reading this guide, hit <code>E</code> to archive it or click the trash icon to remove it.</p>"
+            ],
+            excerpt: "Pageflow is a calm, single-file reading room that runs 100% offline. Bring your own articles, Markdown, HTML, RSS, Atom, and OPML files.",
+            words: 152
+          },
+          {
+            id: uid("art"),
+            sourceId: guideSrc.id,
+            title: "Keyboard & Gamepad Reading Flow",
+            author: "Local Guide",
+            url: "",
+            publishedAt: now - 3600000,
+            read: false,
+            starred: false,
+            archived: false,
+            progress: 0,
+            highlights: {},
+            blocks: [
+              "<p>You can fly through your saved reading list without touching the mouse:</p>",
+              "<ul><li><code>J</code> / <code>K</code> — Move to the next or previous article</li><li><code>U</code> — Toggle read / unread</li><li><code>S</code> — Star or unstar to protect from auto-cleanup</li><li><code>E</code> — Archive the current item</li><li><code>/</code> — Search titles, excerpts, sources, and article text</li><li><code>T</code> — Cycle between Light, Sepia, and Dark Grey themes</li></ul>",
+              "<p>Prefer a controller? Standard HTML5 gamepads work too: use the D-Pad or left stick to browse or scroll, <code>A</code> to open, <code>B</code> to go back, <code>X</code> to star, and <code>Y</code> to mark read.</p>",
+              "<hr>",
+              "<p>Everything stays inside your browser under <code>pageflow_web_v1_*</code> keys. Use <strong>Settings → Export JSON Backup</strong> anytime to move your entire library and highlights to another device.</p>"
+            ],
+            excerpt: "Fly through your saved reading list with J/K navigation, U to toggle read, S to star, H to highlight, and T to cycle paper themes.",
+            words: 130
+          }
+        ];
+        state.selectedId = state.articles[0].id;
+        saveAll();
+      }
+
+      // ── Retention cleanup ────────────────────────────────────────────────
+      function runRetentionCleanup() {
+        const days = state.prefs.retentionDays;
+        if (!days || days === "never") return;
+        const cutoff = Date.now() - Number(days) * 86400000;
+        const before = state.articles.length;
+        state.articles = state.articles.filter((a) => a.starred || !a.read || (a.publishedAt || 0) >= cutoff);
+        if (state.articles.length !== before) saveJSON(KEYS.ARTICLES, state.articles);
+      }
+
+      // ── Apply Preferences ────────────────────────────────────────────────
+      function applyPrefs() {
+        const p = state.prefs;
+        document.documentElement.setAttribute("data-theme", p.theme);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute("content", p.theme === "sepia" ? "#F4ECD8" : p.theme === "dark" ? "#1E1F22" : "#FAF9F7");
+        }
+        document.documentElement.style.setProperty("--reader-font", FONTS[p.font] || FONTS.serif);
+        document.documentElement.style.setProperty("--reader-size", p.fontSize + "px");
+        document.documentElement.style.setProperty("--reader-lh", String(p.lineHeight));
+        document.documentElement.style.setProperty("--reader-measure", MEASURES[p.margin] || MEASURES.comfortable);
+
+        els.shell.classList.toggle("sidebar-collapsed", !!p.sidebarCollapsed);
+
+        els.fontSelect.value = p.font;
+        els.fontSizeRange.value = p.fontSize;
+        els.fontSizeVal.textContent = p.fontSize + "px";
+        els.lineHeightRange.value = p.lineHeight;
+        els.lineHeightVal.textContent = Number(p.lineHeight).toFixed(2);
+        els.retentionSelect.value = String(p.retentionDays);
+
+        document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.setTheme === p.theme);
+        });
+        document.querySelectorAll("[data-set-margin]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.setMargin === p.margin);
+        });
+      }
+
+      // ── Filtering & Rendering ────────────────────────────────────────────
+      function getSourceById(id) {
+        return state.sources.find((s) => s.id === id) || { id: "", name: "Unknown", color: "#66625E" };
+      }
+
+      function getVisibleArticles() {
+        const q = state.query.trim().toLowerCase();
+        let list = state.articles.filter((a) => {
+          if (state.view === "archived") {
+            if (!a.archived) return false;
+          } else {
+            if (a.archived) return false;
+            if (state.view === "unread" && a.read) return false;
+            if (state.view === "starred" && !a.starred) return false;
+            if (state.view.startsWith("source:") && a.sourceId !== state.view.slice(7)) return false;
+          }
+          if (state.filter === "unread" && a.read) return false;
+          if (state.filter === "hl" && !Object.keys(a.highlights || {}).length) return false;
+          if (q) {
+            const srcName = getSourceById(a.sourceId).name.toLowerCase();
+            const hay = (a.title + " " + a.excerpt + " " + srcName + " " + (a.author || "")).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list = list.slice();
+        if (state.sort === "oldest") {
+          list.sort((a, b) => (a.publishedAt || 0) - (b.publishedAt || 0));
+        } else if (state.sort === "title") {
+          list.sort((a, b) => a.title.localeCompare(b.title));
+        } else {
+          list.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+        }
+        return list;
+      }
+
+      function renderSidebar() {
+        const active = state.articles.filter((a) => !a.archived);
+        $("countAll").textContent = active.length;
+        $("countUnread").textContent = active.filter((a) => !a.read).length;
+        $("countStarred").textContent = active.filter((a) => a.starred).length;
+        $("countArchived").textContent = state.articles.filter((a) => a.archived).length;
+
+        document.querySelectorAll("#smartViews .nav-item").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === state.view);
+        });
+
+        els.sourcesList.innerHTML = "";
+        els.sourceSuggestions.innerHTML = "";
+        if (!state.sources.length) {
+          els.sourcesList.innerHTML = '<div style="padding:4px 9px;font-size:0.8rem;color:var(--muted);">No sources yet</div>';
+          return;
+        }
+        state.sources.forEach((src) => {
+          const opt = document.createElement("option");
+          opt.value = src.name;
+          els.sourceSuggestions.appendChild(opt);
+
+          const unread = active.filter((a) => a.sourceId === src.id && !a.read).length;
+          const total = active.filter((a) => a.sourceId === src.id).length;
+          const row = document.createElement("div");
+          row.className = "nav-item" + (state.view === "source:" + src.id ? " active" : "");
+          row.setAttribute("role", "button");
+          row.tabIndex = 0;
+          row.innerHTML = `
+            <span class="nav-item-left">
+              <span class="source-dot" style="background:${escapeHtml(src.color)}"></span>
+              <span class="nav-item-name">${escapeHtml(src.name)}</span>
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span class="nav-count">${unread || total || ""}</span>
+              <button type="button" class="source-del" data-del-src="${escapeHtml(src.id)}" title="Remove source">×</button>
+            </span>`;
+          row.addEventListener("click", (e) => {
+            if (e.target.closest("[data-del-src]")) return;
+            state.view = "source:" + src.id;
+            closeMobileDrawer();
+            renderAll();
+          });
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              row.click();
+            }
+          });
+          row.querySelector("[data-del-src]").addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!confirm(`Remove "${src.name}" and its articles?`)) return;
+            state.sources = state.sources.filter((s) => s.id !== src.id);
+            state.articles = state.articles.filter((a) => a.sourceId !== src.id);
+            if (state.view === "source:" + src.id) state.view = "all";
+            if (!state.articles.some((a) => a.id === state.selectedId)) state.selectedId = null;
+            saveAll();
+            renderAll();
+            showToast(`Removed "${src.name}"`);
+          });
+          els.sourcesList.appendChild(row);
+        });
+      }
+
+      function renderStream() {
+        const titles = {
+          all: "All Items",
+          unread: "Unread",
+          starred: "Starred",
+          archived: "Archived"
+        };
+        els.streamTitle.textContent = state.view.startsWith("source:")
+          ? getSourceById(state.view.slice(7)).name
+          : (titles[state.view] || "All Items");
+
+        const items = getVisibleArticles();
+        if (!items.length) {
+          els.streamList.innerHTML = `
+            <div class="stream-empty">
+              <h3>Nothing here</h3>
+              <p>${state.query ? "No articles match your search." : "Paste an article or drop an OPML, RSS, Atom, Markdown, or HTML file."}</p>
+              ${state.query ? "" : '<button type="button" class="btn btn-primary btn-sm" id="emptyStreamAdd">+ Add Article</button>'}
+            </div>`;
+          const btn = $("emptyStreamAdd");
+          if (btn) btn.addEventListener("click", () => openAddModal());
+          return;
+        }
+
+        els.streamList.innerHTML = "";
+        items.forEach((a) => {
+          const src = getSourceById(a.sourceId);
+          const hlCount = Object.keys(a.highlights || {}).length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "article-row" +
+            (a.id === state.selectedId ? " selected" : "") +
+            (a.read ? " is-read" : "");
+          btn.setAttribute("role", "listitem");
+          btn.dataset.artId = a.id;
+          btn.innerHTML = `
+            <div class="row-meta">
+              <span class="row-source">
+                ${a.read ? "" : '<span class="unread-dot" aria-label="Unread"></span>'}
+                <span>${escapeHtml(src.name)}</span>
+              </span>
+              <span class="tabular">${escapeHtml(formatDate(a.publishedAt))}</span>
+            </div>
+            <div class="row-title">${escapeHtml(a.title)}</div>
+            <p class="row-excerpt">${escapeHtml(a.excerpt)}</p>
+            <div class="row-badges">
+              <span>${readTimeLabel(a.words || 0)}</span>
+              ${a.starred ? '<span class="badge-star">★ Starred</span>' : ""}
+              ${hlCount ? `<span class="badge-hl">${hlCount} highlight${hlCount === 1 ? "" : "s"}</span>` : ""}
+              ${a.progress > 5 && a.progress < 98 ? `<span>${Math.round(a.progress)}%</span>` : ""}
+            </div>`;
+          btn.addEventListener("click", () => selectArticle(a.id, true));
+          els.streamList.appendChild(btn);
+        });
+      }
+
+      function renderReader() {
+        const art = state.articles.find((a) => a.id === state.selectedId);
+        const hasArt = !!art;
+        els.hlModeBtn.hidden = !hasArt;
+        els.toggleReadBtn.hidden = !hasArt;
+        els.toggleStarBtn.hidden = !hasArt;
+        els.toggleArchiveBtn.hidden = !hasArt;
+        els.deleteArticleBtn.hidden = !hasArt;
+
+        if (!art) {
+          els.readerEmpty.hidden = false;
+          els.readerArticle.hidden = true;
+          els.readerTopMeta.textContent = "";
+          els.readerProgressFill.style.width = "0%";
+          return;
+        }
+
+        const src = getSourceById(art.sourceId);
+        els.readerEmpty.hidden = true;
+        els.readerArticle.hidden = false;
+        els.readerTopMeta.textContent = `${src.name} · ${readTimeLabel(art.words || 0)}`;
+        els.hlModeBtn.classList.toggle("active", state.hlMode);
+        els.toggleReadBtn.classList.toggle("active", !art.read);
+        els.toggleStarBtn.classList.toggle("starred", art.starred);
+        els.toggleStarBtn.innerHTML = art.starred
+          ? '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>';
+        els.toggleArchiveBtn.classList.toggle("active", art.archived);
+
+        const hlMap = art.highlights || {};
+
+        // Inject note inside closing tag cleanly
+        const bodyDiv = document.createElement("div");
+        bodyDiv.className = "reader-body" + (state.hlMode ? " hl-mode" : "");
+        bodyDiv.innerHTML = (art.blocks || []).map((b, idx) => {
+          const isHl = Object.prototype.hasOwnProperty.call(hlMap, idx);
+          const cls = isHl ? ' class="block-hl"' : "";
+          return `<div data-block="${idx}"${cls}>${b}${isHl && hlMap[idx] ? `<span class="hl-note-chip">Note: ${escapeHtml(hlMap[idx])}</span>` : ""}</div>`;
+        }).join("");
+
+        bodyDiv.querySelectorAll("[data-block]").forEach((el) => {
+          el.addEventListener("click", () => {
+            if (!state.hlMode) return;
+            const idx = el.dataset.block;
+            art.highlights = art.highlights || {};
+            if (Object.prototype.hasOwnProperty.call(art.highlights, idx)) {
+              delete art.highlights[idx];
+              showToast("Removed highlight");
+            } else {
+              art.highlights[idx] = "";
+              showToast("Highlighted passage");
+            }
+            saveAll();
+            renderStream();
+            renderReader();
+          });
+        });
+
+        const hlKeys = Object.keys(hlMap).sort((a, b) => Number(a) - Number(b));
+        const hlPanelHtml = hlKeys.length ? `
+          <section class="highlights-panel" aria-label="Saved highlights">
+            <div class="highlights-panel-head">
+              <h3>Highlights (${hlKeys.length})</h3>
+              <button type="button" class="btn btn-sm" id="copyHlMdBtn">Export Markdown</button>
+            </div>
+            <div id="hlCardsContainer"></div>
+          </section>` : "";
+
+        const visible = getVisibleArticles();
+        const curIdx = visible.findIndex((x) => x.id === art.id);
+        const prevArt = curIdx > 0 ? visible[curIdx - 1] : null;
+        const nextArt = curIdx >= 0 && curIdx < visible.length - 1 ? visible[curIdx + 1] : null;
+
+        els.readerArticle.innerHTML = `
+          <header class="reader-header">
+            <div class="reader-kicker">
+              <span>${escapeHtml(src.name)}</span>
+              <span class="sep">·</span>
+              <span class="muted">${readTimeLabel(art.words || 0)}</span>
+              <span class="sep">·</span>
+              <span class="muted">${escapeHtml(formatDate(art.publishedAt))}</span>
+            </div>
+            <h1 class="reader-title">${escapeHtml(art.title)}</h1>
+            <div class="reader-byline">
+              ${art.author ? `<span>By ${escapeHtml(art.author)}</span>` : ""}
+              ${art.url ? `<span class="reader-url-label" title="${escapeHtml(art.url)}">${escapeHtml(art.url)}</span>` : ""}
+            </div>
+          </header>
+          <div id="readerBodyMount"></div>
+          ${hlPanelHtml}
+          <footer class="reader-footer-nav">
+            <div>
+              ${prevArt ? `<button type="button" class="btn btn-sm" id="prevArtBtn">← ${escapeHtml(safeExcerpt(prevArt.title, 28))}</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="exportArtMdBtn">Export .md</button>
+              ${nextArt ? `<button type="button" class="btn btn-primary btn-sm" id="nextArtBtn">${escapeHtml(safeExcerpt(nextArt.title, 28))} →</button>` : ""}
+            </div>
+          </footer>`;
+
+        $("readerBodyMount").replaceWith(bodyDiv);
+
+        if (hlKeys.length) {
+          const container = $("hlCardsContainer");
+          hlKeys.forEach((k) => {
+            const snippet = safeExcerpt(stripTags((art.blocks || [])[Number(k)] || ""), 220);
+            const card = document.createElement("div");
+            card.className = "hl-card";
+            card.innerHTML = `
+              <p>${escapeHtml(snippet)}</p>
+              <div class="hl-card-actions">
+                <input type="text" class="hl-note-input" value="${escapeHtml(hlMap[k] || "")}" placeholder="Add a note…" aria-label="Highlight note" />
+                <button type="button" class="btn btn-sm" data-rm-hl="${escapeHtml(k)}">Remove</button>
+              </div>`;
+            const noteInput = card.querySelector(".hl-note-input");
+            noteInput.addEventListener("change", () => {
+              art.highlights[k] = noteInput.value.trim();
+              saveAll();
+              renderReader();
+            });
+            card.querySelector("[data-rm-hl]").addEventListener("click", () => {
+              delete art.highlights[k];
+              saveAll();
+              renderStream();
+              renderReader();
+            });
+            container.appendChild(card);
+          });
+          $("copyHlMdBtn").addEventListener("click", () => exportArticleMarkdown(art, true));
+        }
+
+        $("exportArtMdBtn").addEventListener("click", () => exportArticleMarkdown(art, false));
+        if (prevArt) $("prevArtBtn").addEventListener("click", () => selectArticle(prevArt.id, true));
+        if (nextArt) $("nextArtBtn").addEventListener("click", () => selectArticle(nextArt.id, true));
+
+        // Restore scroll progress
+        requestAnimationFrame(() => {
+          const maxScroll = Math.max(0, els.readerScroll.scrollHeight - els.readerScroll.clientHeight);
+          els.readerScroll.scrollTop = maxScroll * ((art.progress || 0) / 100);
+          els.readerProgressFill.style.width = (art.progress || 0) + "%";
+        });
+      }
+
+      function exportArticleMarkdown(art, highlightsOnly) {
+        const src = getSourceById(art.sourceId);
+        let md = `# ${art.title}\n\n_Source: ${src.name}`;
+        if (art.author) md += ` · Author: ${art.author}`;
+        md += ` · ${formatDate(art.publishedAt)}_\n\n`;
+        if (art.url) md += `URL: ${art.url}\n\n`;
+
+        if (highlightsOnly) {
+          md += `## Highlights\n\n`;
+          Object.keys(art.highlights || {}).sort((a, b) => Number(a) - Number(b)).forEach((k) => {
+            const text = stripTags((art.blocks || [])[Number(k)] || "");
+            md += `> ${text}\n`;
+            if (art.highlights[k]) md += `\nNote: ${art.highlights[k]}\n`;
+            md += `\n`;
+          });
+        } else {
+          (art.blocks || []).forEach((b) => {
+            const t = stripTags(b);
+            if (/^<h1/i.test(b)) md += `# ${t}\n\n`;
+            else if (/^<h2/i.test(b)) md += `## ${t}\n\n`;
+            else if (/^<h3/i.test(b)) md += `### ${t}\n\n`;
+            else if (/^<blockquote/i.test(b)) md += `> ${t}\n\n`;
+            else if (/^<hr/i.test(b)) md += `---\n\n`;
+            else md += `${t}\n\n`;
+          });
+        }
+        const slug = art.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "article";
+        downloadFile(slug + (highlightsOnly ? "-highlights" : "") + ".md", md, "text/markdown;charset=utf-8");
+        showToast("Exported Markdown");
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderStream();
+        renderReader();
+      }
+
+      // ── Actions ──────────────────────────────────────────────────────────
+      function selectArticle(id, openMobile) {
+        state.selectedId = id;
+        const art = state.articles.find((a) => a.id === id);
+        if (art && !art.read) {
+          art.read = true;
+          saveAll();
+        }
+        if (openMobile && window.innerWidth <= 720) {
+          els.shell.classList.add("mobile-reading");
+        }
+        renderAll();
+      }
+
+      function stepArticle(delta) {
+        const items = getVisibleArticles();
+        if (!items.length) return;
+        const idx = items.findIndex((a) => a.id === state.selectedId);
+        const nextIdx = idx === -1 ? 0 : Math.max(0, Math.min(items.length - 1, idx + delta));
+        selectArticle(items[nextIdx].id, false);
+        const row = els.streamList.querySelector(`[data-art-id="${items[nextIdx].id}"]`);
+        if (row) row.scrollIntoView({ block: "nearest" });
+      }
+
+      function closeMobileDrawer() {
+        els.shell.classList.remove("drawer-open");
+        els.scrim.classList.remove("open");
+      }
+
+      function openModal(id) {
+        $(id).classList.add("open");
+        els.typoPopover.classList.remove("open");
+      }
+
+      function closeModal(id) {
+        $(id).classList.remove("open");
+      }
+
+      function openAddModal() {
+        $("addTitle").value = "";
+        $("addAuthor").value = "";
+        $("addUrl").value = "";
+        $("addContent").value = "";
+        openModal("addModal");
+        setTimeout(() => $("addContent").focus(), 40);
+      }
+
+      function updateStorageStats() {
+        let bytes = 0;
+        try {
+          Object.values(KEYS).forEach((k) => { bytes += (localStorage.getItem(k) || "").length; });
+        } catch (_e) {}
+        const kb = (bytes / 1024).toFixed(1);
+        els.storageStats.textContent = `${state.articles.length} articles · ${state.sources.length} sources · ~${kb} KB stored locally`;
+      }
+
+      function cycleTheme() {
+        const order = ["light", "sepia", "dark"];
+        const next = order[(order.indexOf(state.prefs.theme) + 1) % order.length];
+        state.prefs.theme = next;
+        applyPrefs();
+        saveJSON(KEYS.PREFS, state.prefs);
+        showToast("Theme: " + (next === "dark" ? "Dark Grey" : next[0].toUpperCase() + next.slice(1)));
+      }
+
+      // ── Wire Events ──────────────────────────────────────────────────────
+      $("toggleSidebarBtn").addEventListener("click", () => {
+        if (window.innerWidth <= 1020) {
+          const open = els.shell.classList.toggle("drawer-open");
+          els.scrim.classList.toggle("open", open);
+        } else {
+          state.prefs.sidebarCollapsed = !state.prefs.sidebarCollapsed;
+          applyPrefs();
+          saveJSON(KEYS.PREFS, state.prefs);
+        }
+      });
+
+      els.scrim.addEventListener("click", closeMobileDrawer);
+
+      document.querySelectorAll("#smartViews .nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.view = btn.dataset.view;
+          closeMobileDrawer();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderStream();
+        });
+      });
+
+      els.sortSelect.addEventListener("change", () => {
+        state.sort = els.sortSelect.value;
+        renderStream();
+      });
+
+      els.searchInput.addEventListener("input", () => {
+        state.query = els.searchInput.value;
+        renderStream();
+      });
+
+      $("markAllReadBtn").addEventListener("click", () => {
+        const items = getVisibleArticles();
+        let count = 0;
+        items.forEach((a) => { if (!a.read) { a.read = true; count++; } });
+        saveAll();
+        renderAll();
+        showToast(count ? `Marked ${count} read` : "All visible items already read");
+      });
+
+      $("newArticleBtn").addEventListener("click", openAddModal);
+      $("emptyAddBtn").addEventListener("click", openAddModal);
+      $("addSourceBtn").addEventListener("click", () => els.hiddenFileInput.click());
+      $("emptyImportBtn").addEventListener("click", () => els.hiddenFileInput.click());
+      $("modalFileBtn").addEventListener("click", () => els.hiddenFileInput.click());
+      els.hiddenFileInput.addEventListener("change", (e) => {
+        handleFiles(e.target.files);
+        e.target.value = "";
+        closeModal("addModal");
+      });
+
+      $("saveArticleBtn").addEventListener("click", () => {
+        const raw = $("addContent").value.trim();
+        if (!raw) {
+          showToast("Paste an article, feed XML, OPML, or JSON Feed first.");
+          return;
+        }
+        const sourceOverride = $("addSource").value.trim();
+
+        // Auto-detect pasted OPML
+        if (/<opml\b/i.test(raw)) {
+          const added = importOPML(raw);
+          saveAll();
+          closeModal("addModal");
+          renderAll();
+          showToast(added ? `Imported ${added} feed source${added === 1 ? "" : "s"}` : "No new sources found in OPML");
+          return;
+        }
+
+        // Auto-detect pasted RSS / Atom / RDF XML
+        if (/^(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<(rss|feed|rdf:rdf)\b/i.test(raw) || (/<channel\b/i.test(raw) && /<item\b/i.test(raw))) {
+          const res = importRSSOrAtom(raw, sourceOverride || "Pasted Feed");
+          if (res.ok) {
+            saveAll();
+            closeModal("addModal");
+            renderAll();
+            showToast(res.added ? `Imported ${res.added} article${res.added === 1 ? "" : "s"}` : "No new articles in feed");
+            return;
+          }
+        }
+
+        // Auto-detect pasted JSON Feed or Pageflow backup
+        if (raw.startsWith("{")) {
+          try {
+            const res = importJsonFeed(raw, sourceOverride || "Pasted JSON Feed");
+            if (res.backup) {
+              restoreBackup(res.backup);
+              closeModal("addModal");
+              return;
+            }
+            if (res.ok) {
+              saveAll();
+              closeModal("addModal");
+              renderAll();
+              showToast(res.added ? `Imported ${res.added} article${res.added === 1 ? "" : "s"}` : "No new articles in JSON Feed");
+              return;
+            }
+          } catch (_e) {
+            // Not valid JSON — fall through and treat as article text
+          }
+        }
+
+        const src = ensureSource(sourceOverride || "Clipped Articles");
+        const title = $("addTitle").value.trim() || detectTitle(raw, "Clipped Article");
+        const blocks = parseContentToBlocks(raw, false);
+        const plain = stripTags(blocks.join(" "));
+        const art = {
+          id: uid("art"),
+          sourceId: src.id,
+          title,
+          author: $("addAuthor").value.trim(),
+          url: $("addUrl").value.trim(),
+          publishedAt: Date.now(),
+          blocks,
+          excerpt: safeExcerpt(plain),
+          words: wordCount(plain),
+          read: false,
+          starred: false,
+          archived: false,
+          progress: 0,
+          highlights: {}
+        };
+        state.articles.unshift(art);
+        state.selectedId = art.id;
+        state.view = "all";
+        saveAll();
+        closeModal("addModal");
+        if (window.innerWidth <= 720) els.shell.classList.add("mobile-reading");
+        renderAll();
+        showToast("Saved to library");
+      });
+
+      $("backToListBtn").addEventListener("click", () => {
+        els.shell.classList.remove("mobile-reading");
+      });
+
+      els.hlModeBtn.addEventListener("click", () => {
+        state.hlMode = !state.hlMode;
+        renderReader();
+        showToast(state.hlMode ? "Highlight mode on — tap any paragraph" : "Highlight mode off");
+      });
+
+      els.toggleReadBtn.addEventListener("click", () => {
+        const art = state.articles.find((a) => a.id === state.selectedId);
+        if (!art) return;
+        art.read = !art.read;
+        saveAll();
+        renderAll();
+        showToast(art.read ? "Marked read" : "Marked unread");
+      });
+
+      els.toggleStarBtn.addEventListener("click", () => {
+        const art = state.articles.find((a) => a.id === state.selectedId);
+        if (!art) return;
+        art.starred = !art.starred;
+        saveAll();
+        renderAll();
+        showToast(art.starred ? "Starred" : "Removed star");
+      });
+
+      els.toggleArchiveBtn.addEventListener("click", () => {
+        const art = state.articles.find((a) => a.id === state.selectedId);
+        if (!art) return;
+        art.archived = !art.archived;
+        saveAll();
+        if (art.archived) {
+          els.shell.classList.remove("mobile-reading");
+          const next = getVisibleArticles()[0];
+          state.selectedId = next ? next.id : null;
+        }
+        renderAll();
+        showToast(art.archived ? "Archived" : "Restored to library");
+      });
+
+      els.deleteArticleBtn.addEventListener("click", () => {
+        const art = state.articles.find((a) => a.id === state.selectedId);
+        if (!art || !confirm(`Delete "${art.title}"?`)) return;
+        state.articles = state.articles.filter((a) => a.id !== art.id);
+        const next = getVisibleArticles()[0];
+        state.selectedId = next ? next.id : null;
+        els.shell.classList.remove("mobile-reading");
+        saveAll();
+        renderAll();
+        showToast("Deleted article");
+      });
+
+      // Typography popover
+      $("typoBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        els.typoPopover.classList.toggle("open");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!els.typoPopover.contains(e.target) && e.target !== $("typoBtn")) {
+          els.typoPopover.classList.remove("open");
+        }
+      });
+
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.prefs.theme = btn.dataset.setTheme;
+          applyPrefs();
+          saveJSON(KEYS.PREFS, state.prefs);
+        });
+      });
+
+      document.querySelectorAll("[data-set-margin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.prefs.margin = btn.dataset.setMargin;
+          applyPrefs();
+          saveJSON(KEYS.PREFS, state.prefs);
+        });
+      });
+
+      els.fontSelect.addEventListener("change", () => {
+        state.prefs.font = els.fontSelect.value;
+        applyPrefs();
+        saveJSON(KEYS.PREFS, state.prefs);
+      });
+
+      els.fontSizeRange.addEventListener("input", () => {
+        state.prefs.fontSize = Number(els.fontSizeRange.value);
+        applyPrefs();
+        saveJSON(KEYS.PREFS, state.prefs);
+      });
+
+      els.lineHeightRange.addEventListener("input", () => {
+        state.prefs.lineHeight = Number(els.lineHeightRange.value);
+        applyPrefs();
+        saveJSON(KEYS.PREFS, state.prefs);
+      });
+
+      // Settings & Backup
+      $("settingsBtn").addEventListener("click", () => {
+        closeMobileDrawer();
+        updateStorageStats();
+        openModal("settingsModal");
+      });
+
+      els.retentionSelect.addEventListener("change", () => {
+        state.prefs.retentionDays = els.retentionSelect.value === "never" ? "never" : Number(els.retentionSelect.value);
+        saveJSON(KEYS.PREFS, state.prefs);
+        runRetentionCleanup();
+        renderAll();
+        updateStorageStats();
+      });
+
+      $("exportOpmlBtn").addEventListener("click", exportOPML);
+      $("settingsExportOpmlBtn").addEventListener("click", exportOPML);
+      $("backupExportBtn").addEventListener("click", exportBackup);
+      $("backupImportBtn").addEventListener("click", () => els.hiddenBackupInput.click());
+      els.hiddenBackupInput.addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          restoreBackup(JSON.parse(await f.text()));
+          closeModal("settingsModal");
+        } catch (_err) {
+          showToast("Could not read backup JSON.");
+        }
+        e.target.value = "";
+      });
+
+      $("clearAllBtn").addEventListener("click", () => {
+        if (!confirm("Reset local library and reload the welcome guide?")) return;
+        state.sources = [];
+        state.articles = [];
+        state.selectedId = null;
+        state.view = "all";
+        seedInitialLibrary();
+        renderAll();
+        updateStorageStats();
+        closeModal("settingsModal");
+        showToast("Library reset");
+      });
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+        bd.addEventListener("click", (e) => {
+          if (e.target === bd) bd.classList.remove("open");
+        });
+      });
+
+      // Scroll progress tracking
+      let scrollSaveTimer = null;
+      els.readerScroll.addEventListener("scroll", () => {
+        const art = state.articles.find((a) => a.id === state.selectedId);
+        if (!art) return;
+        const max = Math.max(0, els.readerScroll.scrollHeight - els.readerScroll.clientHeight);
+        const pct = max > 0 ? Math.min(100, Math.max(0, (els.readerScroll.scrollTop / max) * 100)) : 100;
+        els.readerProgressFill.style.width = pct.toFixed(1) + "%";
+        art.progress = pct;
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(() => saveJSON(KEYS.ARTICLES, state.articles), 300);
+      }, { passive: true });
+
+      // Global Drag & Drop
+      let dragDepth = 0;
+      window.addEventListener("dragenter", (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+          e.preventDefault();
+          dragDepth++;
+          els.dragOverlay.classList.add("open");
+        }
+      });
+      window.addEventListener("dragover", (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+          e.preventDefault();
+        }
+      });
+      window.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (!dragDepth) els.dragOverlay.classList.remove("open");
+      });
+      window.addEventListener("drop", (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          e.preventDefault();
+          dragDepth = 0;
+          els.dragOverlay.classList.remove("open");
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName || "").toUpperCase();
+        const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+        if (e.key === "Escape") {
+          els.typoPopover.classList.remove("open");
+          document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+          if (window.innerWidth <= 720) els.shell.classList.remove("mobile-reading");
+          closeMobileDrawer();
+          return;
+        }
+        if (inInput || e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const k = e.key.toLowerCase();
+        if (k === "/") { e.preventDefault(); els.searchInput.focus(); }
+        else if (k === "j") { e.preventDefault(); stepArticle(1); }
+        else if (k === "k") { e.preventDefault(); stepArticle(-1); }
+        else if (k === "n") { e.preventDefault(); openAddModal(); }
+        else if (k === "a") { e.preventDefault(); els.typoPopover.classList.toggle("open"); }
+        else if (k === "t") { e.preventDefault(); cycleTheme(); }
+        else if (k === "h" && state.selectedId) { e.preventDefault(); els.hlModeBtn.click(); }
+        else if (k === "u" && state.selectedId) { e.preventDefault(); els.toggleReadBtn.click(); }
+        else if (k === "s" && state.selectedId) { e.preventDefault(); els.toggleStarBtn.click(); }
+        else if (k === "e" && state.selectedId) { e.preventDefault(); els.toggleArchiveBtn.click(); }
+      });
+
+      // ── Standard HTML5 Gamepad API (0.28 engage / 0.22 release) ──────────
+      const gpState = {
+        prevBtns: [],
+        axisUp: false,
+        axisDown: false,
+        lastMove: 0
+      };
+      let gpRaf = null;
+
+      function pollGamepad() {
+        if (document.hidden) { gpRaf = null; return; }
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const pad = pads && Array.from(pads).find(Boolean);
+        if (pad) {
+          const now = performance.now();
+          const btn = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+          const edge = (i) => btn(i) && !gpState.prevBtns[i];
+          const ay = pad.axes[1] || 0;
+
+          if (!gpState.axisUp && ay < -0.28) gpState.axisUp = true;
+          else if (gpState.axisUp && ay > -0.22) gpState.axisUp = false;
+
+          if (!gpState.axisDown && ay > 0.28) gpState.axisDown = true;
+          else if (gpState.axisDown && ay < 0.22) gpState.axisDown = false;
+
+          const readingMobile = window.innerWidth <= 720 && els.shell.classList.contains("mobile-reading");
+          if (readingMobile) {
+            if (gpState.axisDown || btn(13)) els.readerScroll.scrollTop += 14;
+            if (gpState.axisUp || btn(12)) els.readerScroll.scrollTop -= 14;
+          } else if (now - gpState.lastMove > 180) {
+            if (gpState.axisDown || btn(13)) { stepArticle(1); gpState.lastMove = now; }
+            else if (gpState.axisUp || btn(12)) { stepArticle(-1); gpState.lastMove = now; }
+          }
+
+          if (edge(0) && state.selectedId) els.shell.classList.add("mobile-reading");
+          if (edge(1)) els.shell.classList.remove("mobile-reading");
+          if (edge(2) && state.selectedId) els.toggleStarBtn.click();
+          if (edge(3) && state.selectedId) els.toggleReadBtn.click();
+          if (edge(4)) { state.view = "all"; renderAll(); }
+          if (edge(5)) { state.view = "unread"; renderAll(); }
+          if (edge(9)) cycleTheme();
+
+          gpState.prevBtns = pad.buttons.map((b) => !!b.pressed);
+        }
+        gpRaf = requestAnimationFrame(pollGamepad);
+      }
+
+      window.addEventListener("gamepadconnected", () => {
+        if (!gpRaf) gpRaf = requestAnimationFrame(pollGamepad);
+      });
+      window.addEventListener("gamepaddisconnected", () => {
+        gpState.prevBtns = [];
+        gpState.axisUp = false;
+        gpState.axisDown = false;
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !gpRaf && navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean)) {
+          gpRaf = requestAnimationFrame(pollGamepad);
+        }
+      });
+
+      // ── Boot ─────────────────────────────────────────────────────────────
+      state.prefs = { ...DEFAULT_PREFS, ...loadJSON(KEYS.PREFS, {}) };
+      state.sources = loadJSON(KEYS.SOURCES, []);
+      state.articles = loadJSON(KEYS.ARTICLES, []);
+      if (!state.articles.length && !state.sources.length) {
+        seedInitialLibrary();
+      } else {
+        runRetentionCleanup();
+        state.selectedId = state.articles.find((a) => !a.archived)?.id || null;
+      }
+      applyPrefs();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
