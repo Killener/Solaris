@@ -229,6 +229,51 @@
       line-height: 1.5;
     }
 
+    /* Sort toolbar */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 16px;
+    }
+    .sort-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .sort-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+    }
+    .sort-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .sort-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--text);
+    }
+    .last-played {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
     /* Game Grid */
     .grid {
       display: grid;
@@ -246,9 +291,19 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: var(--shadow-card);
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.24s var(--ease), background 0.24s var(--ease);
       outline: none;
+    }
+    .card:hover .card-art svg {
+      transform: scale(1.03);
+    }
+    .card-art svg {
+      transition: transform 0.32s var(--ease);
+      filter: contrast(1.03) saturate(1.07);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
 
     .card:hover,
@@ -519,6 +574,13 @@
     <section class="hero">
       <h2>Pick a game and play.</h2>
       <p>Zero ads, zero accounts, instant load. Every game is a self-contained single file that saves your progress locally and works offline.</p>
+      <div class="sort-bar" id="sortBar" role="group" aria-label="Sort games">
+        <span class="sort-label">Sort</span>
+        <button class="sort-pill active" data-sort="recent" type="button">Recent</button>
+        <button class="sort-pill" data-sort="popular" type="button">Most Played</button>
+        <button class="sort-pill" data-sort="alpha" type="button">A–Z</button>
+        <button class="sort-pill" data-sort="featured" type="button">Featured</button>
+      </div>
     </section>
 
     <main class="grid" id="gameGrid" aria-label="Available games"></main>
@@ -1013,18 +1075,434 @@
             return { stat: '', resumable: false };
           }
         }
+      },
+      {
+        id: 'serpent',
+        title: 'Serpent',
+        href: 'serpent.html',
+        category: 'Classic Snake',
+        accent: '#10b981',
+        accentSoft: 'rgba(16, 185, 129, 0.30)',
+        description: 'Silky interpolated snake with input buffering, warp portals, daily seeded mazes, and 2P Versus light-cycle duels.',
+        tags: ['2P Versus', 'Portals', 'Daily Maze'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="spBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#063d2d" />
+                <stop offset="55%" stop-color="#0b241d" />
+                <stop offset="100%" stop-color="#071915" />
+              </linearGradient>
+              <linearGradient id="spBody" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#059669" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#spBg)" />
+            <!-- Subtle grid dots -->
+            <g fill="rgba(52,211,153,0.12)">
+              <rect x="60" y="30" width="32" height="32" rx="4" />
+              <rect x="124" y="62" width="32" height="32" rx="4" />
+              <rect x="220" y="30" width="32" height="32" rx="4" />
+              <rect x="284" y="94" width="32" height="32" rx="4" />
+              <rect x="92" y="126" width="32" height="32" rx="4" />
+              <rect x="188" y="126" width="32" height="32" rx="4" />
+            </g>
+            <!-- Smooth Serpent -->
+            <path d="M84 128 H164 Q188 128 188 104 V76 Q188 52 212 52 H276" fill="none" stroke="#064e3b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M84 128 H164 Q188 128 188 104 V76 Q188 52 212 52 H276" fill="none" stroke="url(#spBody)" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Head & Eyes -->
+            <circle cx="278" cy="52" r="16" fill="#34d399" />
+            <circle cx="283" cy="46" r="3" fill="#051613" />
+            <circle cx="283" cy="58" r="3" fill="#051613" />
+            <circle cx="284" cy="45" r="1" fill="#ffffff" />
+            <circle cx="284" cy="57" r="1" fill="#ffffff" />
+            <!-- Apple -->
+            <circle cx="326" cy="52" r="13" fill="#f43f5e" />
+            <circle cx="322" cy="48" r="3.5" fill="#fff" opacity="0.5" />
+            <ellipse cx="329" cy="37" rx="5" ry="2.6" transform="rotate(-25 329 37)" fill="#4ade80" />
+            <!-- Portal -->
+            <circle cx="318" cy="128" r="16" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="3.5" />
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['CLASSIC', 'PORTAL', 'ZEN', 'DAILY'];
+            let best = 0;
+            for (const m of modes) {
+              const v = parseInt(localStorage.getItem('arcade_serpent_v1_best_' + m) || '0', 10) || 0;
+              if (v > best) best = v;
+            }
+            const hasSave = !!localStorage.getItem('arcade_serpent_v1_run_state');
+            return {
+              stat: best > 0 ? `Best ${best.toLocaleString()}` : '',
+              resumable: hasSave
+            };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'breaker',
+        title: 'Breaker',
+        href: 'breaker.html',
+        category: 'Brick Breaker',
+        accent: '#f59e0b',
+        accentSoft: 'rgba(245, 158, 11, 0.30)',
+        description: 'Crisp paddle physics, 6 power-ups, TNT & steel bricks, descending Endless mode, Daily stages, and 2P Duel.',
+        tags: ['2P Duel', '6 Power-Ups', 'Endless'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="brBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2b1b12" />
+                <stop offset="60%" stop-color="#191310" />
+                <stop offset="100%" stop-color="#0f0c0a" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#brBg)" />
+            <!-- Brick rows -->
+            <g>
+              <rect x="64" y="24" width="52" height="18" rx="4" fill="#f43f5e" />
+              <rect x="122" y="24" width="52" height="18" rx="4" fill="#f59e0b" />
+              <rect x="180" y="24" width="52" height="18" rx="4" fill="#fbbf24" />
+              <rect x="238" y="24" width="52" height="18" rx="4" fill="#10b981" />
+              <rect x="296" y="24" width="52" height="18" rx="4" fill="#38bdf8" />
+              <rect x="93" y="48" width="52" height="18" rx="4" fill="#f59e0b" />
+              <rect x="151" y="48" width="52" height="18" rx="4" fill="#ef4444" stroke="#fecaca" stroke-width="1.5" />
+              <rect x="209" y="48" width="52" height="18" rx="4" fill="#10b981" />
+              <rect x="267" y="48" width="52" height="18" rx="4" fill="#a855f7" />
+              <rect x="122" y="72" width="52" height="18" rx="4" fill="#38bdf8" />
+              <rect x="238" y="72" width="52" height="18" rx="4" fill="#f43f5e" />
+            </g>
+            <!-- Ball & trail -->
+            <circle cx="192" cy="126" r="4" fill="#fbbf24" opacity="0.22" />
+            <circle cx="204" cy="116" r="5.5" fill="#fbbf24" opacity="0.35" />
+            <circle cx="218" cy="105" r="8.5" fill="#fffbeb" />
+            <!-- Paddle -->
+            <rect x="148" y="144" width="104" height="14" rx="7" fill="#f59e0b" />
+            <rect x="160" y="146.5" width="80" height="4" rx="2" fill="#fffbeb" opacity="0.4" />
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['ARCADE', 'ENDLESS', 'DAILY'];
+            let best = 0;
+            for (const m of modes) {
+              const v = parseInt(localStorage.getItem('arcade_breaker_v1_best_' + m) || '0', 10) || 0;
+              if (v > best) best = v;
+            }
+            const hasSave = !!localStorage.getItem('arcade_breaker_v1_run_state');
+            return {
+              stat: best > 0 ? `Best ${best.toLocaleString()}` : '',
+              resumable: hasSave
+            };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'drift',
+        title: 'Drift',
+        href: 'drift.html',
+        category: 'Vector Shooter',
+        accent: '#38bdf8',
+        accentSoft: 'rgba(56, 189, 248, 0.30)',
+        description: 'Retro-modern Asteroids vector shooter with Classic & Twin-Stick controls, Boss Dreadnoughts, Daily waves, and 2P Co-op.',
+        tags: ['2P Co-op', 'Twin-Stick', 'Boss Rush'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="180" fill="#060b16" />
+            <!-- Stars -->
+            <g fill="rgba(186,230,253,0.6)">
+              <circle cx="48" cy="34" r="1.4" /><circle cx="118" cy="22" r="1" />
+              <circle cx="290" cy="38" r="1.5" /><circle cx="352" cy="72" r="1.2" />
+              <circle cx="72" cy="148" r="1.3" /><circle cx="264" cy="144" r="1" />
+              <circle cx="332" cy="138" r="1.4" /><circle cx="174" cy="156" r="1.1" />
+            </g>
+            <!-- Vector Asteroids -->
+            <polygon points="88,68 118,46 146,66 138,104 98,112 76,88" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="278,56 306,42 326,64 316,92 284,88" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linejoin="round" />
+            <polygon points="292,126 310,118 322,134 306,148 286,140" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" />
+            <!-- Laser shots -->
+            <circle cx="222" cy="82" r="2.8" fill="#e0f2fe" />
+            <circle cx="248" cy="74" r="2.8" fill="#e0f2fe" />
+            <!-- Vector Ship -->
+            <g transform="translate(190 92) rotate(-18)">
+              <polygon points="22,0 -14,-13 -7,0 -14,13" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" />
+              <polyline points="-10,-6 -24,0 -10,6" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <!-- UFO -->
+            <g transform="translate(160 34)" stroke="#f472b6" fill="none" stroke-width="2">
+              <ellipse cx="0" cy="0" rx="16" ry="6" />
+              <path d="M-7,-3 A7,6 0 0 1 7,-3" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['CLASSIC', 'BOSS', 'DAILY', 'COOP'];
+            let best = 0;
+            for (const m of modes) {
+              const v = parseInt(localStorage.getItem('arcade_drift_v1_best_' + m) || '0', 10) || 0;
+              if (v > best) best = v;
+            }
+            return { stat: best > 0 ? `Best ${best.toLocaleString()}` : '', resumable: false };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'sweep',
+        title: 'Sweep',
+        href: 'sweep.html',
+        category: 'Logic Puzzle',
+        accent: '#38bdf8',
+        accentSoft: 'rgba(56, 189, 248, 0.28)',
+        description: 'Clean, modern Minesweeper with first-click safety, no-guess solver, chording, Daily boards, and full gamepad cursor support.',
+        tags: ['No-Guess', 'Daily Board', 'Chording'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="180" fill="#0f172a" />
+            <g transform="translate(116 20)">
+              <!-- Row 1 -->
+              <rect x="0" y="0" width="38" height="38" rx="6" fill="#1e293b" />
+              <text x="19" y="25" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="800" fill="#38bdf8">1</text>
+              <rect x="44" y="0" width="38" height="38" rx="6" fill="#334155" />
+              <rect x="88" y="0" width="38" height="38" rx="6" fill="#1e293b" />
+              <text x="107" y="25" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="800" fill="#34d399">2</text>
+              <rect x="132" y="0" width="38" height="38" rx="6" fill="#334155" />
+              <!-- Row 2 -->
+              <rect x="0" y="44" width="38" height="38" rx="6" fill="#1e293b" />
+              <text x="19" y="69" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="800" fill="#34d399">2</text>
+              <rect x="44" y="44" width="38" height="38" rx="6" fill="#334155" />
+              <path d="M56 74 v-20 l15 6 -15 6" fill="#f43f5e" stroke="#f43f5e" stroke-width="2.5" stroke-linejoin="round" />
+              <rect x="88" y="44" width="38" height="38" rx="6" fill="#1e293b" />
+              <text x="107" y="69" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="800" fill="#fb7185">3</text>
+              <rect x="132" y="44" width="38" height="38" rx="6" fill="#334155" />
+              <path d="M144 74 v-20 l15 6 -15 6" fill="#f43f5e" stroke="#f43f5e" stroke-width="2.5" stroke-linejoin="round" />
+              <!-- Row 3 -->
+              <rect x="0" y="88" width="38" height="38" rx="6" fill="#1e293b" />
+              <rect x="44" y="88" width="38" height="38" rx="6" fill="#1e293b" />
+              <text x="63" y="113" text-anchor="middle" font-family="ui-monospace,monospace" font-size="20" font-weight="800" fill="#38bdf8">1</text>
+              <rect x="88" y="88" width="38" height="38" rx="6" fill="#334155" />
+              <rect x="132" y="88" width="38" height="38" rx="6" fill="#334155" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['EASY', 'MEDIUM', 'EXPERT', 'DAILY'];
+            let wins = 0;
+            for (const m of modes) wins += parseInt(localStorage.getItem('arcade_sweep_v1_wins_' + m) || '0', 10) || 0;
+            return { stat: wins > 0 ? `${wins} ${wins === 1 ? 'Win' : 'Wins'}` : '', resumable: false };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'mahjong',
+        title: 'Mahjong',
+        href: 'mahjong.html',
+        category: 'Tile Solitaire',
+        accent: '#2dd4bf',
+        accentSoft: 'rgba(45, 212, 191, 0.28)',
+        description: 'Calm layered Mahjong Solitaire with guaranteed-solvable deals, custom ivory tiles, smart hints, unlimited undo, and Daily layouts.',
+        tags: ['Solvable Deals', '3 Layouts', 'Hints & Undo'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="mjBg" cx="50%" cy="45%" r="70%">
+                <stop offset="0%" stop-color="#163b32" />
+                <stop offset="100%" stop-color="#0b1e1a" />
+              </radialGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#mjBg)" />
+            <!-- Left tile -->
+            <g transform="translate(106 40)">
+              <rect x="4" y="6" width="58" height="78" rx="9" fill="#0b4f4a" />
+              <rect x="0" y="0" width="58" height="78" rx="9" fill="#f8f4e8" stroke="#d6ccb2" stroke-width="1.5" />
+              <rect x="20" y="18" width="18" height="42" rx="4" fill="#15803d" />
+              <rect x="24" y="22" width="10" height="34" rx="2" fill="#22c55e" opacity="0.35" />
+            </g>
+            <!-- Right tile -->
+            <g transform="translate(236 40)">
+              <rect x="4" y="6" width="58" height="78" rx="9" fill="#0b4f4a" />
+              <rect x="0" y="0" width="58" height="78" rx="9" fill="#f8f4e8" stroke="#d6ccb2" stroke-width="1.5" />
+              <text x="29" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="900" fill="#c43a47">中</text>
+            </g>
+            <!-- Center top tile -->
+            <g transform="translate(171 52)">
+              <rect x="5" y="7" width="62" height="82" rx="9" fill="#0f766e" />
+              <rect x="0" y="0" width="62" height="82" rx="9" fill="#f8f4e8" stroke="#fbbf24" stroke-width="2.5" />
+              <circle cx="31" cy="41" r="19" fill="none" stroke="#c43a47" stroke-width="6" />
+              <circle cx="31" cy="41" r="7" fill="#0f766e" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['TURTLE', 'BRIDGE', 'FORTRESS', 'DAILY'];
+            let wins = 0;
+            for (const m of modes) wins += parseInt(localStorage.getItem('arcade_mahjong_v1_wins_' + m) || '0', 10) || 0;
+            return { stat: wins > 0 ? `${wins} ${wins === 1 ? 'Win' : 'Wins'}` : '', resumable: false };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
+      },
+      {
+        id: 'lumen',
+        title: 'Lumen',
+        href: 'lumen.html',
+        category: 'Vault Runner',
+        accent: '#2dd4bf',
+        accentSoft: 'rgba(45, 212, 191, 0.30)',
+        description: 'Pilot a glowing energy rover through sci-fi data vaults, trigger EMP Overcharge, Phase Dash past Sentinel Drones, and play 2P Co-op.',
+        tags: ['2P Co-op', 'Phase Dash', 'EMP Core'],
+        art: `
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="180" fill="#06121d" />
+            <!-- Vault bulkhead rails -->
+            <rect x="26" y="18" width="348" height="14" rx="5" fill="#0e7490" fill-opacity="0.34" stroke="#38bdf8" stroke-width="2" />
+            <rect x="26" y="148" width="348" height="14" rx="5" fill="#0e7490" fill-opacity="0.34" stroke="#38bdf8" stroke-width="2" />
+            <!-- Headlight beam -->
+            <polygon points="132,90 220,56 220,124" fill="#2dd4bf" fill-opacity="0.16" />
+            <!-- Data cells -->
+            <rect x="190" y="84" width="12" height="12" transform="rotate(45 196 90)" fill="#7dd3fc" />
+            <rect x="226" y="84" width="12" height="12" transform="rotate(45 232 90)" fill="#7dd3fc" />
+            <!-- EMP Core -->
+            <circle cx="348" cy="90" r="16" fill="none" stroke="#2dd4bf" stroke-width="3" />
+            <circle cx="348" cy="90" r="6" fill="#2dd4bf" />
+            <!-- Energy Rover -->
+            <g transform="translate(120 90)">
+              <polygon points="28,0 -18,-20 -8,0 -18,20" fill="#2dd4bf" />
+              <circle cx="2" cy="0" r="6" fill="#05131f" />
+              <circle cx="4" cy="0" r="2.5" fill="#ffffff" />
+            </g>
+            <!-- Sentinel Drone -->
+            <g transform="translate(294 90)">
+              <rect x="-20" y="-20" width="40" height="40" transform="rotate(24)" fill="none" stroke="#fb7185" stroke-width="2" opacity="0.5" />
+              <polygon points="0,-24 24,0 0,24 -24,0" fill="#fb7185" />
+              <circle cx="0" cy="0" r="9" fill="#090f1d" />
+              <circle cx="-3" cy="0" r="4" fill="#ffffff" />
+            </g>
+          </svg>
+        `,
+        readStatus() {
+          try {
+            const modes = ['VAULT', 'OVERDRIVE', 'DAILY', 'COOP'];
+            let best = 0;
+            for (const m of modes) {
+              const v = parseInt(localStorage.getItem('arcade_lumen_v1_best_' + m) || '0', 10) || 0;
+              if (v > best) best = v;
+            }
+            return { stat: best > 0 ? `Best ${best.toLocaleString()}` : '', resumable: false };
+          } catch (_) {
+            return { stat: '', resumable: false };
+          }
+        }
       }
     ];
+
+    // =========================================================================
+    // PLAY HISTORY & SORTING
+    // =========================================================================
+    const PLAY_META_KEY = 'family_arcade_v1_play_meta';
+    const SORT_KEY = 'family_arcade_v1_sort';
+    let currentSort = (() => {
+      try {
+        const s = localStorage.getItem(SORT_KEY);
+        return ['recent', 'popular', 'alpha', 'featured'].includes(s) ? s : 'recent';
+      } catch (_) { return 'recent'; }
+    })();
+
+    function readPlayMeta() {
+      try {
+        const raw = localStorage.getItem(PLAY_META_KEY);
+        return raw ? (JSON.parse(raw) || {}) : {};
+      } catch (_) { return {}; }
+    }
+
+    function recordPlay(gameId) {
+      if (!gameId) return;
+      try {
+        const meta = readPlayMeta();
+        const prev = meta[gameId] || { lastPlayed: 0, plays: 0 };
+        meta[gameId] = { lastPlayed: Date.now(), plays: (prev.plays || 0) + 1 };
+        localStorage.setItem(PLAY_META_KEY, JSON.stringify(meta));
+      } catch (_) {}
+    }
+
+    function formatAgo(ts) {
+      if (!ts) return '';
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return 'Just now';
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr}h ago`;
+      const day = Math.floor(hr / 24);
+      if (day === 1) return 'Yesterday';
+      if (day < 30) return `${day}d ago`;
+      return new Date(ts).toLocaleDateString();
+    }
+
+    function getSortedGames() {
+      const meta = readPlayMeta();
+      const list = GAMES.map((g, origIdx) => ({ g, origIdx, m: meta[g.id] || { lastPlayed: 0, plays: 0 } }));
+      if (currentSort === 'recent') {
+        list.sort((a, b) => {
+          if (b.m.lastPlayed !== a.m.lastPlayed) return b.m.lastPlayed - a.m.lastPlayed;
+          return a.origIdx - b.origIdx;
+        });
+      } else if (currentSort === 'popular') {
+        list.sort((a, b) => {
+          if (b.m.plays !== a.m.plays) return b.m.plays - a.m.plays;
+          if (b.m.lastPlayed !== a.m.lastPlayed) return b.m.lastPlayed - a.m.lastPlayed;
+          return a.origIdx - b.origIdx;
+        });
+      } else if (currentSort === 'alpha') {
+        list.sort((a, b) => a.g.title.localeCompare(b.g.title));
+      }
+      return list;
+    }
+
+    // Wire sort pills
+    function syncSortPills() {
+      document.querySelectorAll('#sortBar .sort-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === currentSort);
+      });
+    }
+    document.querySelectorAll('#sortBar .sort-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSort = btn.dataset.sort;
+        try { localStorage.setItem(SORT_KEY, currentSort); } catch (_) {}
+        syncSortPills();
+        renderGames();
+        if (gpFocusIdx >= 0 && renderedGames.length) {
+          setGpFocus(Math.min(gpFocusIdx, renderedGames.length - 1));
+        }
+      });
+    });
+    syncSortPills();
 
     // =========================================================================
     // RENDER GAME CARDS
     // =========================================================================
     const grid = document.getElementById('gameGrid');
     const gameCount = document.getElementById('gameCount');
+    let renderedGames = [];
 
     function renderGames() {
       grid.innerHTML = '';
-      GAMES.forEach((game, idx) => {
+      const ordered = getSortedGames();
+      renderedGames = ordered.map(x => x.g);
+      ordered.forEach(({ g: game, m }, idx) => {
         const status = game.readStatus ? game.readStatus() : { stat: '', resumable: false };
         const a = document.createElement('a');
         a.className = 'card';
@@ -1033,7 +1511,9 @@
         a.style.setProperty('--card-accent', game.accent);
         a.style.setProperty('--card-accent-soft', game.accentSoft);
 
-        const chipsHtml = game.tags.map(t => `<span class="chip">${t}</span>`).join('');
+        const ago = formatAgo(m.lastPlayed);
+        const chipsHtml = game.tags.map(t => `<span class="chip">${t}</span>`).join('') +
+          (ago ? `<span class="last-played">${ago}</span>` : '');
         const resumeHtml = status.resumable
           ? `<span class="resume-badge"><span class="resume-dot"></span>Resume</span>`
           : '';
@@ -1063,6 +1543,8 @@
           if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
             e.preventDefault();
             launchGame(game, true);
+          } else {
+            recordPlay(game.id);
           }
         });
         grid.appendChild(a);
@@ -1181,6 +1663,7 @@
 
     function launchGame(game, withGesture) {
       if (!game) return;
+      recordPlay(game.id);
       if (withGesture && !isArcadeFullscreen() && !arcadeFsDismissed) {
         requestArcadeFullscreen();
       }
@@ -1201,6 +1684,9 @@
       cabinetFrame.src = 'about:blank';
       document.body.style.overflow = '';
       renderGames();
+      if (gpFocusIdx >= 0 && readMergedGamepad() && renderedGames.length) {
+        setGpFocus(Math.min(gpFocusIdx, renderedGames.length - 1));
+      }
       try { window.focus(); } catch (_) {}
       syncGpPrevFromCurrentPads();
       startGamepadPolling();
@@ -1239,7 +1725,7 @@
         toggleArcadeFullscreen();
       } else if (e.key >= '1' && e.key <= '9') {
         const idx = parseInt(e.key, 10) - 1;
-        if (GAMES[idx]) launchGame(GAMES[idx], true);
+        if (renderedGames[idx]) launchGame(renderedGames[idx], true);
       }
     });
 
@@ -1319,7 +1805,7 @@
           }
           if (p.mapping !== 'standard' && p.axes.length >= 10) {
             const h = p.axes[9];
-            if (h >= -1.05 && h <= 1.05) {
+            if (h >= -1.05 && h <= 1.05 && Math.abs(h) > 0.05) {
               if (h < -0.85 || h > 0.85) btns[12] = 1;
               if (h > -0.85 && h < -0.05) btns[15] = 1;
               if (h > -0.25 && h < 0.55) btns[13] = 1;
@@ -1432,8 +1918,8 @@
         }
 
         if ((a && !gpPrev.a) || (start && !gpPrev.start)) {
-          const idx = gpFocusIdx >= 0 && gpFocusIdx < GAMES.length ? gpFocusIdx : 0;
-          if (GAMES[idx]) launchGame(GAMES[idx], false);
+          const idx = gpFocusIdx >= 0 && gpFocusIdx < renderedGames.length ? gpFocusIdx : 0;
+          if (renderedGames[idx]) launchGame(renderedGames[idx], false);
         }
         if (y && !gpPrev.y) {
           const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

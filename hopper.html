@@ -436,6 +436,10 @@
       height: 15px;
       flex-shrink: 0;
     }
+    canvas { filter: contrast(1.03) saturate(1.05); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -590,7 +594,8 @@
     if (settings.touchControls !== 'auto' && settings.touchControls !== 'on' && settings.touchControls !== 'off') {
       settings.touchControls = 'auto';
     }
-    settings.volume = Math.max(0, Math.min(1, Number(settings.volume) || 0.75));
+    const rawVol = settings.volume;
+    settings.volume = Math.max(0, Math.min(1, (rawVol === '' || rawVol == null || Number.isNaN(Number(rawVol))) ? 0.75 : Number(rawVol)));
     settings.music = settings.music !== false;
     settings.sfx = settings.sfx !== false;
     settings.muted = !!settings.muted;
@@ -1480,7 +1485,8 @@
 
       hasResumableRun(modeId = this.mode.id) {
         if (modeId === 'VERSUS') return false;
-        return this.savedRunModeId === modeId && this.lives > 0 && (this.score > 0 || this.stageNumber > 1) && this.phase !== Phase.GAME_OVER;
+        const anyAlive = this.players && this.players.length ? this.players.some(p => p.lives > 0) : this.lives > 0;
+        return this.savedRunModeId === modeId && anyAlive && (this.score > 0 || this.stageNumber > 1) && this.phase !== Phase.GAME_OVER;
       }
 
       resumeSavedRun() {
@@ -1489,6 +1495,7 @@
           return;
         }
         this.phase = Phase.PLAYING;
+        if (typeof computeLayout === 'function') computeLayout();
         if (!this.suppressMusicControl) {
           sound.setMusicTrack(this.stageNumber - 1);
           sound.startMusic();
@@ -1500,6 +1507,7 @@
         if (!this.isVersus) {
           resetRunSeed();
           this.savedRunModeId = selectedMode.id;
+          if (typeof computeLayout === 'function') computeLayout();
         }
         this.mode = selectedMode;
         this.score = 0;
@@ -1794,7 +1802,7 @@
         if (p.vy >= 0) {
           const footRow = Math.floor(nextBottom);
           const prevFootRow = Math.floor(prevBottom);
-          if (footRow >= 0 && footRow < ROWS && footRow >= prevFootRow) {
+          if (footRow >= 1 && footRow < ROWS && footRow >= prevFootRow) {
             const leftCol = Math.max(0, Math.min(COLS - 1, Math.floor(p.x - halfW + 0.06)));
             const rightCol = Math.max(0, Math.min(COLS - 1, Math.floor(p.x + halfW - 0.06)));
             if ((this.isPlatform(leftCol, footRow) || this.isPlatform(rightCol, footRow)) && prevBottom <= footRow + 0.22) {
@@ -2041,7 +2049,7 @@
 
           if (e.vy >= 0) {
             const footRow = Math.floor(nextBottom);
-            if (footRow >= 0 && footRow < ROWS) {
+            if (footRow >= 1 && footRow < ROWS) {
               const cCol = Math.max(0, Math.min(COLS - 1, Math.floor(e.x)));
               if (this.isPlatform(cCol, footRow) && prevBottom <= footRow + 0.25) {
                 e.y = footRow - halfH;
@@ -2140,7 +2148,7 @@
           const ny = f.y + f.vy * dt;
           const footRow = Math.floor(ny + 0.35);
           const col = Math.max(0, Math.min(COLS - 1, Math.floor(f.x)));
-          if (f.vy >= 0 && footRow >= 0 && footRow < ROWS && this.isPlatform(col, footRow) && prevBottom <= footRow + 0.25) {
+          if (f.vy >= 0 && footRow >= 1 && footRow < ROWS && this.isPlatform(col, footRow) && prevBottom <= footRow + 0.25) {
             f.y = footRow - 0.35;
             f.vy = Math.abs(f.vy) > 3 ? -f.vy * 0.35 : 0;
           } else {
@@ -2380,6 +2388,8 @@
         this.p1Rounds = 0;
         this.p2Rounds = 0;
         this.roundNum = 1;
+        this.bestRoundScore = 0;
+        this.totalEnemiesSent = 0;
         this.roundWinner = 0;
         this.matchWinner = 0;
         pauseFocusIdx = 0;
@@ -2449,6 +2459,7 @@
         clearVsKeyState();
         sound.stopMusic();
         engine.phase = Phase.TITLE;
+        if (typeof computeLayout === 'function') computeLayout();
       },
 
       handleEnemyAttack(attackerNum, sentSpecs, isStageClear = false) {
@@ -2530,6 +2541,8 @@
         if (winnerNum === 1) this.p1Rounds++;
         else this.p2Rounds++;
         this.roundWinner = winnerNum;
+        this.bestRoundScore = Math.max(this.bestRoundScore || 0, vsP1.score, vsP2.score);
+        this.totalEnemiesSent = (this.totalEnemiesSent || 0) + vsP1.enemiesSent + vsP2.enemiesSent;
         this.phase = 'ROUND_OVER';
         this.roundOverTimerMs = 2300;
         clearVsKeyState();
@@ -2664,8 +2677,8 @@
               if (this.matchWinner === 1) vsStats.p1Wins++;
               else vsStats.p2Wins++;
               vsStats.matches++;
-              vsStats.bestScore = Math.max(vsStats.bestScore, vsP1.score, vsP2.score);
-              vsStats.totalEnemiesSent += vsP1.enemiesSent + vsP2.enemiesSent;
+              vsStats.bestScore = Math.max(vsStats.bestScore, this.bestRoundScore || 0, vsP1.score, vsP2.score);
+              vsStats.totalEnemiesSent += this.totalEnemiesSent || 0;
               saveVsStats();
             } else {
               this.roundNum++;
@@ -2809,11 +2822,12 @@
       const safeBottom = h - 12;
 
       const hudH = 46;
-      const btnSize = 40;
-      setRect(R.fsBtn, w - pad - btnSize, safeTop + 3, btnSize, btnSize);
-      setRect(R.pauseBtn, R.fsBtn.x - 8 - btnSize, safeTop + 3, btnSize, btnSize);
-      setRect(R.settingsBtn, R.pauseBtn.x - 8 - btnSize, safeTop + 3, btnSize, btnSize);
-      setRect(R.muteBtn, R.settingsBtn.x - 8 - btnSize, safeTop + 3, btnSize, btnSize);
+      const btnSize = w < 490 ? 34 : 40;
+      const btnGap = w < 490 ? 5 : 8;
+      setRect(R.fsBtn, w - pad - btnSize, safeTop + (w < 490 ? 6 : 3), btnSize, btnSize);
+      setRect(R.pauseBtn, R.fsBtn.x - btnGap - btnSize, safeTop + (w < 490 ? 6 : 3), btnSize, btnSize);
+      setRect(R.settingsBtn, R.pauseBtn.x - btnGap - btnSize, safeTop + (w < 490 ? 6 : 3), btnSize, btnSize);
+      setRect(R.muteBtn, R.settingsBtn.x - btnGap - btnSize, safeTop + (w < 490 ? 6 : 3), btnSize, btnSize);
 
       const showTouch = shouldShowTouchControls();
       const dockH = showTouch ? (isLandscape ? Math.min(82, h * 0.17) : Math.max(88, Math.min(116, h * 0.165))) : 0;
@@ -3272,45 +3286,48 @@
 
       // Stage + Hearts pill
       const isCoop = engine.mode.isCoop;
-      const leftW = isCoop ? Math.min(184, viewW * 0.44) : Math.min(114, viewW * 0.30);
+      const compactHud = viewW < 490;
+      const leftW = isCoop
+        ? (compactHud ? Math.min(118, viewW * 0.30) : Math.min(184, viewW * 0.44))
+        : (compactHud ? Math.min(82, viewW * 0.22) : Math.min(114, viewW * 0.30));
       const leftPill = { x: pad, y: safeTop + 3, w: leftW, h: 40 };
       drawCard(leftPill, 15);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `800 9.5px ${FONT_UI}`;
+      ctx.font = compactHud ? `800 8.5px ${FONT_UI}` : `800 9.5px ${FONT_UI}`;
       ctx.fillStyle = dark ? '#93C5FD' : '#5C6BC0';
-      ctx.fillText(`STAGE ${engine.stageNumber}`, leftPill.x + leftPill.w / 2, leftPill.y + 11);
+      ctx.fillText(compactHud ? `STG ${engine.stageNumber}` : `STAGE ${engine.stageNumber}`, leftPill.x + leftPill.w / 2, leftPill.y + 11);
       if (isCoop) {
         const p1 = engine.players[0];
         const p2 = engine.players[1];
-        ctx.font = `800 11px ${FONT_UI}`;
+        ctx.font = compactHud ? `800 9.5px ${FONT_UI}` : `800 11px ${FONT_UI}`;
         ctx.fillStyle = p1.ko ? '#EF5350' : '#66BB6A';
-        ctx.fillText(p1.ko ? 'P1 KO' : `P1 ${'♥'.repeat(Math.max(0, Math.min(5, p1.lives)))}`, leftPill.x + leftPill.w * 0.27, leftPill.y + 28);
+        ctx.fillText(p1.ko ? 'P1 KO' : (compactHud ? `P1:${p1.lives}♥` : `P1 ${'♥'.repeat(Math.max(0, Math.min(5, p1.lives)))}`), leftPill.x + leftPill.w * 0.27, leftPill.y + 28);
         ctx.fillStyle = p2.ko ? '#EF5350' : '#38BDF8';
-        ctx.fillText(p2.ko ? 'P2 KO' : `P2 ${'♥'.repeat(Math.max(0, Math.min(5, p2.lives)))}`, leftPill.x + leftPill.w * 0.73, leftPill.y + 28);
+        ctx.fillText(p2.ko ? 'P2 KO' : (compactHud ? `P2:${p2.lives}♥` : `P2 ${'♥'.repeat(Math.max(0, Math.min(5, p2.lives)))}`), leftPill.x + leftPill.w * 0.73, leftPill.y + 28);
       } else {
-        ctx.font = `800 13.5px ${FONT_UI}`;
+        ctx.font = compactHud ? `800 11px ${FONT_UI}` : `800 13.5px ${FONT_UI}`;
         ctx.fillStyle = '#EF5350';
-        ctx.fillText('♥'.repeat(Math.max(0, Math.min(5, engine.lives))), leftPill.x + leftPill.w / 2, leftPill.y + 28);
+        ctx.fillText(compactHud ? `♥${Math.max(0, engine.lives)}` : '♥'.repeat(Math.max(0, Math.min(5, engine.lives))), leftPill.x + leftPill.w / 2, leftPill.y + 28);
       }
 
       // Score & Best pill
-      const scoreLeft = leftPill.x + leftPill.w + 8;
-      const scoreRight = Math.min(R.muteBtn.x - 8, scoreLeft + 260);
-      if (scoreRight > scoreLeft + 74) {
+      const scoreLeft = leftPill.x + leftPill.w + (compactHud ? 5 : 8);
+      const scoreRight = Math.min(R.muteBtn.x - (compactHud ? 5 : 8), scoreLeft + 260);
+      if (scoreRight > scoreLeft + 56) {
         const scorePill = { x: scoreLeft, y: safeTop + 3, w: scoreRight - scoreLeft, h: 40 };
         drawCard(scorePill, 15);
         const midX = scorePill.x + scorePill.w / 2;
         const c1 = scorePill.x + scorePill.w * 0.25;
         const c2 = scorePill.x + scorePill.w * 0.75;
 
-        ctx.font = `800 9px ${FONT_UI}`;
+        ctx.font = compactHud ? `800 7.5px ${FONT_UI}` : `800 9px ${FONT_UI}`;
         ctx.fillStyle = dark ? '#94A3B8' : '#78909C';
         ctx.fillText('SCORE', c1, scorePill.y + 11.5);
         ctx.fillStyle = '#F59E0B';
         ctx.fillText('BEST', c2, scorePill.y + 11.5);
 
-        ctx.font = `800 14px ${FONT_MONO}`;
+        ctx.font = scorePill.w < 110 ? `800 11px ${FONT_MONO}` : `800 14px ${FONT_MONO}`;
         ctx.fillStyle = dark ? '#F1F5F9' : '#1E293B';
         ctx.fillText(String(engine.score), c1, scorePill.y + 28);
         ctx.fillText(String(engine.getBest()), c2, scorePill.y + 28);
@@ -4756,7 +4773,7 @@
         }
         if (p.mapping !== 'standard' && p.axes.length >= 10) {
           const h = p.axes[9];
-          if (h >= -1.05 && h <= 1.05) {
+          if (h >= -1.05 && h <= 1.05 && Math.abs(h) > 0.05) {
             if (h < -0.85 || h > 0.85) btns[12] = 1;
             if (h > -0.85 && h < -0.05) btns[15] = 1;
             if (h > -0.25 && h < 0.55) btns[13] = 1;
@@ -5026,6 +5043,7 @@
 
         gpState.prevJump = jumpNow;
         gpState.prevPause = pauseNow;
+        gpState.prevSelect = selNow;
         gpState.prevUp = upNow;
         gpState.prevDown = downNow;
         gpState.prevA = aNow;
@@ -5036,6 +5054,10 @@
 
       if (vsMatch.active) {
         if (vsMatch.phase === 'PAUSED') {
+          const p1PadP = mpPadIndex[0] >= 0 ? (padsByIndex.get(mpPadIndex[0]) || null) : null;
+          const p2PadP = mpPadIndex[1] >= 0 ? (padsByIndex.get(mpPadIndex[1]) || null) : null;
+          if (p1PadP) syncMpPadPrev(mpGpStates[0], p1PadP);
+          if (p2PadP) syncMpPadPrev(mpGpStates[1], p2PadP);
           const count = FROM_ARCADE ? 5 : 4;
           if (upNow && !gpState.prevUp) {
             gpMenuActive = true; sound.unlock();
@@ -5108,12 +5130,14 @@
           const claim = pads.find((p) => p.btns[0] || p.btns[9]);
           if (engine.mode.isVersus) {
             vsMatch.startMatch(claim ? claim.index : -1);
+            if (claim) syncMpPadPrev(mpGpStates[0], claim);
           } else {
             if (engine.mode.isCoop) {
               mpPadIndex[0] = claim ? claim.index : -1;
               mpPadIndex[1] = -1;
               resetMpGpSlot(0);
               resetMpGpSlot(1);
+              if (claim) syncMpPadPrev(mpGpStates[0], claim);
             }
             engine.resumeSavedRun();
           }
@@ -5123,6 +5147,12 @@
           exitToArcade();
         }
       } else if (engine.phase === Phase.PAUSED) {
+        if (engine.mode.isCoop) {
+          const p1PadP = mpPadIndex[0] >= 0 ? (padsByIndex.get(mpPadIndex[0]) || null) : null;
+          const p2PadP = mpPadIndex[1] >= 0 ? (padsByIndex.get(mpPadIndex[1]) || null) : null;
+          if (p1PadP) syncMpPadPrev(mpGpStates[0], p1PadP);
+          if (p2PadP) syncMpPadPrev(mpGpStates[1], p2PadP);
+        }
         const count = FROM_ARCADE ? 5 : 4;
         if (upNow && !gpState.prevUp) {
           gpMenuActive = true;

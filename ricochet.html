@@ -436,6 +436,10 @@
       height: 15px;
       flex-shrink: 0;
     }
+    canvas { filter: contrast(1.03) saturate(1.06); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -581,7 +585,8 @@
       { theme: 'scenic', music: true, sfx: true, volume: 0.75, muted: false },
       Storage.getJSON('settings', {})
     );
-    settings.volume = Math.max(0, Math.min(1, Number(settings.volume) || 0.75));
+    const rawVol = settings.volume;
+    settings.volume = Math.max(0, Math.min(1, (rawVol === '' || rawVol == null || Number.isNaN(Number(rawVol))) ? 0.75 : Number(rawVol)));
     settings.theme = settings.theme === 'midnight' ? 'midnight' : 'scenic';
 
     function saveSettings() {
@@ -1735,7 +1740,9 @@
             this.missesLeft--;
             if (this.missesLeft <= 0) {
               this.pushNewTopRow();
-              this.missesLeft = this.mode.missesPerDrop;
+              this.missesLeft = this.isVersusPlayer
+                ? Math.max(4, this.mode.missesPerDrop - vsMatch.pressureStage)
+                : this.mode.missesPerDrop;
               this.sound.playRowDrop();
             }
           }
@@ -2636,8 +2643,8 @@
       setRect(R.settingsBtn, R.restartBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
       setRect(R.muteBtn, R.settingsBtn.x - btnGap - btnSize, topY, btnSize, btnSize);
 
-      const scoreW = Math.min(R.muteBtn.x - btnGap - pad, 280);
-      setRect(R.scorePill, pad, topY, Math.max(110, scoreW), btnSize);
+      const scoreW = Math.min(Math.max(0, R.muteBtn.x - btnGap - pad), 280);
+      setRect(R.scorePill, pad, topY, scoreW, btnSize);
 
       // Playfield board
       const availTop = safeTop + hudH + (isLandscape ? 4 : 10);
@@ -3796,18 +3803,22 @@
     function drawVsHud() {
       const dark = isMidnight();
       const iconCol = dark ? '#CBD5E1' : '#2B3A55';
-      const pill = { x: R.scorePill.x, y: R.scorePill.y, w: Math.min(viewW - 220, 250), h: R.scorePill.h };
-      if (pill.w >= 100) {
+      const maxPillW = Math.max(0, R.muteBtn.x - 8 - R.scorePill.x);
+      const pill = { x: R.scorePill.x, y: R.scorePill.y, w: Math.min(maxPillW, 250), h: R.scorePill.h };
+      if (pill.w >= 90) {
         drawCard(pill, 18);
         ctx.fillStyle = '#38BDF8';
         ctx.beginPath();
-        ctx.arc(pill.x + 16, pill.y + pill.h * 0.5, 5, 0, Math.PI * 2);
+        ctx.arc(pill.x + 14, pill.y + pill.h * 0.5, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = dark ? '#F1F5F9' : '#1E293B';
-        ctx.font = '800 11.5px system-ui, -apple-system, sans-serif';
-        ctx.fillText(`2P VERSUS · RD ${vsMatch.roundNum}`, pill.x + 28, pill.y + pill.h * 0.5 + 0.5);
+        ctx.font = pill.w < 145
+          ? '800 10px system-ui, -apple-system, sans-serif'
+          : '800 11.5px system-ui, -apple-system, sans-serif';
+        const label = pill.w < 145 ? `VS · RD ${vsMatch.roundNum}` : `2P VERSUS · RD ${vsMatch.roundNum}`;
+        ctx.fillText(label, pill.x + 24, pill.y + pill.h * 0.5 + 0.5);
       }
 
       drawCard(R.muteBtn, 13);
@@ -4546,7 +4557,7 @@
         }
         if (p.mapping !== 'standard' && p.axes.length >= 10) {
           const h = p.axes[9];
-          if (h >= -1.05 && h <= 1.05) {
+          if (h >= -1.05 && h <= 1.05 && Math.abs(h) > 0.05) {
             if (h < -0.85 || h > 0.85) btns[12] = 1;
             if (h > -0.85 && h < -0.05) btns[15] = 1;
             if (h > -0.25 && h < 0.55) btns[13] = 1;
@@ -4785,13 +4796,11 @@
 
           if (p1Select || p2Select) {
             swapVsPads();
-            if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
-            if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
           } else if (p1Pause || p2Pause || anyPause) {
             pauseFocusIdx = 0;
             vsMatch.togglePause();
-            if (p1Pad) vsGpStates[0].prevButtons[9] = !!p1Pad.btns[9];
-            if (p2Pad) vsGpStates[1].prevButtons[9] = !!p2Pad.btns[9];
+            if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
+            if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
           } else {
             driveRicochetFromPad(p1Pad, vsGpStates[0], vsP1, dtSec);
             driveRicochetFromPad(p2Pad, vsGpStates[1], vsP2, dtSec);
@@ -4799,10 +4808,13 @@
         } else if (vsMatch.phase === 'COUNTDOWN') {
           if (justPressed(8)) {
             swapVsPads();
+          } else {
             if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
             if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
           }
         } else if (vsMatch.phase === 'PAUSED') {
+          if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
+          if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
           const count = FROM_ARCADE ? 5 : 4;
           if (justPressed(12) || stickUpEdge) {
             gpMenuActive = true;
@@ -5130,9 +5142,12 @@
       const pct = parseInt(volSlider.value, 10) || 0;
       settings.volume = pct / 100;
       volLabel.textContent = `${pct}%`;
-      if (pct > 0 && settings.muted) settings.muted = false;
-      saveSettings();
-      sound.syncGains();
+      if (pct > 0 && settings.muted) {
+        sound.isMuted = false;
+      } else {
+        saveSettings();
+        sound.syncGains();
+      }
     });
 
     // =========================================================================
@@ -5216,7 +5231,7 @@
       if (vsMatch.active) {
         if (!isAnyModalOpen()) vsMatch.update(dtSec);
       } else {
-        engine.update(dtSec);
+        if (!isAnyModalOpen()) engine.update(dtSec);
       }
 
       // Render

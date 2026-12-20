@@ -156,7 +156,7 @@
     /* Mode Tabs inside High Scores */
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 14px;
     }
@@ -416,6 +416,10 @@
       width: 15px;
       height: 15px;
       flex-shrink: 0;
+    }
+    canvas { filter: contrast(1.03) saturate(1.07); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -2145,34 +2149,51 @@
 
         hasMatchAt(r, c) {
           const cell = this.board[r][c];
-          if (!cell) return false;
+          if (!cell || cell.special === SPECIAL.PRISM) return false;
           const col = cell.color;
+          const matchCell = (o) => o && o.special !== SPECIAL.PRISM && o.color === col;
           let hCount = 1;
-          for (let i = c - 1; i >= 0 && this.board[r][i] && this.board[r][i].color === col; i--) hCount++;
-          for (let i = c + 1; i < GRID && this.board[r][i] && this.board[r][i].color === col; i++) hCount++;
+          for (let i = c - 1; i >= 0 && matchCell(this.board[r][i]); i--) hCount++;
+          for (let i = c + 1; i < GRID && matchCell(this.board[r][i]); i++) hCount++;
           if (hCount >= 3) return true;
 
           let vCount = 1;
-          for (let i = r - 1; i >= 0 && this.board[i][c] && this.board[i][c].color === col; i--) vCount++;
-          for (let i = r + 1; i < GRID && this.board[i][c] && this.board[i][c].color === col; i++) vCount++;
+          for (let i = r - 1; i >= 0 && matchCell(this.board[i][c]); i--) vCount++;
+          for (let i = r + 1; i < GRID && matchCell(this.board[i][c]); i++) vCount++;
           return vCount >= 3;
+        }
+
+        hasAnyMatch() {
+          for (let r = 0; r < GRID; r++) {
+            for (let c = 0; c < GRID; c++) {
+              if (this.hasMatchAt(r, c)) return true;
+            }
+          }
+          return false;
         }
 
         shuffleBoard() {
           const allCells = [];
           for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (this.board[r][c]) allCells.push(this.board[r][c]);
-          for (let i = allCells.length - 1; i > 0; i--) {
-            const j = (this.rng() * (i + 1)) | 0;
-            const tmp = allCells[i]; allCells[i] = allCells[j]; allCells[j] = tmp;
-          }
-          let idx = 0;
-          for (let r = 0; r < GRID; r++) {
-            for (let c = 0; c < GRID; c++) {
-              const cell = allCells[idx++];
-              cell.visualRow = r;
-              cell.visualCol = c;
-              this.board[r][c] = cell;
+          let ok = false;
+          for (let attempt = 0; attempt < 40; attempt++) {
+            for (let i = allCells.length - 1; i > 0; i--) {
+              const j = (this.rng() * (i + 1)) | 0;
+              const tmp = allCells[i]; allCells[i] = allCells[j]; allCells[j] = tmp;
             }
+            let idx = 0;
+            for (let r = 0; r < GRID; r++) {
+              for (let c = 0; c < GRID; c++) {
+                const cell = allCells[idx++];
+                cell.visualRow = r;
+                cell.visualCol = c;
+                this.board[r][c] = cell;
+              }
+            }
+            if (this.findAnyValidMove() && !this.hasAnyMatch()) { ok = true; break; }
+          }
+          if (!ok && this.hasAnyMatch()) {
+            this.resolveMatchesOnBoard();
           }
           this.popups.push({ text: 'SHUFFLED!', subtext: null, color: '#29B6F6', xNorm: 0.5, yNorm: 0.45, life: 1.0, maxLife: 1.0 });
         }
@@ -2490,7 +2511,7 @@
         }
 
         exportState() {
-          if (this.mode === 'VERSUS' || this.savedRunMode === 'VERSUS') {
+          if (this.savedRunMode === 'VERSUS' || !this.savedRunMode) {
             return JSON.stringify({
               journey: {
                 highestLevel: this.highestJourneyLevel,
@@ -2817,6 +2838,10 @@
           this.p1Rounds = 0;
           this.p2Rounds = 0;
           this.roundNum = 1;
+          this.matchStats = [
+            { totalScore: 0, bestCombo: 0, totalFrost: 0 },
+            { totalScore: 0, bestCombo: 0, totalFrost: 0 }
+          ];
           this.roundWinner = 0;
           this.roundReason = '';
           this.matchWinner = 0;
@@ -2958,6 +2983,14 @@
           vsP2.phase = PHASE.TITLE;
           if (winnerNum === 1) this.p1Rounds++;
           else this.p2Rounds++;
+          if (this.matchStats) {
+            this.matchStats[0].totalScore += vsP1.score;
+            this.matchStats[0].bestCombo = Math.max(this.matchStats[0].bestCombo, vsP1.maxCombo);
+            this.matchStats[0].totalFrost += vsP1.frostSent;
+            this.matchStats[1].totalScore += vsP2.score;
+            this.matchStats[1].bestCombo = Math.max(this.matchStats[1].bestCombo, vsP2.maxCombo);
+            this.matchStats[1].totalFrost += vsP2.frostSent;
+          }
           this.roundWinner = winnerNum;
           this.roundReason = reason;
           this.phase = 'ROUND_OVER';
@@ -3093,9 +3126,13 @@
                 if (this.matchWinner === 1) vsStats.p1Wins++;
                 else vsStats.p2Wins++;
                 vsStats.matches++;
-                vsStats.bestScore = Math.max(vsStats.bestScore, vsP1.score, vsP2.score);
-                vsStats.bestCombo = Math.max(vsStats.bestCombo, vsP1.maxCombo, vsP2.maxCombo);
-                vsStats.totalFrostSent += vsP1.frostSent + vsP2.frostSent;
+                const ms = this.matchStats || [
+                  { totalScore: vsP1.score, bestCombo: vsP1.maxCombo, totalFrost: vsP1.frostSent },
+                  { totalScore: vsP2.score, bestCombo: vsP2.maxCombo, totalFrost: vsP2.frostSent }
+                ];
+                vsStats.bestScore = Math.max(vsStats.bestScore, ms[0].totalScore, ms[1].totalScore);
+                vsStats.bestCombo = Math.max(vsStats.bestCombo, ms[0].bestCombo, ms[1].bestCombo);
+                vsStats.totalFrostSent += ms[0].totalFrost + ms[1].totalFrost;
                 saveVsStats(vsStats);
               } else {
                 this.roundNum++;
@@ -3296,10 +3333,17 @@
             const barW = Math.min(w - pad * 2, 440);
             const barLeft = (w - barW) * 0.5;
             setRect(progressBarCardRect, barLeft, safeTop + 52, barLeft + barW, safeTop + 92);
-            const finishW = Math.min(boardSize * 0.72, 240);
+            const adjTop = safeTop + 98;
+            const adjBottom = safeBottom - 54;
+            const adjAvailH = Math.max(160, adjBottom - adjTop);
+            const adjSize = Math.min(maxBoardW, adjAvailH, w - pad * 2);
+            const adjLeft = (w - adjSize) * 0.5;
+            const adjBTop = adjTop + (adjAvailH - adjSize) * 0.5;
+            setRect(boardRect, adjLeft, adjBTop, adjLeft + adjSize, adjBTop + adjSize);
+            const finishW = Math.min(adjSize * 0.72, 240);
             setRect(finishRunBtnRect, (w - finishW) * 0.5, safeBottom - 44, (w + finishW) * 0.5, safeBottom);
-            const boostW = Math.min(boardSize * 0.44, 152);
-            const boostTop = Math.min(safeBottom - 42, boardRect.b + 10);
+            const boostW = Math.min(adjSize * 0.44, 152);
+            const boostTop = safeBottom - 42;
             setRect(hammerBtnRect, w * 0.5 - boostW - 8, boostTop, w * 0.5 - 8, boostTop + 40);
             setRect(crossBtnRect, w * 0.5 + 8, boostTop, w * 0.5 + boostW + 8, boostTop + 40);
           }
@@ -5148,19 +5192,22 @@
         roundRectPath(statsL, statsT, statsW, statsH, 16);
         ctx.fill();
 
-        const drawSide = (cx, label, col, eng) => {
+        const drawSide = (cx, label, col, eng, idx) => {
+          const ms = (vsMatch.matchStats && vsMatch.matchStats[idx]) || {
+            totalScore: eng.score, bestCombo: eng.maxCombo, totalFrost: eng.frostSent
+          };
           ctx.fillStyle = col;
           ctx.font = `900 12px ${fontUI}`;
           ctx.fillText(label, cx, statsT + 18);
           ctx.fillStyle = dark ? '#F8FAFC' : '#1E293B';
           ctx.font = `800 17px ${fontUI}`;
-          ctx.fillText(eng.score.toLocaleString(), cx, statsT + 42);
+          ctx.fillText(ms.totalScore.toLocaleString(), cx, statsT + 42);
           ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
           ctx.font = `700 10.5px ${fontUI}`;
-          ctx.fillText(`Max x${eng.maxCombo} • ❄ ${eng.frostSent} sent`, cx, statsT + 68);
+          ctx.fillText(`Max x${ms.bestCombo} • ❄ ${ms.totalFrost} sent`, cx, statsT + 68);
         };
-        drawSide(statsL + statsW * 0.25, 'PLAYER 1', '#38BDF8', vsP1);
-        drawSide(statsL + statsW * 0.75, 'PLAYER 2', '#F472B6', vsP2);
+        drawSide(statsL + statsW * 0.25, 'PLAYER 1', '#38BDF8', vsP1, 0);
+        drawSide(statsL + statsW * 0.75, 'PLAYER 2', '#F472B6', vsP2, 1);
 
         const btnW = cardW - 44;
         const bx = card.cx - btnW * 0.5;
@@ -5339,7 +5386,7 @@
 
       musicToggleEl.addEventListener('change', () => {
         settings.music = musicToggleEl.checked;
-        if (settings.music) settings.muted = false;
+        if (settings.music && settings.muted) { settings.muted = false; syncSettingsModalUI(); }
         saveSettings(settings);
         sound.applyGainSettings();
         if (settings.music && (vsMatch.phase === 'PLAYING' || (!vsMatch.active && engine.phase === PHASE.PLAYING))) sound.startMusic();
@@ -5347,7 +5394,7 @@
 
       sfxToggleEl.addEventListener('change', () => {
         settings.sfx = sfxToggleEl.checked;
-        if (settings.sfx) settings.muted = false;
+        if (settings.sfx && settings.muted) { settings.muted = false; syncSettingsModalUI(); }
         saveSettings(settings);
         sound.applyGainSettings();
         if (settings.sfx) sound.playButton();
@@ -5356,7 +5403,7 @@
       volSliderEl.addEventListener('input', () => {
         const pct = parseInt(volSliderEl.value, 10) || 0;
         settings.volume = pct / 100;
-        if (settings.volume > 0 && settings.muted) settings.muted = false;
+        if (settings.volume > 0 && settings.muted) { settings.muted = false; syncSettingsModalUI(); }
         volLabelEl.textContent = `${pct}%`;
         saveSettings(settings);
         sound.applyGainSettings();
@@ -5605,9 +5652,10 @@
         }
 
         if (engine.phase === PHASE.JOURNEY_MAP && mapDragging && e.pointerId === activePointerId) {
+          const maxScroll = Math.max(0, (Math.max(engine.highestJourneyLevel + 10, 12) - 1) * 82);
           const dy = y - mapLastTouchY;
           if (Math.abs(dy) > 6) mapTouchMoved = true;
-          mapScrollOffset = Math.max(0, mapScrollOffset + dy);
+          mapScrollOffset = Math.max(0, Math.min(maxScroll, mapScrollOffset + dy));
           mapLastTouchY = y;
           return;
         }
@@ -5684,7 +5732,8 @@
       canvas.addEventListener('wheel', (e) => {
         if (engine.phase === PHASE.JOURNEY_MAP && !activeModal) {
           e.preventDefault();
-          mapScrollOffset = Math.max(0, mapScrollOffset - e.deltaY * 0.65);
+          const maxScroll = Math.max(0, (Math.max(engine.highestJourneyLevel + 10, 12) - 1) * 82);
+          mapScrollOffset = Math.max(0, Math.min(maxScroll, mapScrollOffset - e.deltaY * 0.65));
         }
       }, { passive: false });
 
@@ -5741,6 +5790,7 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (e.repeat) return;
           if (activeModal) {
             closeAllModals();
           } else if (vsMatch.active) {
@@ -5754,17 +5804,19 @@
 
         if (vsMatch.active) {
           if (e.code === 'KeyP') {
+            if (e.repeat) return;
             e.preventDefault();
             if (vsMatch.phase === 'PLAYING' || vsMatch.phase === 'PAUSED') vsMatch.togglePause();
             return;
           }
           if (vsMatch.phase === 'MATCH_OVER' && (e.code === 'Enter' || e.code === 'Space')) {
+            if (e.repeat) return;
             e.preventDefault();
             sound.playButton();
             vsMatch.startMatch();
             return;
           }
-          if (e.code === 'KeyM') { toggleMute(); return; }
+          if (e.code === 'KeyM') { if (!e.repeat) toggleMute(); return; }
           if (vsMatch.phase !== 'PLAYING') return;
 
           if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -5774,19 +5826,20 @@
           else if (e.code === 'KeyS') handleVsCursorMove(0, 1, 0);
           else if (e.code === 'KeyA') handleVsCursorMove(0, 0, -1);
           else if (e.code === 'KeyD') handleVsCursorMove(0, 0, 1);
-          else if (e.code === 'Space' || e.code === 'KeyF' || e.code === 'ShiftLeft') handleVsCursorGrab(0);
-          else if (e.code === 'KeyQ' || e.code === 'KeyE') vsP1.triggerHintNow();
+          else if (e.code === 'Space' || e.code === 'KeyF' || e.code === 'ShiftLeft') { if (!e.repeat) handleVsCursorGrab(0); }
+          else if (e.code === 'KeyQ' || e.code === 'KeyE') { if (!e.repeat) vsP1.triggerHintNow(); }
           // Player 2: Arrows + Enter/Numpad0/RightShift/Slash + H/. hint
           else if (e.code === 'ArrowUp') handleVsCursorMove(1, -1, 0);
           else if (e.code === 'ArrowDown') handleVsCursorMove(1, 1, 0);
           else if (e.code === 'ArrowLeft') handleVsCursorMove(1, 0, -1);
           else if (e.code === 'ArrowRight') handleVsCursorMove(1, 0, 1);
-          else if (e.code === 'Enter' || e.code === 'Numpad0' || e.code === 'ShiftRight' || e.code === 'Slash') handleVsCursorGrab(1);
-          else if (e.code === 'KeyH' || e.code === 'Period') vsP2.triggerHintNow();
+          else if (e.code === 'Enter' || e.code === 'Numpad0' || e.code === 'ShiftRight' || e.code === 'Slash') { if (!e.repeat) handleVsCursorGrab(1); }
+          else if (e.code === 'KeyH' || e.code === 'Period') { if (!e.repeat) vsP2.triggerHintNow(); }
           return;
         }
 
         const k = e.key.toLowerCase();
+        if (e.repeat) return;
         if (k === 'm') {
           toggleMute();
         } else if (k === 'h' && engine.phase === PHASE.PLAYING) {
@@ -6171,14 +6224,12 @@
 
             if (p1Select || p2Select) {
               swapVsPads();
-              if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
-              if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
             } else if (p1Pause || p2Pause || anyPause) {
               gpMenuActive = true;
               pauseFocusIdx = 0;
               vsMatch.togglePause();
-              if (p1Pad) vsGpStates[0].prevButtons[9] = !!p1Pad.btns[9];
-              if (p2Pad) vsGpStates[1].prevButtons[9] = !!p2Pad.btns[9];
+              if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
+              if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
             } else {
               driveTroveFromPad(p1Pad, vsGpStates[0], 0, vsP1, dtMs);
               driveTroveFromPad(p2Pad, vsGpStates[1], 1, vsP2, dtMs);
@@ -6186,10 +6237,13 @@
           } else if (vsMatch.phase === 'COUNTDOWN') {
             if (justPressed(8)) {
               swapVsPads();
+            } else {
               if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
               if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
             }
           } else if (vsMatch.phase === 'PAUSED') {
+            if (p1Pad) syncVsPadPrev(vsGpStates[0], p1Pad);
+            if (p2Pad) syncVsPadPrev(vsGpStates[1], p2Pad);
             const count = FROM_ARCADE ? 5 : 4;
             if (fireDir === 'U' || fireDir === 'D') {
               gpMenuActive = true;
@@ -6407,7 +6461,7 @@
         if (vsMatch.active) {
           if (!activeModal) vsMatch.update(dtSec);
         } else {
-          engine.update(dtSec);
+          if (!activeModal) engine.update(dtSec);
         }
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

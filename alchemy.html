@@ -387,6 +387,10 @@
       height: 15px;
       flex-shrink: 0;
     }
+    canvas { filter: contrast(1.02) saturate(1.06); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -1163,6 +1167,7 @@
 
         this.level = 1;
         this.score = 0;
+        this.levelStartScore = 0;
         this.movesThisLevel = 0;
         this.undosLeft = 5;
         this.extraTubeUsed = false;
@@ -1198,12 +1203,16 @@
           (this.level > 1 || this.score > 0 || this.movesThisLevel > 0 || this.pendingNextLevel);
       }
 
+      isBoardSolved() {
+        return this.bottles.length > 0 && this.bottles.every(b => b.isEmpty || b.isCompleted());
+      }
+
       resumeSavedRun() {
         if (!this.hasResumableRun(this.mode)) {
           this.startNewQuest(this.mode);
           return;
         }
-        if (this.pendingNextLevel) {
+        if (this.pendingNextLevel || this.isBoardSolved()) {
           this.pendingNextLevel = false;
           this.generateLevel(this.level + 1);
         }
@@ -1260,6 +1269,7 @@
         this.selectedIdx = -1;
         this.isAutoCompleting = false;
         this.hintPair = null;
+        this.score = this.levelStartScore;
         this.movesThisLevel = 0;
         this.undosLeft = this.mode.unlimitedUndos ? 99 : 5;
         this.extraTubeUsed = false;
@@ -1304,6 +1314,9 @@
           }
         }
         this.completedBottleIndices.delete(snap.toIdx);
+        if (snap.awardedComplete) {
+          this.score = Math.max(0, this.score - 50);
+        }
         if (!this.mode.unlimitedUndos) this.undosLeft--;
         this.selectedIdx = -1;
         this.isAutoCompleting = false;
@@ -1347,7 +1360,7 @@
               const toSingle = to.isSingleColor();
               if (toSingle && to.layers.length + amount === BOTTLE_CAPACITY) {
                 rank = 1000 + amount * 20; // Completes flask!
-              } else if (run === from.layers.length) {
+              } else if (run === from.layers.length && run <= to.spaceLeft()) {
                 rank = 650 + to.layers.length * 30; // Empties source onto matching color
               } else if (run <= to.spaceLeft()) {
                 rank = 380 + (toSingle ? 140 : 0) + to.layers.length * 35 + run * 15;
@@ -1440,6 +1453,7 @@
         this.bottles.push(new Bottle());
 
         this.initialLevelLayout = this.bottles.map(b => b.layers.slice());
+        this.levelStartScore = this.score;
       }
 
       tapBottle(idx) {
@@ -1619,15 +1633,18 @@
         stats[this.mode.id].totalMoves++;
         saveStats();
 
-        this.undoStack.push({
+        const undoEntry = {
           fromIdx: pour.fromIdx,
           toIdx: pour.toIdx,
           color: pour.color,
-          count: pour.count
-        });
+          count: pour.count,
+          awardedComplete: false
+        };
+        this.undoStack.push(undoEntry);
 
         if (to.isCompleted() && !this.completedBottleIndices.has(pour.toIdx)) {
           this.completedBottleIndices.add(pour.toIdx);
+          undoEntry.awardedComplete = true;
           this.addScore(50);
           this.sound.playBottleComplete();
           this.spawnConfetti(0.5, 0.42, pour.color.main, 16);
@@ -1639,6 +1656,9 @@
             life: 0.95,
             maxLife: 0.95
           });
+        }
+        if (this.isBoardSolved()) {
+          this.pendingNextLevel = true;
         }
         this.persistRun();
       }
@@ -1727,6 +1747,7 @@
           this.savedRunMode = m;
           this.level = Math.max(1, Number(j.level) || 1);
           this.score = Math.max(0, Number(j.score) || 0);
+          this.levelStartScore = this.score;
           this.movesThisLevel = Math.max(0, Number(j.movesThisLevel) || 0);
           this.undosLeft = Number.isFinite(j.undosLeft) ? j.undosLeft : (m.unlimitedUndos ? 99 : 5);
           this.extraTubeUsed = Boolean(j.extraTubeUsed);
@@ -1760,6 +1781,7 @@
           this.undoStack = [];
           this.particles = [];
           this.popups = [];
+          if (this.isBoardSolved()) this.pendingNextLevel = true;
           this.phase = PHASE.TITLE; // Always greet cleanly on load with Continue button
           this.sound.setMusicTrack(this.level - 1);
           return true;
@@ -2946,7 +2968,8 @@
       }
 
       const hasResume = engine.hasResumableRun(engine.mode);
-      const playLabel = hasResume ? `▶ CONTINUE (LV ${engine.level})` : 'PLAY!';
+      const displayLv = engine.pendingNextLevel ? engine.level + 1 : engine.level;
+      const playLabel = hasResume ? `▶ CONTINUE (LV ${displayLv})` : 'PLAY!';
       drawPillButton(R.titlePlayBtn, playLabel, '#26A69A', '#00695C', '#FFFFFF', 17);
 
       if (hasResume && R.titleNewRunBtn.w > 0) {
@@ -3211,6 +3234,19 @@
       stats = defaultStats();
       saveStats();
       safeRemove(KEY_RUN_STATE);
+      engine.bottles = [];
+      engine.savedRunMode = null;
+      engine.level = 1;
+      engine.score = 0;
+      engine.levelStartScore = 0;
+      engine.movesThisLevel = 0;
+      engine.pendingNextLevel = false;
+      engine.undoStack = [];
+      engine.activePours = [];
+      engine.selectedIdx = -1;
+      engine.isAutoCompleting = false;
+      engine.completedBottleIndices.clear();
+      computeLayout();
       renderStatsModal();
       sound.playDeselect();
     });

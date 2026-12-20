@@ -118,7 +118,7 @@
     /* Slim Top HUD */
     .topbar {
       position: relative;
-      z-index: 10;
+      z-index: 35;
       height: 48px;
       flex-shrink: 0;
       display: flex;
@@ -329,7 +329,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      padding-top: calc(16px + var(--safe-top));
+      padding-top: calc(58px + var(--safe-top));
       padding-bottom: calc(16px + var(--safe-bottom));
       background: rgba(5, 8, 18, 0.72);
       backdrop-filter: blur(8px);
@@ -338,6 +338,7 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
+    #settingsModal, #scoresModal { z-index: 45; }
 
     .overlay.open {
       opacity: 1;
@@ -685,9 +686,85 @@
         grid-template-columns: 1fr;
       }
     }
+    canvas { filter: contrast(1.04) saturate(1.07); }
+
+    /* Scenic title styling (matches other Solaris games) */
+    html { background: linear-gradient(180deg, #1d4ed8 0%, #7c3aed 52%, #0f172a 100%); }
+    [data-theme="solar"] { background: linear-gradient(180deg, #ea580c 0%, #be185d 52%, #1e1b4b 100%); }
+    [data-theme="midnight"] { background: #09090b; }
+    body { background: transparent; }
+    .scenic-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .scenic-svg { width: 100%; height: 100%; display: block; }
+    .scenic-hill-1 { fill: rgba(147, 197, 253, 0.20); }
+    .scenic-hill-2 { fill: rgba(76, 29, 149, 0.50); }
+    .scenic-hill-3 { fill: rgba(15, 23, 42, 0.88); }
+    .scenic-orb { fill: rgba(224, 231, 255, 0.85); }
+    #starfieldBg { transition: opacity 0.3s; }
+    body.on-title #starfieldBg { opacity: 0.42; }
+    [data-theme="midnight"] .scenic-hill-1, [data-theme="midnight"] .scenic-hill-2 { fill: rgba(15, 23, 42, 0.5); }
+    [data-theme="midnight"] .scenic-orb { fill: rgba(226, 232, 240, 0.12); }
+    body.on-title #hudModePill, body.on-title #btnPause, body.on-title #btnScores { display: none !important; }
+    #titleOverlay { background: rgba(10, 20, 40, 0.14); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+    #titleOverlay .panel { background: transparent; border: none; box-shadow: none; max-width: 440px; padding: 6px 4px 10px; }
+    .rainbow-logo { margin: 0 0 4px; display: flex; justify-content: center; gap: 2px; font-size: clamp(2.7rem, 11vw, 3.8rem); font-weight: 900; line-height: 1.05; }
+    .rainbow-logo span { display: inline-block; color: var(--c); animation: logoBob 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * 0.09s);
+      text-shadow: -3px -3px 0 #fff, 0 -3px 0 #fff, 3px -3px 0 #fff, -3px 0 0 #fff, 3px 0 0 #fff, -3px 3px 0 #fff, 0 3px 0 #fff, 3px 3px 0 #fff, 0 6px 0 rgba(15,23,42,0.28), 0 10px 22px rgba(15,23,42,0.34); }
+    @keyframes logoBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) { .rainbow-logo span { animation: none !important; } }
+    #titleOverlay .panel-sub { color: #fff; font-weight: 700; text-shadow: 0 2px 8px rgba(15,23,42,0.4); }
+    #titleOverlay .mode-card { position: relative; overflow: hidden; background: rgba(255,255,255,0.96); color: #1e293b; border: 2.5px solid transparent; border-radius: 18px; padding: 10px 12px 10px 16px; box-shadow: 0 5px 0 rgba(15,23,42,0.16), 0 10px 20px rgba(15,23,42,0.14); }
+    #titleOverlay .mode-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--mc, #29b6f6); }
+    #titleOverlay .mode-card strong { color: var(--mc, #1e293b); }
+    #titleOverlay .mode-card span { color: #64748b; font-weight: 600; }
+    #titleOverlay .mode-card .mode-best { color: #f59e0b; }
+    #titleOverlay .mode-card:hover, #titleOverlay .mode-card.gp-focus { border-color: var(--mc, #29b6f6); background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.65), 0 6px 0 rgba(15,23,42,0.18); }
+    [data-theme="midnight"] #titleOverlay .mode-card { background: #181c24; color: #f1f5f9; }
+    [data-theme="midnight"] #titleOverlay .mode-card span { color: #94a3b8; }
+    #titleOverlay .controls-hint { color: rgba(255,255,255,0.92); border-top: none; text-shadow: 0 1px 6px rgba(15,23,42,0.42); font-weight: 700; }
+    .pill-btn { position: relative; overflow: hidden; appearance: none; width: 100%; min-height: 46px; margin-bottom: 10px; border: none; border-radius: 999px; font-family: var(--font-ui); font-size: 0.96rem; font-weight: 900; letter-spacing: 0.03em; text-transform: uppercase; cursor: pointer; color: #fff; background: var(--btn-bg, #29b6f6); box-shadow: 0 5px 0 var(--btn-shadow, #0277bd), 0 8px 18px rgba(15,23,42,0.22); transition: transform 0.1s, filter 0.12s, box-shadow 0.1s; }
+    .pill-btn[hidden] { display: none !important; }
+    .pill-btn::after { content: ''; position: absolute; left: 10px; right: 10px; top: 4px; height: 36%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0.06)); pointer-events: none; }
+    .pill-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .pill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--btn-shadow, #0277bd); }
+    .pill-btn.gp-focus { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    .pill-green { --btn-bg: #66bb6a; --btn-shadow: #388e3c; }
+    .pill-gold { --btn-bg: #fff3cd; --btn-shadow: #f59e0b; color: #92400e; }
+    .pill-blue { --btn-bg: #29b6f6; --btn-shadow: #0277bd; }
+    .pill-slate { --btn-bg: #f1f5f9; --btn-shadow: #cbd5e1; color: #334155; }
+    [data-theme="midnight"] .pill-slate { --btn-bg: #283040; --btn-shadow: #131720; color: #e2e8f0; }
+    .panel { background: #fff; color: #1e293b; border: 1.5px solid #dceeff; border-radius: 24px; }
+    .panel .panel-sub, .panel .setting-label span { color: #64748b; }
+    .panel .panel-title { background: none; color: #1e293b; -webkit-text-fill-color: #1e293b; letter-spacing: 0.06em; }
+    .panel .summary-box, .panel .setting-row, .panel .score-item { background: #f1f5f9; border-color: transparent; color: #1e293b; }
+    .panel .summary-box strong, .panel .score-item { color: #1e293b; }
+    .panel .summary-box small { color: #64748b; }
+    .panel .modal-header { border-bottom-color: #dceeff; }
+    .panel .close-btn { background: #f1f5f9; color: #1e293b; border-color: transparent; }
+    .panel .seg-group { background: rgba(100,116,139,0.16); border: none; }
+    .panel .seg-btn { color: #64748b; }
+    .panel .seg-btn.active, .panel .score-tab.active { background: #29b6f6; color: #fff; border-color: #29b6f6; }
+    .panel .score-tab { background: #f1f5f9; border-color: transparent; color: #64748b; }
+    .panel .range-input { accent-color: #29b6f6; }
+    [data-theme="midnight"] .panel { background: #181c24; color: #f1f5f9; border-color: rgba(255,255,255,0.12); }
+    [data-theme="midnight"] .panel .panel-title, [data-theme="midnight"] .panel .summary-box strong, [data-theme="midnight"] .panel .score-item { color: #f1f5f9; -webkit-text-fill-color: #f1f5f9; }
+    [data-theme="midnight"] .panel .summary-box, [data-theme="midnight"] .panel .setting-row, [data-theme="midnight"] .panel .score-item, [data-theme="midnight"] .panel .score-tab, [data-theme="midnight"] .panel .close-btn { background: #222834; }
+    [data-theme="midnight"] .panel .panel-sub, [data-theme="midnight"] .panel .setting-label span, [data-theme="midnight"] .panel .summary-box small { color: #94a3b8; }
+    #titleOverlay .panel .panel-sub { color: #fff; }
+    [data-theme="midnight"] #titleOverlay .panel .panel-sub { color: #94a3b8; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
-<body>
+<body class="on-title">
+  <div class="scenic-bg" aria-hidden="true">
+    <svg class="scenic-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <circle class="scenic-orb" cx="1150" cy="170" r="64"/>
+      <path class="scenic-hill-1" d="M0 648 C260 562, 510 622, 760 578 C1000 534, 1220 606, 1440 558 L1440 900 L0 900 Z"/>
+      <path class="scenic-hill-2" d="M0 712 C300 634, 590 734, 880 658 C1130 594, 1290 676, 1440 636 L1440 900 L0 900 Z"/>
+      <path class="scenic-hill-3" d="M0 776 C280 726, 620 798, 960 738 C1180 698, 1320 748, 1440 728 L1440 900 L0 900 Z"/>
+    </svg>
+  </div>
   <canvas id="starfieldBg" aria-hidden="true"></canvas>
   <header class="topbar">
     <div class="topbar-left">
@@ -731,27 +808,28 @@
   <!-- Title Overlay -->
   <div class="overlay open" id="titleOverlay" role="dialog" aria-modal="true" aria-label="Orbit Pinball Menu">
     <div class="panel">
-      <h1 class="panel-title">ORBIT</h1>
-      <p class="panel-sub">Complete missions to climb from <strong>Cadet</strong> to <strong>Starlord</strong>, lock 3 balls in the Gravity Well for Hyperspace Multiball, and chain chrome orbit loops.</p>
-      <button class="primary-btn" id="btnResumeRun" type="button" style="display:none;">Resume Saved Game</button>
+      <h1 class="rainbow-logo" aria-label="Orbit"><span style="--c:#EF5350;--i:0">O</span><span style="--c:#FFA726;--i:1">R</span><span style="--c:#FFCA28;--i:2">B</span><span style="--c:#66BB6A;--i:3">I</span><span style="--c:#29B6F6;--i:4">T</span></h1>
+      <p class="panel-sub">Climb from Cadet to Starlord, lock 3 balls for Hyperspace Multiball, and chain orbit loops. Tap a mode to play!</p>
+      <button class="pill-btn pill-green" id="btnResumeRun" type="button" style="display:none;">&#9654; Continue</button>
       <div class="mode-grid" id="titleModes">
-        <button class="mode-card" data-mode="CLASSIC" type="button">
+        <button class="mode-card" data-mode="CLASSIC" style="--mc:#29b6f6" type="button">
           <strong>Classic <span class="mode-best" id="bestCLASSIC"></span></strong>
           <span>3 Balls &middot; 10s Ball Save &middot; Pure arcade rank climb.</span>
         </button>
-        <button class="mode-card" data-mode="RELAXED" type="button">
+        <button class="mode-card" data-mode="RELAXED" style="--mc:#10b981" type="button">
           <strong>Relaxed <span class="mode-best" id="bestRELAXED"></span></strong>
           <span>5 Balls &middot; 16s Ball Save &middot; Forgiving chill sessions.</span>
         </button>
-        <button class="mode-card" data-mode="BLITZ" type="button">
+        <button class="mode-card" data-mode="BLITZ" style="--mc:#ef4444" type="button">
           <strong>3-Min Blitz <span class="mode-best" id="bestBLITZ"></span></strong>
           <span>Unlimited balls &middot; 3-minute high-score sprint.</span>
         </button>
-        <button class="mode-card" data-mode="DAILY" type="button">
+        <button class="mode-card" data-mode="DAILY" style="--mc:#f59e0b" type="button">
           <strong>Daily Seed <span class="mode-best" id="bestDAILY"></span></strong>
           <span id="dailySubtitle">Today's fixed mission sequence &middot; 3 Balls.</span>
         </button>
       </div>
+      <button class="pill-btn pill-gold" id="btnScoresTitle" type="button">&#9733; High Scores</button>
       <div class="controls-hint">
         <kbd>Z</kbd>/<kbd>&larr;</kbd> &amp; <kbd>/</kbd>/<kbd>&rarr;</kbd> Flippers &middot;
         <kbd>Space</kbd>/<kbd>&darr;</kbd> Plunger &middot;
@@ -766,10 +844,10 @@
     <div class="panel">
       <h2 class="panel-title" style="font-size:1.55rem;">PAUSED</h2>
       <p class="panel-sub" id="pauseInfo">Ball 1 of 3 &middot; Cadet</p>
-      <button class="primary-btn" id="btnPauseResume" type="button">Resume</button>
-      <button class="secondary-btn" id="btnPauseRestart" type="button">Restart Mode</button>
-      <button class="secondary-btn" id="btnPauseMenu" type="button">Main Menu</button>
-      <button class="secondary-btn" id="btnPauseArcade" type="button" hidden>&larr; Back to Arcade</button>
+      <button class="pill-btn pill-green" id="btnPauseResume" type="button">Resume</button>
+      <button class="pill-btn pill-blue" id="btnPauseRestart" type="button">Restart</button>
+      <button class="pill-btn pill-slate" id="btnPauseMenu" type="button">Change Mode</button>
+      <button class="pill-btn pill-slate" id="btnPauseArcade" type="button" hidden>&larr; Back to Arcade</button>
     </div>
   </div>
 
@@ -792,8 +870,10 @@
           <strong id="goMissions">0</strong>
         </div>
       </div>
-      <button class="primary-btn" id="btnGoAgain" type="button">Play Again</button>
-      <button class="secondary-btn" id="btnGoMenu" type="button">Main Menu</button>
+      <button class="pill-btn pill-green" id="btnGoAgain" type="button">Play Again</button>
+      <button class="pill-btn pill-gold" id="btnScoresOver" type="button">&#9733; High Scores</button>
+      <button class="pill-btn pill-slate" id="btnGoMenu" type="button">Change Mode</button>
+      <button class="pill-btn pill-slate" id="btnGoArcade" type="button" hidden>&larr; Back to Arcade</button>
     </div>
   </div>
 
@@ -801,7 +881,7 @@
   <div class="overlay" id="scoresModal" role="dialog" aria-modal="true" aria-label="High Scores">
     <div class="panel">
       <div class="modal-header">
-        <h3>Local High Scores</h3>
+        <h3>High Scores</h3>
         <button class="close-btn" id="closeScores" type="button" aria-label="Close">&times;</button>
       </div>
       <div class="score-tabs" id="scoreTabs">
@@ -1166,9 +1246,9 @@
         if (ctx.state === 'suspended') {
           ctx.resume().then(() => {
             applyVolumes();
-            startMusicLoop();
+            if (!musicTimer) startMusicLoop();
           }).catch(() => {});
-        } else if (ctx.state === 'running') {
+        } else if (ctx.state === 'running' && !musicTimer) {
           startMusicLoop();
         }
         return ctx.state === 'running';
@@ -1590,55 +1670,30 @@
       return out;
     }
 
-    // Track 1: Clear-Acrylic 3D Skyway Hyperloop (Upper-Right Entry -> High Back Arch -> Far-Left Corridor -> Left Inlane)
-    // Routed cleanly BEHIND O-R-B-I-T lanes & OUTSIDE Drop Targets so 100% of upper board stays unobstructed!
+    // Track 1: Clean Right-Side Chrome Ramp (sweeps smoothly along outer-right edge -> right inlane)
     const SKYWAY_PTS = buildSplineTrack([
-      { x: 332, y: 358, z: 3 },
-      { x: 374, y: 266, z: 20 },
-      { x: 356, y: 132, z: 32 },
-      { x: 238, y: 96,  z: 36 },
-      { x: 116, y: 124, z: 34 },
-      { x: 38,  y: 222, z: 30 },
-      { x: 32,  y: 386, z: 25 },
-      { x: 34,  y: 548, z: 18 },
+      { x: 334, y: 358, z: 3 },
+      { x: 364, y: 274, z: 14 },
+      { x: 392, y: 226, z: 20 },
+      { x: 406, y: 294, z: 21 },
+      { x: 408, y: 408, z: 18 },
+      { x: 404, y: 528, z: 13 },
+      { x: 370, y: 638, z: 3 }
+    ], 10);
+    const SKYWAY_ENTRY = { x: 334, y: 358, r: 22 };
+
+    // Track 2: Clean Left-Side Chrome Ramp + Power-Up Gate (hugs outer-left edge -> left inlane, zero cross-playfield clutter)
+    const LOOP_PTS = buildSplineTrack([
+      { x: 96,  y: 472, z: 3 },
+      { x: 74,  y: 382, z: 14 },
+      { x: 52,  y: 288, z: 20 },
+      { x: 38,  y: 342, z: 21 },
+      { x: 36,  y: 454, z: 17 },
+      { x: 42,  y: 556, z: 12 },
       { x: 70,  y: 638, z: 3 }
     ], 10);
-    const SKYWAY_ENTRY = { x: 332, y: 358, r: 22 };
-
-    // Track 2: Clear-Acrylic 3D Nova 360° Loop + Power-Up (Mid-Left Entry -> Open-Air 360° Loop -> Mid-Bridge -> Far-Right Corridor -> Right Inlane)
-    // Positioned cleanly BELOW bumpers & Wormhole and ABOVE Rank Emblem so ALL upper lights remain 100% visible!
-    const LOOP_PTS = (() => {
-      const cx = 136, cy = 416, rx = 34, ry = 34;
-      const ctrl = [
-        { x: 96,  y: 472, z: 3 },
-        { x: 98,  y: 438, z: 14 }
-      ];
-      // 15 evenly-spaced true circular points covering 435° (smooth 360° loop + tangent exit right)
-      const loopSteps = 15;
-      const startA = Math.PI;          // 180° (left side, heading UP)
-      const endA = Math.PI * 3.42;     // 615° (exits smoothly tangent heading right)
-      for (let i = 0; i <= loopSteps; i++) {
-        const u = i / loopSteps;
-        const a = startA + (endA - startA) * u;
-        const z = 22 + 22 * Math.sin(u * Math.PI * 0.85) + 5 * u;
-        ctrl.push({
-          x: cx + Math.cos(a) * rx,
-          y: cy + Math.sin(a) * ry,
-          z
-        });
-      }
-      // Clean horizontal bridge between bottom bumper (y=334) and Rank Emblem (y=548), then far-right corridor outside Mission Targets!
-      ctrl.push(
-        { x: 244, y: 406, z: 36 },
-        { x: 354, y: 416, z: 30 },
-        { x: 406, y: 476, z: 24 },
-        { x: 406, y: 562, z: 17 },
-        { x: 370, y: 638, z: 3 }
-      );
-      return buildSplineTrack(ctrl, 6);
-    })();
     const LOOP_ENTRY = { x: 96, y: 472, r: 24 };
-    const LOOP_POWERUP_IDX = 30; // Exact top apex of the circular 360° loop
+    const LOOP_POWERUP_IDX = Math.floor(LOOP_PTS.length * 0.36); // Clean top apex of the left outer ramp
 
     const POWERUP_DEFS = [
       { id: 'OVERDRIVE', name: 'OVERDRIVE 2X', desc: 'DOUBLE SCORING FOR 15s!', color: '#fbbf24' },
@@ -1888,7 +1943,20 @@
       showDmd('LAUNCHED!', 'AIM FOR PULSING SKILL LANE', 2.0);
     }
 
+    let dropTargetResetTimer = 0;
+    function clearActiveControls() {
+      FLIPPERS.left.pressed = false;
+      FLIPPERS.right.pressed = false;
+      plungerHeld = false;
+      plungerPull = 0;
+      plungerTouchId = null;
+      if (typeof activePointers !== 'undefined') activePointers.clear();
+      document.querySelectorAll('#dockLeft, #dockRight, #dockLaunch').forEach((el) => el.classList.remove('pressed'));
+    }
+
     function startNewGame(mode) {
+      clearActiveControls();
+      dropTargetResetTimer = 0;
       gameMode = mode || 'CLASSIC';
       score = 0;
       ballNum = 1;
@@ -2012,7 +2080,8 @@
             b.tier = b.hits >= 14 ? 2 : (b.hits >= 6 ? 1 : 0);
           });
         }
-        showDmd('RUN RESUMED', `BALL ${ballNum} &middot; ${RANKS[rankIndex].name}`, 2.5);
+        showDmd('RUN RESUMED', `BALL ${ballNum} · ${RANKS[rankIndex].name}`, 2.5);
+        saveRunState();
         return true;
       } catch (_) {
         return false;
@@ -2298,9 +2367,7 @@
                   ballSaveTimer = Math.max(ballSaveTimer, 7.5);
                   addScore(5000, 120, 490, '#34d399');
                   showDmd('SHIELD BANK CLEARED!', 'LEFT KICKBACK ARMED + BALL SAVE', 2.6);
-                  setTimeout(() => {
-                    DROP_TARGETS.forEach((t) => { t.down = false; t.flash = 0.8; });
-                  }, 1400);
+                  dropTargetResetTimer = 1.4;
                 }
               }
             }
@@ -2404,6 +2471,13 @@
       if (tiltCooldown > 0) {
         tiltCooldown -= dt;
         if (tiltCooldown <= 0 && !tilted) tiltWarnings = 0;
+      }
+      if (dropTargetResetTimer > 0) {
+        dropTargetResetTimer -= dt;
+        if (dropTargetResetTimer <= 0) {
+          dropTargetResetTimer = 0;
+          DROP_TARGETS.forEach((t) => { t.down = false; t.flash = 0.8; });
+        }
       }
 
       // Blitz countdown
@@ -2601,62 +2675,13 @@
           }
           if (b._orbCd > 0) b._orbCd = Math.max(0, b._orbCd - dt);
 
-          // 3b. Track 1: Elevated Skyway Ramp Entry (upward shot through upper-right gate!)
-          if (b.rampCd <= 0 && b.vy < -260 && Math.hypot(b.x - SKYWAY_ENTRY.x, b.y - SKYWAY_ENTRY.y) < SKYWAY_ENTRY.r) {
-            b.onRamp = true;
-            b.rampType = 'skyway';
-            b.rampT = 0;
-            b.rampZ = SKYWAY_PTS[0].z;
-            b.rampPuGiven = false;
-            b.vx = 0;
-            b.vy = 0;
-            rampCombo++;
-            rampComboTimer = 8.0;
-            rampFlash = 1;
-            const basePts = multiballActive ? 20000 : 5000 * rampCombo;
-            const pts = addScore(basePts, SKYWAY_ENTRY.x - 18, SKYWAY_ENTRY.y - 10, THEMES[settings.theme].accent);
-            AudioEngine.orbitLoop(rampCombo + 2);
-            addParticles(SKYWAY_ENTRY.x, SKYWAY_ENTRY.y, THEMES[settings.theme].accent, 18, 220);
-            if (multiballActive) {
-              showDmd('SKYWAY JACKPOT!', '+' + pts.toLocaleString() + ' PTS', 2.4);
-            } else if (rampCombo > 1) {
-              showDmd(`SKYWAY COMBO x${rampCombo}!`, '+' + pts.toLocaleString() + ' PTS', 2.2);
-            } else {
-              showDmd('SKYWAY HYPERLOOP!', '+' + pts.toLocaleString() + ' PTS', 2.0);
-            }
-            advanceMission('orbit', 1);
-            continue;
-          }
-
-          // 3c. Track 2: Elevated 360° Nova Corkscrew Loop + Power-Up Entry (upper-left gate!)
-          if (b.rampCd <= 0 && b.vy < -260 && Math.hypot(b.x - LOOP_ENTRY.x, b.y - LOOP_ENTRY.y) < LOOP_ENTRY.r) {
-            b.onRamp = true;
-            b.rampType = 'loop';
-            b.rampT = 0;
-            b.rampZ = LOOP_PTS[0].z;
-            b.rampPuGiven = false;
-            b.vx = 0;
-            b.vy = 0;
-            loopCombo++;
-            loopComboTimer = 8.5;
-            loopFlash = 1;
-            const basePts = multiballActive ? 24000 : 6500 * loopCombo;
-            const pts = addScore(basePts, LOOP_ENTRY.x + 22, LOOP_ENTRY.y - 10, THEMES[settings.theme].gold);
-            AudioEngine.orbitLoop(loopCombo + 4);
-            addParticles(LOOP_ENTRY.x, LOOP_ENTRY.y, THEMES[settings.theme].gold, 20, 240);
-            if (multiballActive) {
-              showDmd('NOVA LOOP JACKPOT!', '+' + pts.toLocaleString() + ' PTS', 2.4);
-            } else if (loopCombo > 1) {
-              showDmd(`NOVA LOOP x${loopCombo}!`, '+' + pts.toLocaleString() + ' PTS', 2.2);
-            } else {
-              showDmd('NOVA 360° LOOP!', '+' + pts.toLocaleString() + ' PTS', 2.0);
-            }
-            advanceMission('orbit', 1);
+          // Upper elevated tracks removed for a clean classic single-level playfield.
+          if (false) {
             continue;
           }
 
           // 4. Wormhole Saucer
-          if (WORMHOLE.cooldown <= 0 && Math.hypot(b.x - WORMHOLE.x, b.y - WORMHOLE.y) < WORMHOLE.r) {
+          if (WORMHOLE.cooldown <= 0 && !balls.some((ob) => ob.capturedBy === 'wormhole') && Math.hypot(b.x - WORMHOLE.x, b.y - WORMHOLE.y) < WORMHOLE.r) {
             b.capturedBy = 'wormhole';
             b.captureTimer = 0.65;
             b.x = WORMHOLE.x;
@@ -2671,7 +2696,7 @@
           }
 
           // 5. Gravity Well Lock / Multiball / Jackpot
-          if (GRAVITY_WELL.cooldown <= 0 && Math.hypot(b.x - GRAVITY_WELL.x, b.y - GRAVITY_WELL.y) < GRAVITY_WELL.r) {
+          if (GRAVITY_WELL.cooldown <= 0 && !balls.some((ob) => ob.capturedBy === 'gravity') && Math.hypot(b.x - GRAVITY_WELL.x, b.y - GRAVITY_WELL.y) < GRAVITY_WELL.r) {
             GRAVITY_WELL.pulse = 1;
             if (multiballActive) {
               b.capturedBy = 'gravity';
@@ -2695,7 +2720,7 @@
                 ballSaveTimer = Math.max(ballSaveTimer, 13);
                 strobeTimer = 2.0;
                 AudioEngine.fanfare(true);
-                showDmd('HYPERSPACE MULTIBALL!', '3 BALLS ACTIVE &middot; 2X SCORING!', 3.6);
+                showDmd('HYPERSPACE MULTIBALL!', '3 BALLS ACTIVE · 2X SCORING!', 3.6);
                 b.capturedBy = 'gravity';
                 b.captureTimer = 0.5;
                 b.x = GRAVITY_WELL.x;
@@ -2703,7 +2728,14 @@
                 b.vx = 0;
                 b.vy = 0;
                 // Release 2 additional balls from Wormhole & Gravity Well
-                const b2 = createBall(WORMHOLE.x, WORMHOLE.y, 260, 220, true);
+                WORMHOLE.cooldown = 0.65;
+                const ejectLen = Math.hypot(260, 220);
+                const ejectDist = WORMHOLE.r + 12 + 6;
+                const b2 = createBall(
+                  WORMHOLE.x + (260 / ejectLen) * ejectDist,
+                  WORMHOLE.y + (220 / ejectLen) * ejectDist,
+                  260, 220, true
+                );
                 const b3 = createBall(220, 140, -160, 180, true);
                 balls.push(b2, b3);
                 addParticles(GRAVITY_WELL.x, GRAVITY_WELL.y, '#38bdf8', 30, 280);
@@ -2773,6 +2805,10 @@
 
       // Ball Save check (or Blitz mode unlimited balls)
       if ((ballSaveTimer > 0 && !tilted) || gameMode === 'BLITZ') {
+        if (gameMode === 'BLITZ') {
+          tilted = false;
+          tiltWarnings = 0;
+        }
         AudioEngine.fanfare(false);
         const nb = createBall(440, 804, 0, -1240, false);
         balls.push(nb);
@@ -2804,6 +2840,7 @@
     }
 
     function endGame() {
+      clearActiveControls();
       gamePhase = 'GAMEOVER';
       clearSavedRun();
       const rankName = RANKS[rankIndex].name;
@@ -3026,17 +3063,11 @@
       resizeBgCanvas();
       const wrap = canvas.parentElement;
       if (!wrap) return;
-      const availW = wrap.clientWidth - 8;
-      const availH = wrap.clientHeight - 8;
-      const aspect = W / H;
-      let cssW = availW;
-      let cssH = cssW / aspect;
-      if (cssH > availH) {
-        cssH = availH;
-        cssW = cssH * aspect;
-      }
-      cssW = Math.max(240, Math.floor(cssW));
-      cssH = Math.max(440, Math.floor(cssH));
+      const availW = Math.max(120, wrap.clientWidth - 8);
+      const availH = Math.max(180, wrap.clientHeight - 8);
+      const fitScale = Math.max(0.25, Math.min(availW / W, availH / H));
+      const cssW = Math.floor(W * fitScale);
+      const cssH = Math.floor(H * fitScale);
       canvasDpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.style.width = cssW + 'px';
       canvas.style.height = cssH + 'px';
@@ -3605,8 +3636,6 @@
 
       // Painted sci-fi deck labels for instant visual orientation
       const labels = [
-        { x: 304, y: 344, text: 'SKYWAY', color: t.accent },
-        { x: 100, y: 500, text: 'NOVA LOOP', color: t.gold },
         { x: 88,  y: 546, text: 'SHIELDS', color: t.emerald },
         { x: 350, y: 546, text: 'MISSIONS', color: t.gold }
       ];
@@ -4148,51 +4177,75 @@
 
     function drawSolid3DTrack(pts, rampKey, deckTint, wallColor, railColor, chevColor, flash, powerUpIdxAt, t, nowSec) {
       const is3d = settings.camera !== 'flat';
-      const railOffset = 10;
-      const wallH = is3d ? 8.5 : 0;
+      const railOffset = 9.2;
+      const innerOffset = 3.8;
+      const wallH = is3d ? 7.2 : 0;
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Soft elevated cast shadow onto playfield floor (z = 0)
+      // Helper to stroke a rail curve with realistic 3-pass chrome/wireform shading
+      const strokeWire = (offset, zOff, coreColor, width, outerAlpha = 0.65) => {
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const pt = pts[i];
+          const p = proj(pt.x + pt.nx * offset, pt.y + pt.ny * offset, pt.z + zOff);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        // Dark metallic casing / shadow rim
+        ctx.strokeStyle = `rgba(4, 8, 18, ${outerAlpha})`;
+        ctx.lineWidth = width + 2.0;
+        ctx.stroke();
+        // Satin brushed-steel / tinted core
+        ctx.strokeStyle = coreColor;
+        ctx.lineWidth = width;
+        ctx.stroke();
+        // Specular chrome gleam
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.lineWidth = Math.max(0.75, width * 0.34);
+        ctx.stroke();
+      };
+
+      // 1. Soft diffuse elevated cast shadow onto playfield floor (z = 0)
       ctx.beginPath();
       for (let i = 0; i < pts.length; i++) {
         const p = proj(pts[i].x + 5, pts[i].y + 8, 0);
         if (i === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.34)';
-      ctx.lineWidth = 21;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.24)';
+      ctx.lineWidth = 17;
       ctx.stroke();
 
-      // 2. Chrome Support Stanchions with bolted floor mounting flanges
+      // 2. Clean bolted chrome support stanchions (fewer & sleeker)
       if (is3d) {
-        const step = Math.max(9, Math.floor(pts.length / 7));
-        for (let idx = 6; idx < pts.length - 4; idx += step) {
+        const step = Math.max(12, Math.floor(pts.length / 5));
+        for (let idx = 8; idx < pts.length - 6; idx += step) {
           const pt = pts[idx];
-          [-1, 1].forEach((side) => {
-            const bx = pt.x + pt.nx * railOffset * side;
-            const by = pt.y + pt.ny * railOffset * side;
-            const b = proj(bx, by, 0);
-            const top = proj(bx, by, pt.z);
-            // Bolted flange on floor
-            ctx.beginPath();
-            ctx.ellipse(b.x, b.y, 3.2 * b.s, 2.5 * b.sy, 0, 0, Math.PI * 2);
-            ctx.fillStyle = '#475569';
-            ctx.fill();
-            // Chrome post
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 2.1;
-            ctx.beginPath();
-            ctx.moveTo(b.x, b.y);
-            ctx.lineTo(top.x, top.y);
-            ctx.stroke();
-          });
+          if (pt.z < 10) continue;
+          const b = proj(pt.x, pt.y, 0);
+          const top = proj(pt.x, pt.y, pt.z);
+          // Grounded dark mounting pad
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, 4.2 * b.s, 3.0 * b.sy, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fill();
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          // Single central brushed-steel post
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(b.x - 0.5, b.y); ctx.lineTo(top.x - 0.5, top.y); ctx.stroke();
         }
       }
 
-      // 3. Crystal-Clear Tinted Acrylic Deck Bed (translucent so lower lights & targets remain visible!)
+      // 3. Subtle translucent polycarbonate ribbon (keeps bumpers/targets crisp underneath!)
       ctx.beginPath();
       for (let i = 0; i < pts.length; i++) {
         const p = proj(pts[i].x + pts[i].nx * railOffset, pts[i].y + pts[i].ny * railOffset, pts[i].z);
@@ -4207,125 +4260,80 @@
       ctx.fillStyle = flash > 0 ? wallColor : deckTint;
       ctx.fill();
 
-      // 4. Subtle acrylic cross-ribs + twin inner chrome ball-guide wires
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      for (let i = 3; i < pts.length - 2; i += 5) {
+      // 4. Spaced circular chrome U-bracket wireform rungs
+      const rungStep = Math.max(7, Math.floor(pts.length / 13));
+      for (let i = 5; i < pts.length - 4; i += rungStep) {
         const pt = pts[i];
-        const pL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, pt.z + 0.4);
-        const pR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, pt.z + 0.4);
-        ctx.moveTo(pL.x, pL.y);
+        const pL = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, pt.z);
+        const pR = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, pt.z);
+        const pLT = proj(pt.x - pt.nx * railOffset, pt.y - pt.ny * railOffset, pt.z + wallH);
+        const pRT = proj(pt.x + pt.nx * railOffset, pt.y + pt.ny * railOffset, pt.z + wallH);
+        ctx.beginPath();
+        ctx.moveTo(pLT.x, pLT.y);
+        ctx.lineTo(pL.x, pL.y);
         ctx.lineTo(pR.x, pR.y);
-      }
-      ctx.stroke();
-
-      // Animated neon chasing speed-strip along deck centerline
-      ctx.beginPath();
-      for (let i = 0; i < pts.length; i++) {
-        const p = proj(pts[i].x, pts[i].y, pts[i].z + 0.8);
-        if (i === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      }
-      ctx.strokeStyle = railColor;
-      ctx.globalAlpha = flash > 0 ? 0.92 : 0.48;
-      ctx.lineWidth = 2.6;
-      ctx.setLineDash([6, 9]);
-      ctx.lineDashOffset = -nowSec * 44;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
-
-      // 5. Sleek Extruded Acrylic/Metallic Side-Walls (pt.z -> pt.z + wallH)
-      if (wallH > 0) {
-        [-1, 1].forEach((side) => {
-          ctx.beginPath();
-          for (let i = 0; i < pts.length; i++) {
-            const pt = pts[i];
-            const p = proj(pt.x + pt.nx * railOffset * side, pt.y + pt.ny * railOffset * side, pt.z);
-            if (i === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          }
-          for (let i = pts.length - 1; i >= 0; i--) {
-            const pt = pts[i];
-            const p = proj(pt.x + pt.nx * railOffset * side, pt.y + pt.ny * railOffset * side, pt.z + wallH);
-            ctx.lineTo(p.x, p.y);
-          }
-          ctx.closePath();
-          ctx.fillStyle = wallColor;
-          ctx.globalAlpha = side === 1 ? 0.62 : 0.46;
-          ctx.fill();
-        });
-        ctx.globalAlpha = 1;
+        ctx.lineTo(pRT.x, pRT.y);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = 3.0;
+        ctx.stroke();
+        ctx.strokeStyle = flash > 0 ? railColor : 'rgba(203, 213, 225, 0.72)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
       }
 
-      // 6. Pulsing Entry Chevrons at Ramp Mouth
+      // 5. Twin parallel lower steel ball-guide wires (authentic pinball wireform habitrail!)
+      strokeWire(-innerOffset, 0.4, flash > 0 ? railColor : '#cbd5e1', 1.8, 0.48);
+      strokeWire(innerOffset, 0.4, flash > 0 ? railColor : '#cbd5e1', 1.8, 0.48);
+
+      // 6. Subtle pulsing Entry Chevrons at Ramp Mouth
       const e0 = pts[0], e2 = pts[3];
       const eAng = Math.atan2(e2.y - e0.y, e2.x - e0.x);
-      const pulse = 0.45 + 0.55 * Math.abs(Math.sin(nowSec * 5.5));
+      const pulse = 0.45 + 0.55 * Math.abs(Math.sin(nowSec * 5.2));
       for (let c = 0; c < 2; c++) {
         const cp = pts[c * 3];
         const ca = Math.cos(eAng), sa = Math.sin(eAng);
-        const chev = [{ x: 6.5, y: 0 }, { x: -4.5, y: -6.5 }, { x: -1, y: 0 }, { x: -4.5, y: 6.5 }].map((q) => ({
+        const chev = [{ x: 6, y: 0 }, { x: -4, y: -5.5 }, { x: -0.8, y: 0 }, { x: -4, y: 5.5 }].map((q) => ({
           x: cp.x + q.x * ca - q.y * sa,
           y: cp.y + q.x * sa + q.y * ca
         }));
-        drawProjPoly(chev, cp.z + 1.5);
+        drawProjPoly(chev, cp.z + 1.4);
         ctx.fillStyle = chevColor;
         ctx.globalAlpha = c === 0 ? pulse : (1 - pulse * 0.45);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // 7. Balls currently riding this elevated acrylic chute
+      // 7. Balls currently riding this wireform track
       balls.forEach((b) => { if (b.onRamp && b.rampType === rampKey) drawBall(b, t); });
 
-      // 8. Crisp Neon-Trimmed Chrome Top Edge-Piping on both side-walls
-      [-1, 1].forEach((side) => {
-        ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          const pt = pts[i];
-          const p = proj(pt.x + pt.nx * railOffset * side, pt.y + pt.ny * railOffset * side, pt.z + wallH);
-          if (i === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.strokeStyle = 'rgba(6, 10, 22, 0.72)';
-        ctx.lineWidth = 4.0;
-        ctx.stroke();
-        ctx.strokeStyle = railColor;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-        ctx.strokeStyle = '#ffffff';
-        ctx.globalAlpha = 0.82;
-        ctx.lineWidth = 0.9;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      });
+      // 8. Sleek outer top chrome/neon guard rails
+      strokeWire(-railOffset, wallH, railColor, 2.5, 0.72);
+      strokeWire(railOffset, wallH, railColor, 2.5, 0.72);
 
-      // 9. Optional Glowing Power-Up Gate Ring at the 360° Loop Apex!
+      // 9. Compact frosted-glass Power-Up Beacon at the 360° Loop Apex
       if (powerUpIdxAt !== null && pts[powerUpIdxAt]) {
         const pu = pts[powerUpIdxAt];
         const nextDef = POWERUP_DEFS[powerUpIdx % POWERUP_DEFS.length];
         const puColor = activePowerUp ? activePowerUp.color : nextDef.color;
-        const pCenter = proj(pu.x, pu.y, pu.z + 13);
-        const glowPulse = 0.65 + 0.35 * Math.sin(nowSec * 7);
+        const pCenter = proj(pu.x, pu.y, pu.z + 12);
+        const glowPulse = 0.65 + 0.35 * Math.sin(nowSec * 6.5);
 
         ctx.beginPath();
-        ctx.arc(pCenter.x, pCenter.y, 17 * pCenter.s, 0, Math.PI * 2);
+        ctx.arc(pCenter.x, pCenter.y, 14 * pCenter.s, 0, Math.PI * 2);
         ctx.fillStyle = puColor;
-        ctx.globalAlpha = 0.24 * glowPulse;
+        ctx.globalAlpha = 0.18 * glowPulse;
         ctx.fill();
         ctx.globalAlpha = 1;
 
         ctx.beginPath();
-        ctx.arc(pCenter.x, pCenter.y, 11.5 * pCenter.s, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(7, 11, 24, 0.88)';
+        ctx.arc(pCenter.x, pCenter.y, 9.5 * pCenter.s, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(7, 11, 24, 0.92)';
         ctx.fill();
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.0;
         ctx.strokeStyle = puColor;
         ctx.stroke();
 
-        ctx.font = `900 ${Math.round(9.5 * pCenter.s)}px ui-monospace, Consolas, monospace`;
+        ctx.font = `900 ${Math.round(8.5 * pCenter.s)}px ui-monospace, Consolas, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = puColor;
@@ -4337,33 +4345,7 @@
     }
 
     function drawSkywayRamp(t, nowSec) {
-      // Track 1: Crystal-Clear Cyan Acrylic Skyway (High Back Arch -> Far-Left -> Left Inlane)
-      drawSolid3DTrack(
-        SKYWAY_PTS,
-        'skyway',
-        'rgba(14, 48, 86, 0.32)',
-        'rgba(38, 122, 184, 0.85)',
-        t.accent,
-        t.accent,
-        rampFlash,
-        null,
-        t,
-        nowSec
-      );
-
-      // Track 2: Crystal-Clear Gold/Magenta Acrylic 360° Nova Loop + Power-Up (Mid-Left Loop -> Mid-Bridge -> Far-Right -> Right Inlane)
-      drawSolid3DTrack(
-        LOOP_PTS,
-        'loop',
-        'rgba(68, 22, 58, 0.32)',
-        'rgba(186, 82, 128, 0.85)',
-        t.gold,
-        t.accent2,
-        loopFlash,
-        LOOP_POWERUP_IDX,
-        t,
-        nowSec
-      );
+      // Upper elevated tracks removed for a clean classic single-level playfield.
     }
 
     function drawBall(b, t) {
@@ -4482,7 +4464,7 @@
       } else if (k === ' ' || k === 'ArrowDown' || k === 's' || k === 'S' || k === 'Enter') {
         if (plungerHeld) {
           plungerHeld = false;
-          launchShooterBall(Math.max(0.45, plungerPull));
+          if (gamePhase === 'PLAYING') launchShooterBall(Math.max(0.45, plungerPull));
           plungerPull = 0;
         }
       }
@@ -4565,6 +4547,7 @@
     dockLaunch.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       AudioEngine.unlock();
+      try { dockLaunch.setPointerCapture(e.pointerId); } catch (_) {}
       dockLaunch.classList.add('pressed');
       plungerHeld = true;
     });
@@ -4573,12 +4556,13 @@
       dockLaunch.classList.remove('pressed');
       if (plungerHeld) {
         plungerHeld = false;
-        launchShooterBall(Math.max(0.55, plungerPull));
+        if (gamePhase === 'PLAYING') launchShooterBall(Math.max(0.55, plungerPull));
         plungerPull = 0;
       }
     };
     dockLaunch.addEventListener('pointerup', dockLaunchUp);
     dockLaunch.addEventListener('pointercancel', dockLaunchUp);
+    dockLaunch.addEventListener('pointerleave', dockLaunchUp);
 
     document.getElementById('dockNudge').addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -4591,6 +4575,7 @@
       leftFlip: false,
       rightFlip: false,
       launch: false,
+      launchLock: false,
       nudgeL: false,
       nudgeR: false,
       nudgeU: false,
@@ -4634,7 +4619,7 @@
           }
           if (p.mapping !== 'standard' && p.axes.length >= 10) {
             const h = p.axes[9];
-            if (h >= -1.05 && h <= 1.05) {
+            if (h >= -1.05 && h <= 1.05 && Math.abs(h) > 0.05) {
               if (h < -0.85 || h > 0.85) btns[12] = 1;
               if (h > -0.85 && h < -0.05) btns[15] = 1;
               if (h > -0.25 && h < 0.55) btns[13] = 1;
@@ -4748,6 +4733,7 @@
           const btns = getActiveMenuButtons();
           if (btns.length) {
             const target = btns[gpState.focusIdx >= 0 && gpState.focusIdx < btns.length ? gpState.focusIdx : 0];
+            if (a) gpState.launchLock = true;
             target.click();
           }
         } else if ((bBtn && !gpState.b) || (start && !gpState.start)) {
@@ -4765,7 +4751,8 @@
         gpState.rightFlip = rf;
 
         // Plunger: A, D-Pad Down, or Right Stick Down
-        const launching = a || !!b[13] || rAxY > 0.28;
+        if (!a) gpState.launchLock = false;
+        const launching = (a && !gpState.launchLock) || !!b[13] || rAxY > 0.28;
         if (launching) {
           plungerHeld = true;
           if (rAxY > 0.28) plungerPull = Math.min(1, rAxY);
@@ -4838,11 +4825,13 @@
       document.querySelectorAll('.overlay').forEach((el) => el.classList.remove('open'));
       const el = document.getElementById(id);
       if (el) el.classList.add('open');
+      document.body.classList.toggle('on-title', gamePhase === 'TITLE');
       clearGpFocus();
     }
 
     function closeAllOverlays() {
       document.querySelectorAll('.overlay').forEach((el) => el.classList.remove('open'));
+      document.body.classList.toggle('on-title', gamePhase === 'TITLE');
       clearGpFocus();
     }
 
@@ -4864,6 +4853,7 @@
 
     function pauseGame() {
       if (gamePhase !== 'PLAYING') return;
+      clearActiveControls();
       gamePhase = 'PAUSED';
       saveRunState();
       document.getElementById('pauseInfo').textContent =
@@ -5030,6 +5020,10 @@
       openOverlay('scoresModal');
     });
     document.getElementById('closeScores').addEventListener('click', closeModals);
+    ['btnScoresTitle', 'btnScoresOver'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => document.getElementById('btnScores').click());
+    });
     document.querySelectorAll('#scoreTabs .score-tab').forEach((t) => {
       t.addEventListener('click', () => {
         document.querySelectorAll('#scoreTabs .score-tab').forEach((x) => x.classList.remove('active'));
@@ -5111,6 +5105,8 @@
           });
         }
       }
+      const goArcBtn = document.getElementById('btnGoArcade');
+      if (goArcBtn) { goArcBtn.hidden = false; goArcBtn.addEventListener('click', exitToArcade); }
       const pauseArcBtn = document.getElementById('btnPauseArcade');
       if (pauseArcBtn) {
         pauseArcBtn.hidden = false;
@@ -5159,8 +5155,10 @@
       lastTime = 0;
     }
 
+    window.addEventListener('blur', clearActiveControls);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        clearActiveControls();
         if (gamePhase === 'PLAYING') pauseGame();
         AudioEngine.suspend();
         stopLoop();

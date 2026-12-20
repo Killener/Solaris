@@ -156,8 +156,8 @@
     /* Mode Tabs inside High Scores */
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       margin-bottom: 14px;
     }
 
@@ -166,10 +166,10 @@
       border: 1.5px solid transparent;
       background: var(--modal-surface);
       color: var(--modal-muted);
-      padding: 8px 4px;
+      padding: 7px 2px;
       border-radius: 11px;
       font-family: var(--font-ui);
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -3258,14 +3258,17 @@
 
       // Top HUD buttons
       const hudHeight = 46;
-      const btnSize = 40;
-      setR(fsBtnRect, w - pad - btnSize, safeTop + 3, w - pad, safeTop + 3 + btnSize);
-      setR(pauseBtnRect, fsBtnRect.l - 8 - btnSize, safeTop + 3, fsBtnRect.l - 8, safeTop + 3 + btnSize);
-      setR(muteBtnRect, pauseBtnRect.l - 8 - btnSize, pauseBtnRect.t, pauseBtnRect.l - 8, pauseBtnRect.b);
-      setR(settingsBtnRect, muteBtnRect.l - 8 - btnSize, pauseBtnRect.t, muteBtnRect.l - 8, pauseBtnRect.b);
+      const narrowHud = w <= 420;
+      const btnSize = narrowHud ? 34 : 40;
+      const btnGap = narrowHud ? 5 : 8;
+      const btnTop = safeTop + (narrowHud ? 6 : 3);
+      setR(fsBtnRect, w - pad - btnSize, btnTop, w - pad, btnTop + btnSize);
+      setR(pauseBtnRect, fsBtnRect.l - btnGap - btnSize, btnTop, fsBtnRect.l - btnGap, btnTop + btnSize);
+      setR(muteBtnRect, pauseBtnRect.l - btnGap - btnSize, btnTop, pauseBtnRect.l - btnGap, btnTop + btnSize);
+      setR(settingsBtnRect, muteBtnRect.l - btnGap - btnSize, btnTop, muteBtnRect.l - btnGap, btnTop + btnSize);
 
-      setR(titleSettingsBtnRect, fsBtnRect.l - 8 - btnSize, safeTop + 3, fsBtnRect.l - 8, safeTop + 3 + btnSize);
-      setR(titleMuteBtnRect, titleSettingsBtnRect.l - 8 - btnSize, safeTop + 3, titleSettingsBtnRect.l - 8, safeTop + 3 + btnSize);
+      setR(titleSettingsBtnRect, fsBtnRect.l - btnGap - btnSize, btnTop, fsBtnRect.l - btnGap, btnTop + btnSize);
+      setR(titleMuteBtnRect, titleSettingsBtnRect.l - btnGap - btnSize, btnTop, titleSettingsBtnRect.l - btnGap, btnTop + btnSize);
 
       if (isLandscape) {
         const playTop = safeTop + hudHeight + 10;
@@ -4123,34 +4126,39 @@
       const fontUi = getComputedStyle(document.documentElement).getPropertyValue('--font-ui');
 
       // Mode badge on left
-      const modePillW = Math.min(104, Math.max(82, vw * 0.22));
+      const narrowHud = vw <= 420;
+      const modePillW = narrowHud
+        ? Math.min(82, Math.max(68, vw * 0.21))
+        : Math.min(104, Math.max(82, vw * 0.22));
       const modePill = R(pad, top + 6, pad + modePillW, top + 40);
       drawCard(modePill, 17);
       ctx.fillStyle = engine.mode.badgeColor;
       ctx.beginPath();
-      ctx.arc(modePill.l + 15, centerY, 5.5, 0, Math.PI * 2);
+      ctx.arc(modePill.l + (narrowHud ? 12 : 15), centerY, narrowHud ? 4.5 : 5.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = dark ? '#f1f5f9' : '#2B3A55';
-      ctx.font = `800 11.5px ${fontUi}`;
+      ctx.font = narrowHud ? `800 10px ${fontUi}` : `800 11.5px ${fontUi}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(engine.mode.label, modePill.l + 26, centerY + 0.5);
+      ctx.fillText(engine.mode.label, modePill.l + (narrowHud ? 21 : 26), centerY + 0.5);
 
       // Score & Best pill
-      const scoreLeft = modePill.r + 8;
-      const scoreRight = Math.min(settingsBtnRect.l - 8, scoreLeft + 260);
-      if (scoreRight > scoreLeft + 74) {
+      const scoreGap = narrowHud ? 5 : 8;
+      const scoreLeft = modePill.r + scoreGap;
+      const scoreRight = Math.min(settingsBtnRect.l - scoreGap, scoreLeft + 260);
+      if (scoreRight > scoreLeft + 56) {
         const scorePill = R(scoreLeft, top + 3, scoreRight, top + 43);
+        const compactScore = scorePill.w < 118;
         drawCard(scorePill, 18);
         const midX = scorePill.cx;
 
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = dark ? '#94a3b8' : '#78909C';
-        ctx.font = `800 9px ${fontUi}`;
+        ctx.font = compactScore ? `800 7.5px ${fontUi}` : `800 9px ${fontUi}`;
         ctx.fillText('SCORE', scorePill.l + (midX - scorePill.l) * 0.5, scorePill.t + 13);
         ctx.fillStyle = dark ? '#f8fafc' : '#1E293B';
-        ctx.font = `800 15px ${fontUi}`;
+        ctx.font = compactScore ? `800 11.5px ${fontUi}` : `800 15px ${fontUi}`;
         ctx.fillText(engine.score.toLocaleString(), scorePill.l + (midX - scorePill.l) * 0.5, scorePill.b - 8);
 
         ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : '#E2E8F0';
@@ -4161,10 +4169,10 @@
         ctx.stroke();
 
         ctx.fillStyle = '#F59E0B';
-        ctx.font = `800 9px ${fontUi}`;
+        ctx.font = compactScore ? `800 7.5px ${fontUi}` : `800 9px ${fontUi}`;
         ctx.fillText('BEST', midX + (scorePill.r - midX) * 0.5, scorePill.t + 13);
         ctx.fillStyle = dark ? '#f8fafc' : '#1E293B';
-        ctx.font = `800 15px ${fontUi}`;
+        ctx.font = compactScore ? `800 11.5px ${fontUi}` : `800 15px ${fontUi}`;
         ctx.fillText(engine.getBest().toLocaleString(), midX + (scorePill.r - midX) * 0.5, scorePill.b - 8);
       }
 
@@ -5376,8 +5384,8 @@
 
     function render() {
       const isPlayingNow = vsMatch.active
-        ? (vsMatch.phase === 'PLAYING' || vsMatch.phase === 'COUNTDOWN')
-        : (engine.phase === 'PLAYING');
+        ? (vsMatch.phase === 'PLAYING' || vsMatch.phase === 'COUNTDOWN' || vsMatch.phase === 'ROUND_OVER')
+        : (engine.phase === 'PLAYING' || engine.gameOverExploding);
       if (arcadeBackBtn) {
         arcadeBackBtn.hidden = !(FROM_ARCADE && !isPlayingNow && !isAnyModalOpen());
       }
@@ -5822,10 +5830,11 @@
     });
 
     function handlePointerUp(e) {
+      const isCancel = e.type === 'pointercancel';
       const vsPtr = vsBoardPointers.get(e.pointerId);
       if (vsPtr) {
         vsBoardPointers.delete(e.pointerId);
-        if (vsMatch.active && vsMatch.phase === 'PLAYING') {
+        if (!isCancel && vsMatch.active && vsMatch.phase === 'PLAYING') {
           const eng = vsPtr.player === 1 ? vsP1 : vsP2;
           const elapsed = performance.now() - vsPtr.startMs;
           const totalDx = e.clientX - vsPtr.startX;
@@ -5851,13 +5860,15 @@
         }
       }
       if (e.pointerId === boardPointerId) {
-        const elapsed = performance.now() - dragStartTimeMs;
-        const totalDx = e.clientX - dragStartX;
-        const totalDy = e.clientY - dragStartY;
-        if (!boardDidDrag && Math.abs(totalDx) < 16 && Math.abs(totalDy) < 16 && elapsed < 260) {
-          engine.rotateClockwise();
-        } else if (totalDy > 90 && Math.abs(totalDy) > Math.abs(totalDx) * 1.8 && elapsed < 230) {
-          engine.hardDrop();
+        if (!isCancel) {
+          const elapsed = performance.now() - dragStartTimeMs;
+          const totalDx = e.clientX - dragStartX;
+          const totalDy = e.clientY - dragStartY;
+          if (!boardDidDrag && Math.abs(totalDx) < 16 && Math.abs(totalDy) < 16 && elapsed < 260) {
+            engine.rotateClockwise();
+          } else if (totalDy > 90 && Math.abs(totalDy) > Math.abs(totalDx) * 1.8 && elapsed < 230) {
+            engine.hardDrop();
+          }
         }
         boardPointerId = -1;
       }
@@ -5879,6 +5890,7 @@
       sound.unlock();
 
       if (code === 'KeyM') {
+        if (e.repeat) return;
         settings.muted = !settings.muted;
         sound.setMuted(settings.muted);
         saveSettings();
@@ -5888,6 +5900,7 @@
 
       if (vsMatch.active) {
         if (code === 'KeyP' || code === 'Escape') {
+          if (e.repeat) return;
           if (vsMatch.phase === 'PLAYING' || vsMatch.phase === 'PAUSED') vsMatch.togglePause();
           return;
         }
@@ -5955,6 +5968,7 @@
       }
 
       if (code === 'KeyP' || code === 'Escape') {
+        if (e.repeat) return;
         if (engine.phase === 'PLAYING' || engine.phase === 'PAUSED') {
           engine.togglePause();
         }
@@ -6083,7 +6097,7 @@
         }
         if (p.mapping !== 'standard' && p.axes.length >= 10) {
           const h = p.axes[9];
-          if (h >= -1.05 && h <= 1.05) {
+          if (h >= -1.05 && h <= 1.05 && Math.abs(h) > 0.05) {
             if (h < -0.85 || h > 0.85) btns[12] = 1;
             if (h > -0.85 && h < -0.05) btns[15] = 1;
             if (h > -0.25 && h < 0.55) btns[13] = 1;
@@ -6317,13 +6331,11 @@
           if (p1Select || p2Select) {
             sound.unlock();
             swapVsPads();
-            if (p1Pad) syncPadStatePrev(vsGpStates[0], p1Pad);
-            if (p2Pad) syncPadStatePrev(vsGpStates[1], p2Pad);
           } else if (p1Pause || p2Pause || anyPause) {
             sound.unlock();
             vsMatch.togglePause();
-            if (p1Pad) vsGpStates[0].prev.pause = !!p1Pad.btns[9];
-            if (p2Pad) vsGpStates[1].prev.pause = !!p2Pad.btns[9];
+            if (p1Pad) syncPadStatePrev(vsGpStates[0], p1Pad);
+            if (p2Pad) syncPadStatePrev(vsGpStates[1], p2Pad);
           } else {
             driveEngineFromPad(p1Pad, vsGpStates[0], vsP1, dtMs);
             driveEngineFromPad(p2Pad, vsGpStates[1], vsP2, dtMs);
@@ -6348,10 +6360,13 @@
             if (select && !gpPrev.select) {
               sound.unlock();
               swapVsPads();
+            } else {
               if (p1Pad) syncPadStatePrev(vsGpStates[0], p1Pad);
               if (p2Pad) syncPadStatePrev(vsGpStates[1], p2Pad);
             }
           } else if (vsMatch.phase === 'PAUSED') {
+            if (p1Pad) syncPadStatePrev(vsGpStates[0], p1Pad);
+            if (p2Pad) syncPadStatePrev(vsGpStates[1], p2Pad);
             const count = FROM_ARCADE ? 5 : 4;
             syncOverlayFocus('vs_pause', count);
             if (up && !gpPrev.up) {
@@ -6803,6 +6818,7 @@
         else engine.pauseIfPlaying();
         sound.pauseMusic();
         sound.suspend();
+        boardPointerId = -1;
         stopLoop();
       } else {
         startLoop();
@@ -6813,6 +6829,7 @@
       heldKeys.clear();
       keyRepeatAction = null;
       activePointers.clear();
+      boardPointerId = -1;
       repeatButton = null;
       clearVsInputState();
     });

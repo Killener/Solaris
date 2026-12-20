@@ -140,6 +140,17 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+/* Crisp ivory rim sheen & reduced-motion support */
+.card {
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* === css\layout.css === */
 .app-shell {
   position: relative;
@@ -273,7 +284,12 @@ button:focus-visible {
   color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 550;
+  text-decoration: none;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.icon-btn[hidden],
+#btn-arcade[hidden] {
+  display: none !important;
 }
 
 .icon-btn:hover:not(:disabled) {
@@ -3385,15 +3401,26 @@ class BoardRenderer {
     }
   }
 
+  resolveCssPx(varName, fallback) {
+    if (!this._cssProbe) {
+      const p = document.createElement('div');
+      p.style.cssText = 'position:fixed;left:-9999px;top:-9999px;height:0;visibility:hidden;pointer-events:none;';
+      document.documentElement.appendChild(p);
+      this._cssProbe = p;
+    }
+    this._cssProbe.style.width = `var(${varName})`;
+    const v = parseFloat(getComputedStyle(this._cssProbe).width);
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  }
+
   renderTableau(state, prefs) {
-    const rootStyle = getComputedStyle(document.documentElement);
-    const baseDown = parseFloat(rootStyle.getPropertyValue('--stack-down')) || 11;
-    const baseUp = parseFloat(rootStyle.getPropertyValue('--stack-up')) || 28;
+    const baseDown = this.resolveCssPx('--stack-down', 11);
+    const baseUp = this.resolveCssPx('--stack-up', 28);
     const cardH = this.stockEl.clientHeight || 150;
 
     // Available height from tableau top to bottom bar
     const tableauRect = this.tableauEls[0].getBoundingClientRect();
-    const maxColHeight = Math.max(cardH + 120, window.innerHeight - tableauRect.top - 78);
+    const maxColHeight = Math.max(cardH + 24, window.innerHeight - tableauRect.top - 78);
 
     for (let col = 0; col < 7; col++) {
       const colEl = this.tableauEls[col];
@@ -3500,6 +3527,7 @@ class BoardInput {
 
   onPointerDown(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (this.drag) return;
     if (this.cb.isBusy()) return;
 
     // Clicking stock slot (empty or with cards)
@@ -3667,6 +3695,16 @@ class BoardInput {
 
     this.drag = null;
     this.clearDropHighlight();
+
+    if (e.type === 'pointercancel') {
+      if (d.active) {
+        this.dragLayer.innerHTML = '';
+        d.stackEls.forEach((el) => {
+          el.style.opacity = '';
+        });
+      }
+      return;
+    }
 
     if (d.active) {
       // Finish drag
@@ -4982,6 +5020,8 @@ class SolitaireApp {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         this.handleUndo();
+      } else if (e.ctrlKey || e.metaKey || e.altKey) {
+        return;
       } else if (e.key.toLowerCase() === 'u') {
         this.handleUndo();
       } else if (e.key.toLowerCase() === 'h') {

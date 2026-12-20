@@ -64,6 +64,13 @@
       height: 100dvh;
       touch-action: none;
       cursor: default;
+      filter: contrast(1.03) saturate(1.05);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* Clean Modal Drawers (High Scores & Settings) */
@@ -1172,6 +1179,7 @@
       }
 
       startNewGame(selectedMode = this.mode) {
+        if (typeof cancelActiveDrag === 'function') cancelActiveDrag();
         this.mode = selectedMode;
         this.savedRunMode = selectedMode;
         for (let r = 0; r < GRID; r++) {
@@ -1201,6 +1209,7 @@
       }
 
       showTitle() {
+        if (typeof cancelActiveDrag === 'function') cancelActiveDrag();
         this.phase = PHASE.TITLE;
         this.sound.stopMusic();
         this.persistRunState();
@@ -3177,6 +3186,20 @@
       }
     });
 
+    function cancelActiveDrag() {
+      if (draggingSlot === -1 && dragPointerId === null) return;
+      if (dragPointerId !== null) {
+        try { canvas.releasePointerCapture(dragPointerId); } catch (_) {}
+      }
+      draggingSlot = -1;
+      dragPointerId = null;
+      snapValid = false;
+      snapCol = -1;
+      snapRow = -1;
+      clearPreview = { rows: new Set(), cols: new Set(), isEmpty: true };
+      canvas.style.cursor = 'default';
+    }
+
     function finishDrag(e) {
       if (draggingSlot === -1 || e.pointerId !== dragPointerId) return;
       const slot = draggingSlot;
@@ -3194,7 +3217,7 @@
     }
 
     canvas.addEventListener('pointerup', finishDrag);
-    canvas.addEventListener('pointercancel', finishDrag);
+    canvas.addEventListener('pointercancel', cancelActiveDrag);
 
     // =========================================================================
     // MODALS (High Scores & Settings)
@@ -3246,6 +3269,7 @@
     }
 
     function openScoresModal(modeKey = engine.mode.key) {
+      cancelActiveDrag();
       settingsModal.classList.remove('open');
       renderScoresList(modeKey);
       scoresModal.classList.add('open');
@@ -3267,6 +3291,7 @@
     }
 
     function openSettingsModal() {
+      cancelActiveDrag();
       scoresModal.classList.remove('open');
       syncSettingsUI();
       settingsModal.classList.add('open');
@@ -3279,8 +3304,12 @@
     function toggleMute() {
       settings.muted = !settings.muted;
       saveSettings();
-      sound.applyVolumes();
-      if (!settings.muted) sound.playButton();
+      if (!settings.muted) {
+        sound.unlockAndSync();
+        sound.playButton();
+      } else {
+        sound.applyVolumes();
+      }
     }
 
     document.getElementById('closeScoresBtn').addEventListener('click', () => { sound.playButton(); closeScoresModal(); });
@@ -3324,9 +3353,11 @@
       const pct = parseInt(volumeSliderEl.value, 10) || 0;
       settings.volume = pct / 100;
       volLabelEl.textContent = pct + '%';
-      if (settings.volume > 0 && settings.muted) settings.muted = false;
+      const unmutedNow = settings.volume > 0 && settings.muted;
+      if (unmutedNow) settings.muted = false;
       saveSettings();
-      sound.applyVolumes();
+      if (unmutedNow) sound.unlockAndSync();
+      else sound.applyVolumes();
     });
 
     // =========================================================================
@@ -3591,10 +3622,12 @@
       }
     });
 
+    window.addEventListener('blur', cancelActiveDrag);
     window.addEventListener('resize', resizeCanvas);
     document.addEventListener('visibilitychange', () => {
       sound.onVisibilityChange();
       if (document.hidden) {
+        cancelActiveDrag();
         engine.persistRunState();
         stopLoop();
       } else {
